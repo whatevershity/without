@@ -45,11 +45,13 @@
   const storyRoot = document.querySelector(".story-prose");
   const storyGlitch = document.querySelector(".story-glitch-line");
 
-  /* głuche chodzenie — mix stomp + footsteps; loop w sekcji, fade przy wyjściu */
+  /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
   const WALK_VOL = 0.88;
+  const SMEAR_MS = 8200;
+  const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
-  dullWalkFx.loop = true;
+  dullWalkFx.loop = false;
   dullWalkFx.volume = WALK_VOL;
   dullWalkFx.playbackRate = 1.35;
   try {
@@ -57,10 +59,20 @@
   } catch (_) {}
   let walkActive = false;
   let walkFadeTimer = 0;
+  let sensoryGapTimer = 0;
+  let smearEndTimer = 0;
+  let inStorySection = false;
 
   const clearWalkFade = () => {
     if (walkFadeTimer) window.clearInterval(walkFadeTimer);
     walkFadeTimer = 0;
+  };
+
+  const clearSensoryCycleTimers = () => {
+    if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
+    if (smearEndTimer) window.clearTimeout(smearEndTimer);
+    sensoryGapTimer = 0;
+    smearEndTimer = 0;
   };
 
   const fadeWalkTo = (target, ms = 800) => {
@@ -84,10 +96,10 @@
     }, 40);
   };
 
-  const startWalkLoop = () => {
+  const startWalkOnce = () => {
     clearWalkFade();
     walkActive = true;
-    dullWalkFx.loop = true;
+    dullWalkFx.loop = false;
     dullWalkFx.volume = WALK_VOL;
     try {
       dullWalkFx.currentTime = 0;
@@ -309,27 +321,46 @@
   };
 
   let storyScrollBound = false;
-  let storySmearDone = false;
+  let storySmearStarted = false;
   let storyGlitchDone = false;
   let storyReadArmed = false;
   /* 5s na czytanie od pierwszego scrolla w sekcję story (nie od loada) */
   const STORY_READ_MS = 5000;
 
-  const startSensorySmear = () => {
-    if (!storyRoot || storySmearDone) return;
-    storySmearDone = true;
+  const scheduleNextSensoryBurst = () => {
+    if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
+    sensoryGapTimer = 0;
+    if (!inStorySection) return;
+    sensoryGapTimer = window.setTimeout(() => {
+      sensoryGapTimer = 0;
+      if (inStorySection) playSensoryBurst();
+    }, SENSORY_GAP_MS);
+  };
+
+  /* jeden burst: glitch + tupanie razem; potem ~30s ciszy i znowu (jeśli w sekcji) */
+  const playSensoryBurst = () => {
+    if (!storyRoot) return;
+    storySmearStarted = true;
+    if (smearEndTimer) window.clearTimeout(smearEndTimer);
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
-    startWalkLoop();
-    wordTimers.push(
-      window.setTimeout(() => {
-        storyRoot.classList.remove("is-smearing");
-      }, 8200)
-    );
+    startWalkOnce();
+    smearEndTimer = window.setTimeout(() => {
+      smearEndTimer = 0;
+      storyRoot.classList.remove("is-smearing");
+      stopWalkFade();
+      scheduleNextSensoryBurst();
+    }, SMEAR_MS);
   };
 
-  /* pisanie ze scrollem; glitch dopiero 5s po scrollu w sekcję */
+  const leaveStorySection = () => {
+    clearSensoryCycleTimers();
+    if (storyRoot) storyRoot.classList.remove("is-smearing");
+    stopWalkFade();
+  };
+
+  /* pisanie ze scrollem; glitch+tupanie w burstach z ~30s przerwą */
   const bindStoryScrollReveal = (words) => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
@@ -353,6 +384,9 @@
         w.style.opacity = on ? "" : "0";
       });
 
+      const nowIn =
+        !reduce && rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
+
       /*
         Od wejścia na stronę to dużo później.
         Licznik 5s startuje dopiero gdy user scrolluje w sekcję story
@@ -362,28 +396,24 @@
         fromUserScroll &&
         !reduce &&
         !storyReadArmed &&
-        !storySmearDone &&
+        !storySmearStarted &&
         progress > 0.02
       ) {
         storyReadArmed = true;
         wordTimers.push(
           window.setTimeout(() => {
-            startSensorySmear();
+            if (inStorySection) playSensoryBurst();
           }, STORY_READ_MS)
         );
       }
 
-      /* tupanie: loop póki jesteś w sekcji; wyjście = fade, nie urwanie */
-      if (storySmearDone && !reduce) {
-        const inSection = rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
-        if (inSection && (!walkActive || dullWalkFx.paused)) {
-          clearWalkFade();
-          walkActive = true;
-          dullWalkFx.volume = WALK_VOL;
-          const p = dullWalkFx.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } else if (!inSection && (walkActive || !dullWalkFx.paused)) {
-          stopWalkFade();
+      if (nowIn !== inStorySection) {
+        inStorySection = nowIn;
+        if (!inStorySection) {
+          leaveStorySection();
+        } else if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
+          /* wróciłaś do sekcji — znowu pół minuty ciszy, potem burst */
+          scheduleNextSensoryBurst();
         }
       }
 

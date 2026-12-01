@@ -93,7 +93,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned, continuous paragraphs (not split across images)
 - Type like **Ok, so.** (PT Mono); no image placeholders / panels
 - Same word-by-word `.w` reveal as apology / Ok, so.; optional one-shot glitch on final sentence; honor `prefers-reduced-motion`
-- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). **Sensory glitch (~8s)** + dull walking (`sound/dull-walking.mp3`, louder + faster ~1.35×) arms only on **user scroll into the story section** (first words appearing), then waits **5s to read**. Walking **loops while in the section**, **fades out** on leave (no hard cut); can resume if you scroll back; chromatic magenta/cyan on letters only
+- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only
 
 ## Link mechanism — FINAL LOCK (do not touch)
 
