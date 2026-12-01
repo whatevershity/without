@@ -43,6 +43,7 @@
   const okSoRoot = document.querySelector(".ok-so");
   const okSoLine = document.querySelector(".ok-so-line");
   const storyRoot = document.querySelector(".story-prose");
+  const storySun = document.querySelector(".story-sun");
   const storyGlitch = document.querySelector(".story-glitch-line");
 
   /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
@@ -260,6 +261,53 @@
     apologyPhoto.classList.add("is-open");
   };
 
+  /* sun.png — ten sam mechanizm pasków co apology-photo */
+  const buildStorySunSlices = () => {
+    if (!storySun || storySun.dataset.sliced === "1") return;
+    const srcImg = storySun.querySelector(".story-sun-src");
+    const host = storySun.querySelector(".story-sun-slices");
+    if (!srcImg || !host) return;
+    const src = srcImg.getAttribute("src");
+    host.innerHTML = "";
+    for (let i = 0; i < PHOTO_SLICES; i += 1) {
+      const slice = document.createElement("div");
+      slice.className = "story-sun-slice";
+      slice.style.setProperty("--i", String(i));
+      slice.style.setProperty("--n", String(PHOTO_SLICES));
+      const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
+      slice.style.setProperty("--delay", `${i * 88 + jitter}ms`);
+      slice.style.setProperty("--jx", `${(i * 5) % 4}%`);
+      slice.style.setProperty("--jy", `${(i * 3) % 3}%`);
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.draggable = false;
+      slice.appendChild(img);
+      host.appendChild(slice);
+    }
+    storySun.dataset.sliced = "1";
+  };
+
+  const openStorySun = (instant = false) => {
+    if (!storySun) return;
+    buildStorySunSlices();
+    if (instant) {
+      storySun.classList.add("is-open");
+      storySun.querySelectorAll(".story-sun-slice").forEach((slice) => {
+        slice.style.transition = "none";
+        slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
+      });
+      return;
+    }
+    storySun.classList.remove("is-open");
+    storySun.querySelectorAll(".story-sun-slice").forEach((slice) => {
+      slice.style.transition = "";
+      slice.style.clipPath = "";
+    });
+    void storySun.offsetWidth;
+    storySun.classList.add("is-open");
+  };
+
   const hideApology = () => {
     if (apologyRoot) {
       apologyRoot.classList.remove("is-on");
@@ -374,56 +422,28 @@
     stopWalkFade();
   };
 
-  /* pisanie ze scrollem; glitch+tupanie w burstach z ~30s przerwą */
-  const bindStoryScrollReveal = (words) => {
+  /* sensory: 5s od wejścia w sekcję (osobno od wejścia liter) */
+  const bindStorySectionSense = () => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const textCol =
-      storyRoot.querySelector(".story-prose-inner") || storyRoot;
-    const sunEl = storyRoot.querySelector(".story-sun");
-
     const syncFromScroll = (fromUserScroll) => {
-      /* litery: tor od kolumny tekstu — nie od całego bloku ze zdjęciem */
-      const rect = textCol.getBoundingClientRect();
       const sectionRect = storyRoot.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      const begin = vh * 0.98;
-      const end = Math.max(
-        vh * 0.22,
-        begin - Math.max(rect.height * 0.7, vh * 0.55)
-      );
-      const raw = (begin - rect.top) / Math.max(begin - end, 1);
-      const progress = Math.max(0, Math.min(1, raw));
-      const count = Math.floor(progress * words.length);
-
-      words.forEach((w, i) => {
-        const on = i < count;
-        w.classList.toggle("is-on", on);
-        w.style.opacity = on ? "" : "0";
-      });
-
-      if (sunEl) sunEl.classList.toggle("is-in", count > 0);
-
       const nowIn =
         !reduce &&
         sectionRect.top < vh * 0.92 &&
         sectionRect.bottom > vh * 0.12;
 
-      /*
-        Od wejścia na stronę to dużo później.
-        Licznik 5s startuje dopiero gdy user scrolluje w sekcję story
-        i pojawiają się pierwsze słowa — nie przy unlocku po Ok so.
-      */
       if (
         fromUserScroll &&
         !reduce &&
         !storyReadArmed &&
         !storySmearStarted &&
-        progress > 0.02
+        nowIn
       ) {
         storyReadArmed = true;
         wordTimers.push(
@@ -438,18 +458,8 @@
         if (!inStorySection) {
           leaveStorySection();
         } else if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
-          /* wróciłaś do sekcji — znowu pół minuty ciszy, potem burst */
           scheduleNextSensoryBurst();
         }
-      }
-
-      if (
-        !storyGlitchDone &&
-        progress >= 0.98 &&
-        storyRoot.querySelector(".story-glitch-line")
-      ) {
-        storyGlitchDone = true;
-        storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
       }
     };
 
@@ -462,6 +472,7 @@
     syncFromScroll(false);
   };
 
+  /* tekst jak apology (.w stagger); zdjęcie jak adelka (paski z góry) */
   const revealStory = (instant = false) => {
     if (!storyRoot || storyRoot.classList.contains("is-on")) return;
     wrapStoryWords();
@@ -478,6 +489,12 @@
         w.classList.add("is-on");
         w.style.opacity = "";
       });
+      openStorySun(true);
+      if (storyRoot.querySelector(".story-glitch-line")) {
+        storyGlitchDone = true;
+        storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
+      }
+      bindStorySectionSense();
       return;
     }
 
@@ -485,7 +502,22 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    bindStoryScrollReveal(words);
+    openStorySun(false);
+    const storyEnd = staggerWords(words, true, 0);
+    wordTimers.push(
+      window.setTimeout(() => {
+        if (
+          !storyGlitchDone &&
+          storyRoot.querySelector(".story-glitch-line")
+        ) {
+          storyGlitchDone = true;
+          storyRoot
+            .querySelector(".story-glitch-line")
+            .classList.add("is-glitch");
+        }
+      }, storyEnd + 80)
+    );
+    bindStorySectionSense();
   };
 
   const apologyHtml = () =>
@@ -563,7 +595,7 @@
     /* równolegle: shout out + apology in; potem „Ok, so.” @ 5/8 */
     staggerWords(shoutWords, false, 0);
     const apologyEnd = staggerWords(apologyWords, true, 0);
-    /* „Ok, so.” — sekundę po apology; story zaraz po Ok so, pisze ze scrollem */
+    /* „Ok, so.” — sekundę po apology; story zaraz po Ok so (stagger jak apology) */
     const okSoEnd = revealOkSo(apologyEnd + 1000, false);
     wordTimers.push(
       window.setTimeout(() => {

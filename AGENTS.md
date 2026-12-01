@@ -92,7 +92,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Appears **after „Ok, so.”** (`lamp.js` → `revealStory`)
 - Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned continuous paragraphs; **`sun.png`** in **cols 7–11** (grainy, inset — not full-bleed); tiny meta row above text (`2:39 pm` / ticks / `small talk` / `+`)
 - Type like **Ok, so.** (PT Mono); sensory smear stays on **`.story-prose-inner` only** (do not retarget when editing layout)
-- **Letter entrance is fixed:** every story text bit (meta + body + sun caption) uses the same `.w` / scroll reveal as apology / Ok, so.; photo fades in with the first words; scroll progress measured from the **text column**, not the photo block; optional one-shot glitch on final sentence; honor `prefers-reduced-motion`
+- **Letter entrance is fixed:** story text (meta + body + caption) uses the same `.w` **stagger** as **I apologize** / Ok, so. (not scroll-writing). **`sun.png`** enters like **adelka** — uneven top→down pixel-strip slices. Sensory timing stays separate (5s after entering section).
 - Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only — **do not change this effect/sound when editing story layout**
 - Photo for story: currently **`sun.png`** (highway / turbines / washed sun)
 
