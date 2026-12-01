@@ -580,8 +580,46 @@
     djRoot.dataset.worded = "1";
   };
 
-  /* sec3 — text-on-text (ref): długo, wyraźny overlap; dark + PT Mono */
-  const DJ_OVERLAP_MS = 16000;
+  /*
+    Sec3 text-on-text (v2): sparse — 2 ghost layers, not spam stack.
+    Fade out smoothly on a couple clicks (no magic timer vanish).
+  */
+  const DJ_OVERLAP_CLICKS = 2;
+  const DJ_OVERLAP_FADE_MS = 1400;
+  let djOverlapClicks = 0;
+  let djOverlapClickBound = false;
+
+  const clearDjOverlap = (stack) => {
+    if (!djRoot) return;
+    const node =
+      stack || djRoot.querySelector(".dj-overlap-stack");
+    if (node) node.remove();
+    djRoot.classList.remove("is-overlapping", "is-overlap-fading");
+    djOverlapClicks = 0;
+  };
+
+  const fadeDjOverlap = () => {
+    if (!djRoot || !djRoot.classList.contains("is-overlapping")) return;
+    if (djRoot.classList.contains("is-overlap-fading")) return;
+    const stack = djRoot.querySelector(".dj-overlap-stack");
+    djRoot.classList.add("is-overlap-fading");
+    wordTimers.push(
+      window.setTimeout(() => clearDjOverlap(stack), DJ_OVERLAP_FADE_MS)
+    );
+  };
+
+  const bindDjOverlapClicks = () => {
+    if (!djRoot || djOverlapClickBound) return;
+    djOverlapClickBound = true;
+    const onClick = () => {
+      if (!djRoot.classList.contains("is-overlapping")) return;
+      if (djRoot.classList.contains("is-overlap-fading")) return;
+      djOverlapClicks += 1;
+      if (djOverlapClicks >= DJ_OVERLAP_CLICKS) fadeDjOverlap();
+    };
+    djRoot.addEventListener("click", onClick);
+  };
+
   const startDjOverlap = () => {
     if (!djRoot) return;
     const inner = djRoot.querySelector(".dj-prose-inner");
@@ -596,8 +634,8 @@
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* gęstszy stack jak ref — kilka warstw z offsetami */
-    [1, 2, 3, 4, 5, 6].forEach((i) => {
+    /* sparse: tylko 2 warstwy, mały offset */
+    [1, 2].forEach((i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
       layer.style.setProperty("--g", String(i));
@@ -610,17 +648,8 @@
     });
     inner.appendChild(stack);
     djRoot.classList.add("is-overlapping");
-    wordTimers.push(
-      window.setTimeout(() => {
-        djRoot.classList.add("is-overlap-fading");
-      }, Math.max(0, DJ_OVERLAP_MS - 1200))
-    );
-    wordTimers.push(
-      window.setTimeout(() => {
-        stack.remove();
-        djRoot.classList.remove("is-overlapping", "is-overlap-fading");
-      }, DJ_OVERLAP_MS)
-    );
+    djOverlapClicks = 0;
+    bindDjOverlapClicks();
   };
 
   const startDjWords = (instant = false) => {
@@ -631,7 +660,6 @@
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    /* overlap od razu z wejściem — długo widoczny, nie po mignięciu */
     startDjOverlap();
     if (instant || reduce) {
       words.forEach((w) => {
@@ -933,38 +961,28 @@
       apologyRoot.classList.add("is-on");
       apologyRoot.setAttribute("aria-hidden", "false");
     }
-    /* shout + apology words od razu; foto po preload — Ok so pod koniec foto */
+    /* zdjęcie razem z akapitem; Ok so jak wcześniej — zaraz po apology */
+    openApologyPhoto(false);
     staggerWords(shoutWords, false, 0, APOLOGY_WORD_MS);
     const apologyEnd = staggerWords(apologyWords, true, 0, APOLOGY_WORD_MS);
-
-    const startPhotoThenOkSo = () => {
-      openApologyPhoto(false);
-      const photoMs = apologyPhotoEnterMs();
-      /* Ok so near end of photo enter (not before images finish) */
-      const okSoStart = Math.max(
-        apologyEnd + 60,
-        Math.round(photoMs * 0.88)
-      );
-      const okSoEnd = revealOkSo(okSoStart, false);
-      wordTimers.push(
-        window.setTimeout(() => {
-          revealStory(false);
-        }, okSoStart)
-      );
-      wordTimers.push(
-        window.setTimeout(() => {
-          shoutRoot.classList.remove("is-settled", "is-exiting");
-          shoutRoot.setAttribute("aria-hidden", "true");
-          if (shoutHey) shoutHey.innerHTML = "";
-          if (shoutRest) shoutRest.innerHTML = "";
-          apologySettled = true;
-          shoutSettled = true;
-          lockLamp();
-        }, okSoEnd + 140)
-      );
-    };
-
-    photosReady.then(startPhotoThenOkSo).catch(startPhotoThenOkSo);
+    const okSoStart = apologyEnd + 60;
+    const okSoEnd = revealOkSo(okSoStart, false);
+    wordTimers.push(
+      window.setTimeout(() => {
+        revealStory(false);
+      }, okSoStart)
+    );
+    wordTimers.push(
+      window.setTimeout(() => {
+        shoutRoot.classList.remove("is-settled", "is-exiting");
+        shoutRoot.setAttribute("aria-hidden", "true");
+        if (shoutHey) shoutHey.innerHTML = "";
+        if (shoutRest) shoutRest.innerHTML = "";
+        apologySettled = true;
+        shoutSettled = true;
+        lockLamp();
+      }, okSoEnd + 140)
+    );
   };
 
   const startShout = () => {
