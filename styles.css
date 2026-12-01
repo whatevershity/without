@@ -1430,6 +1430,263 @@ body::before {
   }
 }
 
+/*
+  Sekcja 3 — DJ interview (tylko /without/).
+  Stempel cluster za miękką linią; lewy stack kresek; dark + PT Mono.
+*/
+.dj-prose {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 1.5rem var(--side) 7rem;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 1.1rem;
+  align-items: start;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.dj-prose.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.dj-ticks {
+  position: absolute;
+  left: calc(var(--side) - 1.35rem);
+  top: 4.2rem;
+  bottom: 5rem;
+  width: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.38rem;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dj-ticks span {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: rgb(245 245 245 / 0.55);
+  transform-origin: left center;
+}
+
+.dj-ticks span:nth-child(3n) {
+  width: 70%;
+  opacity: 0.55;
+}
+
+.dj-ticks span:nth-child(4n) {
+  width: 45%;
+  opacity: 0.35;
+  transform: translateX(2px);
+}
+
+.dj-ticks span:nth-child(5n) {
+  width: 90%;
+  opacity: 0.75;
+}
+
+.dj-smear {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  background: rgb(245 245 245 / 0.08);
+  filter: blur(0.4px);
+}
+
+.dj-smear-a {
+  top: 11rem;
+  left: calc(var(--side) + 8%);
+  width: 5.5rem;
+  height: 0.55rem;
+  transform: rotate(-7deg);
+  opacity: 0.55;
+}
+
+.dj-smear-b {
+  top: 62%;
+  right: calc(var(--side) + 12%);
+  width: 3.2rem;
+  height: 0.35rem;
+  transform: rotate(12deg);
+  opacity: 0.4;
+}
+
+.dj-struck {
+  position: absolute;
+  top: 7.4rem;
+  right: calc(var(--side) + 4%);
+  z-index: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.28);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  transform: rotate(2deg);
+  pointer-events: none;
+}
+
+.dj-meta {
+  grid-column: 1 / span 6;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem 1rem;
+  margin: 0;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgb(245 245 245 / 0.12);
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(245 245 245 / 0.42);
+}
+
+.dj-meta-num {
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: rgb(245 245 245 / 0.55);
+  line-height: 1;
+}
+
+.dj-meta-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dj-meta-mark {
+  color: rgb(245 245 245 / 0.5);
+}
+
+.dj-prose-inner {
+  grid-column: 2 / span 7;
+  position: relative;
+  z-index: 1;
+  max-width: 54ch;
+  min-width: 0;
+}
+
+.dj-prose-inner > p {
+  margin: 0 0 1.45em;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-weight: 400;
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  line-height: 1.62;
+  letter-spacing: 0.03em;
+  color: #f5f5f5;
+  text-align: left;
+}
+
+.dj-prose-inner > p:last-child {
+  margin-bottom: 0;
+}
+
+/* rzadki soft blur — tylko punch lines */
+.dj-soft {
+  filter: blur(1.05px);
+  color: rgb(245 245 245 / 0.78);
+}
+
+.dj-stamp-moment {
+  position: relative;
+  margin: 2.2rem 0 2.6rem;
+  min-height: 9.5rem;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+
+.dj-stamps {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dj-stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: var(--r, 0deg);
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.7rem, 1.15vw, 0.95rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(245 245 245 / 0.38);
+  border: 1.5px solid rgb(245 245 245 / 0.28);
+  border-radius: 0.15rem;
+  padding: 0.35em 0.55em;
+  white-space: nowrap;
+  opacity: 0.85;
+  mix-blend-mode: normal;
+}
+
+.dj-stamp:nth-child(1) {
+  translate: -62% -78%;
+  opacity: 0.55;
+}
+.dj-stamp:nth-child(2) {
+  translate: -18% -42%;
+  opacity: 0.8;
+}
+.dj-stamp:nth-child(3) {
+  translate: 28% -88%;
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  opacity: 0.45;
+  border-width: 2px;
+}
+.dj-stamp:nth-child(4) {
+  translate: -78% 8%;
+  opacity: 0.5;
+}
+.dj-stamp:nth-child(5) {
+  translate: 12% 22%;
+  opacity: 0.65;
+}
+.dj-stamp:nth-child(6) {
+  translate: 48% -8%;
+  opacity: 0.4;
+}
+.dj-stamp:nth-child(7) {
+  translate: -38% 48%;
+  opacity: 0.58;
+}
+.dj-stamp:nth-child(8) {
+  translate: 8% -58%;
+  opacity: 0.48;
+}
+
+.dj-ghost-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(2.6rem, 7.4vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.62);
+  filter: blur(2.8px);
+  text-align: center;
+  user-select: none;
+}
+
 @media (max-width: 768px) {
   .story-prose {
     padding: 2rem 20px 4.5rem;
@@ -1450,6 +1707,37 @@ body::before {
   .story-shots {
     order: 3;
     margin-top: 0.5rem;
+  }
+
+  .dj-prose {
+    padding: 1.25rem 20px 4.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dj-ticks {
+    left: 8px;
+    top: 3.2rem;
+  }
+
+  .dj-struck {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    margin: 0 0 0.25rem;
+  }
+
+  .dj-meta,
+  .dj-prose-inner {
+    grid-column: auto;
+    max-width: none;
+    width: 100%;
+  }
+
+  .dj-ghost-title {
+    filter: blur(2.4px);
   }
 }
 
@@ -1472,6 +1760,15 @@ body::before {
 
   .apology-photo-slice,
   .story-shot-slice {
+    transition: none;
+  }
+
+  .dj-soft,
+  .dj-ghost-title {
+    filter: none;
+  }
+
+  .dj-prose {
     transition: none;
   }
 

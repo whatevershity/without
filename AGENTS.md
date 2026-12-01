@@ -96,6 +96,14 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only — **do not change this effect/sound when editing story layout**
 - Photos for story: **`sun.png`** then **`some.png`** stacked in cols **7–11**; same strip entrance as adelka; captions `en route` / `some┐`
 
+## DJ interview — sekcja 3 (only **without**, below story)
+
+- Section `.dj-prose` under `.story-prose` — **do not modify the hero** / locked flap
+- Unlock with story (`revealDj`); word `.w` stagger starts when the section enters the viewport (does not fight sensory on story)
+- Dark surface `#1a1a1a` + PT Mono; **no cream scrapbook collage dump**
+- Must-haves: overlapping **stamp/date cluster** behind soft large `title?`; **left vertical hairline tick stack**; rare soft blur on punch lines only (`dj-soft`); quiet struck fragment / ink smear accents
+- Copy: DJ job-interview monologue (interests / green sleeve / can't remember the title)
+
 ## Link mechanism — FINAL LOCK (do not touch)
 
 **2026-11-16 — user: „zapisz to !! i nie ruszaj już tego pod żadnym pozorem”.**

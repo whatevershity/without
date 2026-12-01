@@ -45,6 +45,9 @@
   const storyRoot = document.querySelector(".story-prose");
   const storyShots = [...document.querySelectorAll(".story-shot")];
   const storyGlitch = document.querySelector(".story-glitch-line");
+  const djRoot = document.querySelector(".dj-prose");
+  let djRevealed = false;
+  let djWordsArmed = false;
 
   /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
   const WALK_VOL = 0.88;
@@ -188,16 +191,16 @@
     return words;
   };
 
-  const staggerWords = (words, turnOn, startAt = 0) => {
+  const staggerWords = (words, turnOn, startAt = 0, stepMs = WORD_MS) => {
     words.forEach((el, i) => {
       const id = window.setTimeout(() => {
         el.classList.toggle("is-on", turnOn);
         if (!turnOn) el.style.opacity = "0";
         else el.style.opacity = "";
-      }, startAt + i * WORD_MS);
+      }, startAt + i * stepMs);
       wordTimers.push(id);
     });
-    return startAt + Math.max(0, words.length - 1) * WORD_MS;
+    return startAt + Math.max(0, words.length - 1) * stepMs;
   };
 
   const lockLamp = () => {
@@ -475,6 +478,107 @@
     syncFromScroll(false);
   };
 
+  /* sekcja 3 — DJ; .w jak story, start przy wejściu w viewport (nie walczy z sensory) */
+  const DJ_WORD_MS = 48;
+
+  const wrapDjWords = () => {
+    if (!djRoot || djRoot.dataset.worded === "1") return;
+    const wrapTextEl = (el) => {
+      if (!el) return;
+      const text = el.textContent.trim();
+      if (!text) return;
+      el.innerHTML = wordsHtml(text);
+    };
+
+    wrapTextEl(djRoot.querySelector(".dj-meta-num"));
+    wrapTextEl(djRoot.querySelector(".dj-meta-label"));
+    wrapTextEl(djRoot.querySelector(".dj-meta-mark"));
+    wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
+
+    djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
+      const softs = [...p.querySelectorAll(".dj-soft")];
+      if (!softs.length) {
+        p.innerHTML = wordsHtml(p.textContent.trim());
+        return;
+      }
+      const out = [];
+      p.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const t = node.textContent;
+          if (!t) return;
+          const leading = /^\s+/.test(t) ? " " : "";
+          const trailing = /\s+$/.test(t) ? " " : "";
+          const core = t.trim();
+          out.push(leading + (core ? wordsHtml(core) : "") + trailing);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.classList && node.classList.contains("dj-soft")) {
+          const text = node.textContent.trim();
+          out.push(`<span class="dj-soft">${wordsHtml(text)}</span>`);
+          return;
+        }
+        out.push(wordsHtml(node.textContent.trim()));
+      });
+      p.innerHTML = out.join("").replace(/\s+/g, " ").trim();
+    });
+    djRoot.dataset.worded = "1";
+  };
+
+  const startDjWords = (instant = false) => {
+    if (!djRoot || djWordsArmed) return;
+    djWordsArmed = true;
+    wrapDjWords();
+    const words = [...djRoot.querySelectorAll(".w")];
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || reduce) {
+      words.forEach((w) => {
+        w.classList.add("is-on");
+        w.style.opacity = "";
+      });
+      return;
+    }
+    words.forEach((w) => {
+      w.classList.remove("is-on");
+      w.style.opacity = "0";
+    });
+    staggerWords(words, true, 0, DJ_WORD_MS);
+  };
+
+  const bindDjEntrance = () => {
+    if (!djRoot || djRoot.dataset.bound === "1") return;
+    djRoot.dataset.bound = "1";
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const tryStart = () => {
+      if (djWordsArmed || !djRevealed) return;
+      const rect = djRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const inView = rect.top < vh * 0.9 && rect.bottom > vh * 0.08;
+      if (inView || reduce) startDjWords(reduce);
+    };
+
+    window.addEventListener("scroll", tryStart, { passive: true });
+    window.addEventListener("resize", tryStart);
+    tryStart();
+  };
+
+  const revealDj = (instant = false) => {
+    if (!djRoot || djRevealed) return;
+    djRevealed = true;
+    djRoot.classList.add("is-on");
+    djRoot.setAttribute("aria-hidden", "false");
+    if (instant) {
+      startDjWords(true);
+      return;
+    }
+    bindDjEntrance();
+  };
+
   /* tekst jak apology (.w stagger); zdjęcie jak adelka (paski z góry) */
   const revealStory = (instant = false) => {
     if (!storyRoot || storyRoot.classList.contains("is-on")) return;
@@ -498,6 +602,7 @@
         storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
       }
       bindStorySectionSense();
+      revealDj(true);
       return;
     }
 
@@ -521,6 +626,8 @@
       }, storyEnd + 80)
     );
     bindStorySectionSense();
+    /* sekcja 3 gotowa od razu; litery od scrolla w nią */
+    revealDj(false);
   };
 
   const apologyHtml = () =>
