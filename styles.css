@@ -1185,6 +1185,12 @@ body::before {
   margin-top: 0.15rem;
   min-width: 0;
   justify-self: stretch;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.story-sun.is-in {
+  opacity: 1;
 }
 
 .story-sun-frame {

@@ -299,11 +299,25 @@
     return staggerWords(words, true, startAt);
   };
 
-  /* ciągły tekst pod hero — dopiero po „Ok, so.”; ten sam efekt .w */
+  /* ciągły tekst pod hero — ten sam efekt .w co apology / Ok so (meta też) */
   const wrapStoryWords = () => {
     if (!storyRoot || storyRoot.dataset.worded === "1") return;
     const inner = storyRoot.querySelector(".story-prose-inner");
     if (!inner) return;
+
+    const wrapTextEl = (el) => {
+      if (!el) return;
+      const text = el.textContent.trim();
+      if (!text) return;
+      el.innerHTML = wordsHtml(text);
+    };
+
+    wrapTextEl(storyRoot.querySelector(".story-meta-time"));
+    wrapTextEl(storyRoot.querySelector(".story-meta-label"));
+    wrapTextEl(storyRoot.querySelector(".story-meta-mark"));
+    wrapTextEl(storyRoot.querySelector(".story-sun-plus"));
+    wrapTextEl(storyRoot.querySelector(".story-sun-note"));
+
     [...inner.querySelectorAll("p")].forEach((p) => {
       const glitch = p.querySelector(".story-glitch-line");
       if (glitch) {
@@ -368,12 +382,20 @@
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const textCol =
+      storyRoot.querySelector(".story-prose-inner") || storyRoot;
+    const sunEl = storyRoot.querySelector(".story-sun");
+
     const syncFromScroll = (fromUserScroll) => {
-      const rect = storyRoot.getBoundingClientRect();
+      /* litery: tor od kolumny tekstu — nie od całego bloku ze zdjęciem */
+      const rect = textCol.getBoundingClientRect();
+      const sectionRect = storyRoot.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      /* od razu gdy sekcja wjeżdża — krótki tor, słowa idą z kółkiem */
       const begin = vh * 0.98;
-      const end = Math.max(vh * 0.22, begin - Math.max(rect.height * 0.7, vh * 0.55));
+      const end = Math.max(
+        vh * 0.22,
+        begin - Math.max(rect.height * 0.7, vh * 0.55)
+      );
       const raw = (begin - rect.top) / Math.max(begin - end, 1);
       const progress = Math.max(0, Math.min(1, raw));
       const count = Math.floor(progress * words.length);
@@ -384,8 +406,12 @@
         w.style.opacity = on ? "" : "0";
       });
 
+      if (sunEl) sunEl.classList.toggle("is-in", count > 0);
+
       const nowIn =
-        !reduce && rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
+        !reduce &&
+        sectionRect.top < vh * 0.92 &&
+        sectionRect.bottom > vh * 0.12;
 
       /*
         Od wejścia na stronę to dużo później.
