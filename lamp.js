@@ -8,10 +8,10 @@
   /* hero apology nadal czytelne; dalej strona ~1s ze scrollem */
   const WORD_MS = 155;
   const APOLOGY_WORD_MS = 52;
-  /* DJ / ogólne wejście ze scrollem — szybko */
+  /* DJ / sec2 — szybkie wejście ze scrollem (punchy hit, nie slide) */
   const PAGE_ENTER_MS = 900;
-  /* sec2: litery dłużej dochodzą do siebie (sensory walk/smear nietknięte) */
-  const STORY_ENTER_MS = 2600;
+  /* sec2 uderzenie — krótkie okno, bez soft blur/slide */
+  const STORY_ENTER_MS = 720;
 
   /* —— dźwięki z sound/ —— */
   const sway = new Audio("../sound/lamp-swaying.mp3");

@@ -978,21 +978,6 @@ body::before {
   opacity: 1;
 }
 
-/* sec2 — dłużej dochodzić do siebie po wejściu (nie rusza smear/walk) */
-.story-prose .w {
-  filter: blur(1.35px);
-  transform: translate3d(0, 0.2em, 0);
-  transition:
-    opacity 1.35s ease,
-    filter 1.9s ease,
-    transform 1.7s ease;
-}
-
-.story-prose .w.is-on {
-  filter: blur(0);
-  transform: translate3d(0, 0, 0);
-}
-
 .lit-shout-hey {
   display: block;
   transform-origin: 85% 50%;

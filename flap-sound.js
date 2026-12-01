@@ -10,35 +10,97 @@
         location.pathname.includes("/without") ? "../" : "./",
         location.href
       );
-  const flaps = new Audio(new URL("sound/flaps.mp3", root).href);
-  flaps.preload = "auto";
-  flaps.volume = 0.68;
-  /* trochę wolniej niż animacja „na styk” — mniej pośpiechu */
-  flaps.playbackRate = 0.88;
+  const flapsUrl = new URL("sound/flaps.mp3", root).href;
+
+  /*
+    Web Audio buffer = snappy (bez lag HTMLAudio seek).
+    Nie ruszamy locked splitflap.js — tylko dźwięk.
+  */
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  let buffer = null;
+  let loading = null;
+  const FALLBACK_VOL = 0.72;
+  const RATE = 1.06;
+
+  const ensureCtx = () => {
+    if (!AC) return null;
+    if (!ctx) ctx = new AC();
+    return ctx;
+  };
+
+  const loadBuffer = () => {
+    if (buffer) return Promise.resolve(buffer);
+    if (loading) return loading;
+    loading = fetch(flapsUrl, { cache: "force-cache" })
+      .then((r) => r.arrayBuffer())
+      .then((ab) => {
+        const c = ensureCtx();
+        if (!c) return null;
+        return c.decodeAudioData(ab.slice(0));
+      })
+      .then((decoded) => {
+        buffer = decoded;
+        return buffer;
+      })
+      .catch(() => null);
+    return loading;
+  };
+
+  /* start decode ASAP */
+  loadBuffer();
+
+  const unlock = () => {
+    const c = ensureCtx();
+    if (!c) return Promise.resolve();
+    const resume =
+      c.state === "suspended" ? c.resume().catch(() => {}) : Promise.resolve();
+    return resume.then(() => loadBuffer());
+  };
+
+  ["pointerdown", "keydown", "touchstart"].forEach((type) => {
+    document.addEventListener(type, () => unlock(), {
+      once: true,
+      passive: true,
+    });
+  });
+
+  /* HTMLAudio fallback if Web Audio unavailable */
+  const htmlFlaps = new Audio(flapsUrl);
+  htmlFlaps.preload = "auto";
+  htmlFlaps.volume = FALLBACK_VOL;
+  htmlFlaps.playbackRate = RATE;
   try {
-    flaps.preservesPitch = true;
+    htmlFlaps.preservesPitch = true;
   } catch (_) {}
 
-  /* odblokuj audio przy pierwszym geście — mniej opóźnienia na hover */
-  const unlock = () => {
-    const p = flaps.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        flaps.pause();
-        flaps.currentTime = 0;
-      }).catch(() => {});
-    }
-    document.removeEventListener("pointerdown", unlock);
+  const playHtml = () => {
+    try {
+      htmlFlaps.pause();
+      htmlFlaps.currentTime = 0;
+    } catch (_) {}
+    const p = htmlFlaps.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   };
-  document.addEventListener("pointerdown", unlock, { once: true });
 
   const playFlaps = () => {
-    try {
-      flaps.pause();
-      flaps.currentTime = 0;
-    } catch (_) {}
-    const p = flaps.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+    unlock().then(() => {
+      const c = ensureCtx();
+      if (c && buffer) {
+        try {
+          const src = c.createBufferSource();
+          src.buffer = buffer;
+          src.playbackRate.value = RATE;
+          const gain = c.createGain();
+          gain.gain.value = FALLBACK_VOL;
+          src.connect(gain);
+          gain.connect(c.destination);
+          src.start(0);
+          return;
+        } catch (_) {}
+      }
+      playHtml();
+    });
   };
 
   const targets = new Set([link]);
