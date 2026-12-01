@@ -409,13 +409,14 @@
     }, SENSORY_GAP_MS);
   };
 
-  /* jeden burst: glitch + tupanie razem; potem ~30s ciszy i znowu (jeśli w sekcji) */
+  /* jeden burst: smear + tupanie LOCKED (ten sam start + SMEAR_MS); potem ~30s ciszy */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
+    /* obraz i dźwięk w tym samym ticku — nie rozdzielać */
     storyRoot.classList.add("is-smearing");
     startWalkOnce();
     smearEndTimer = window.setTimeout(() => {

@@ -1460,7 +1460,8 @@ body::before {
   bez blur, bez pasów/kwadratów. ~8s, potem wraca.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  /* locked to SMEAR_MS (8200) — sound + smear start/end together */
+  animation: story-sensory-smear 8.2s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
 @keyframes story-sensory-smear {
