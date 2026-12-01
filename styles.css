@@ -2220,11 +2220,11 @@ body::before {
 }
 
 .film-stage {
-  grid-column: 2 / span 5;
+  grid-column: 2 / span 6;
   grid-row: 2;
   position: relative;
   min-width: 0;
-  max-width: 32rem;
+  max-width: 46rem;
   width: 100%;
   background: #121212;
   justify-self: start;
@@ -2253,17 +2253,77 @@ body::before {
   vertical-align: top;
 }
 
+/* play/pause — wyśrodkowany na filmie */
+.film-toggle {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(245 245 245 / 0.35);
+  border-radius: 999px;
+  background: rgb(10 10 10 / 0.55);
+  color: #f5f5f5;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(2px);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.25s ease;
+}
+
+.film-toggle:hover,
+.film-toggle:focus-visible {
+  background: rgb(10 10 10 / 0.72);
+  border-color: rgb(245 245 245 / 0.55);
+  outline: none;
+}
+
+.film-toggle-icon {
+  display: block;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.42rem 0 0.42rem 0.7rem;
+  border-color: transparent transparent transparent #f5f5f5;
+  margin-left: 0.12rem;
+}
+
+.film-toggle[aria-pressed="true"] .film-toggle-icon {
+  width: 0.55rem;
+  height: 0.7rem;
+  margin-left: 0;
+  border: 0;
+  background:
+    linear-gradient(#f5f5f5, #f5f5f5) 0 0 / 0.18rem 100% no-repeat,
+    linear-gradient(#f5f5f5, #f5f5f5) 100% 0 / 0.18rem 100% no-repeat;
+}
+
+.film-stage.is-playing .film-toggle {
+  opacity: 0.35;
+}
+
+.film-stage.is-playing:hover .film-toggle,
+.film-stage.is-playing:focus-within .film-toggle {
+  opacity: 1;
+}
+
 /*
   Sec4 caption — RIGHT of film. Tiny readable. Site white/dim (no pink).
   Glitch/smear-small from insp-glitch-small: vertical drag + horizontal bleed.
 */
 .film-caption {
   --film-pink: transparent; /* no pink in this block */
-  grid-column: 7 / span 5;
+  grid-column: 8 / span 4;
   grid-row: 2;
   position: relative;
   align-self: center;
-  max-width: 28ch;
+  max-width: 26ch;
   margin: 0;
   padding-left: 0.55rem;
   font-family: "PT Mono", "Courier New", Courier, monospace;
@@ -2363,7 +2423,7 @@ body::before {
   }
 
   .film-stage {
-    max-width: 32rem;
+    max-width: 46rem;
   }
 
   .film-caption {

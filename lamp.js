@@ -53,10 +53,13 @@
   let djRevealed = false;
   let djWordsArmed = false;
   const filmRoot = document.querySelector(".film-prose");
+  const filmStage = document.querySelector(".film-stage");
   const filmVid = document.querySelector(".film-clip");
+  const filmToggle = document.querySelector(".film-toggle");
   let filmRevealed = false;
   let filmInView = false;
   let filmBound = false;
+  let filmUserPaused = false;
   const FILM_VOL = 0.4;
   const FILM_DUCK = 0;
 
@@ -641,23 +644,33 @@
     bindDjEntrance();
   };
 
-  /* sekcja 4 — plain film; play tylko w viewport; duck przy tupaniu */
+  /* sekcja 4 — plain film; play w viewport + ręczny play/pause; duck przy tupaniu */
+  const syncFilmToggleUi = () => {
+    if (!filmToggle || !filmVid) return;
+    const playing = !filmVid.paused;
+    filmToggle.setAttribute("aria-pressed", playing ? "true" : "false");
+    filmToggle.setAttribute("aria-label", playing ? "Pause film" : "Play film");
+    if (filmStage) filmStage.classList.toggle("is-playing", playing);
+  };
+
   const playFilmIfNeeded = () => {
-    if (!filmVid || !filmInView || !filmRevealed) return;
+    if (!filmVid || !filmInView || !filmRevealed || filmUserPaused) return;
     syncFilmDuck();
     const p = filmVid.play();
     if (p && typeof p.catch === "function") {
       p.catch(() => {
         /* autoplay z dźwiękiem może paść — spróbuj muted, potem duck sync */
         filmVid.muted = true;
-        filmVid.play().catch(() => {});
+        filmVid.play().catch(() => {}).finally(syncFilmToggleUi);
       });
     }
+    syncFilmToggleUi();
   };
 
   const pauseFilm = () => {
     if (!filmVid) return;
     filmVid.pause();
+    syncFilmToggleUi();
   };
 
   const bindFilmSection = () => {
@@ -667,6 +680,34 @@
     filmVid.playsInline = true;
     filmVid.volume = FILM_VOL;
     syncFilmDuck();
+    syncFilmToggleUi();
+
+    if (filmToggle) {
+      filmToggle.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!filmVid) return;
+        if (filmVid.paused) {
+          filmUserPaused = false;
+          syncFilmDuck();
+          const p = filmVid.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              filmVid.muted = true;
+              filmVid.play().catch(() => {});
+            }).finally(syncFilmToggleUi);
+          } else {
+            syncFilmToggleUi();
+          }
+        } else {
+          filmUserPaused = true;
+          pauseFilm();
+        }
+      });
+    }
+
+    filmVid.addEventListener("play", syncFilmToggleUi);
+    filmVid.addEventListener("pause", syncFilmToggleUi);
 
     const sync = () => {
       const rect = filmRoot.getBoundingClientRect();
