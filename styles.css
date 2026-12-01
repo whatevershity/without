@@ -1475,8 +1475,8 @@ body::before {
   bez blur, bez pasów/kwadratów. ~8s, potem wraca.
 */
 .story-prose.is-smearing .story-prose-inner {
-  /* LOOP póki w sekcji — cycle = SMEAR_MS (8s); audio też loop */
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) infinite;
+  /* jeden burst = SMEAR_MS (8s); potem cisza ~30s (nie continuous) */
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
 @keyframes story-sensory-smear {

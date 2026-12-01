@@ -60,7 +60,7 @@
   const FILM_VOL = 0.4;
   const FILM_DUCK = 0;
 
-  /* głuche chodzenie: LOOP póki w sekcji; smear burst lockstep ze startem */
+  /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   const WALK_VOL = 0.88;
   const SMEAR_MS = 8200;
   const SENSORY_GAP_MS = 30000;
@@ -404,18 +404,36 @@
   /* 5s na czytanie od pierwszego scrolla w sekcję story (nie od loada) */
   const STORY_READ_MS = 5000;
 
-  /* smear + walk start razem i LOOP póki w sekcji (wyjście = stop) */
+  const scheduleNextSensoryBurst = () => {
+    if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
+    sensoryGapTimer = 0;
+    if (!inStorySection) return;
+    sensoryGapTimer = window.setTimeout(() => {
+      sensoryGapTimer = 0;
+      if (inStorySection) playSensoryBurst();
+    }, SENSORY_GAP_MS);
+  };
+
+  /*
+    Burst cadence (AGENTS): smear+walk razem → SMEAR_MS → cisza ~30s → znowu,
+    póki w sekcji. Walk loop TYLKO w trakcie burstu (nie continuous).
+  */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
-    smearEndTimer = 0;
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     sensoryGapTimer = 0;
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
+    smearEndTimer = window.setTimeout(() => {
+      smearEndTimer = 0;
+      storyRoot.classList.remove("is-smearing");
+      stopWalkFade();
+      scheduleNextSensoryBurst();
+    }, SMEAR_MS);
   };
 
   const leaveStorySection = () => {
@@ -459,15 +477,10 @@
         inStorySection = nowIn;
         if (!inStorySection) {
           leaveStorySection();
-        } else if (storySmearStarted) {
-          storyRoot.classList.add("is-smearing");
-          startWalkLoop();
+        } else if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
+          /* wrócił w ciszę między burstami — zaplanuj następny */
+          scheduleNextSensoryBurst();
         }
-      } else if (nowIn && storySmearStarted) {
-        if (!storyRoot.classList.contains("is-smearing")) {
-          storyRoot.classList.add("is-smearing");
-        }
-        if (!walkActive || dullWalkFx.paused) startWalkLoop();
       }
     };
 
