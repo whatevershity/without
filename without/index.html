@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../styles.css?v=story-some1" />
+    <link rel="stylesheet" href="../styles.css?v=sec4-film1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -169,15 +169,24 @@
       </section>
 
       <!--
-        Story — poniżej hero. Tekst kol. 1–5; sun.png kol. 7–11.
-        Małe elementy editorial; sensory smear/dźwięk bez zmian (lamp.js).
+        Story — poniżej hero. Zdjęcia nachodzą na tekst (jak apology↔adelka).
+        Sensory smear/dźwięk bez zmian (lamp.js).
       -->
       <section
         class="story-prose"
         aria-label="Small talk"
         aria-hidden="true"
       >
+        <div class="story-ticks" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+
         <header class="story-meta" aria-hidden="true">
+          <span class="story-meta-num">02</span>
           <span class="story-meta-time">2:39 pm</span>
           <span class="story-meta-ticks" aria-hidden="true"></span>
           <span class="story-meta-label">small talk</span>
@@ -215,24 +224,7 @@
         </div>
 
         <div class="story-shots">
-          <figure class="story-shot story-sun">
-            <div class="story-shot-frame">
-              <img
-                class="story-shot-src"
-                src="../sun.png"
-                width="735"
-                height="347"
-                alt=""
-                hidden
-              />
-              <div class="story-shot-slices" aria-hidden="true"></div>
-            </div>
-            <figcaption class="story-shot-cap">
-              <span class="story-shot-plus">+</span>
-              <span class="story-shot-note">en route</span>
-            </figcaption>
-          </figure>
-
+          <!-- stack jak ref: wysoki → większy → mniejszy (elephant nachodzi na tekst) -->
           <figure class="story-shot story-some">
             <div class="story-shot-frame">
               <img
@@ -241,15 +233,193 @@
                 width="727"
                 height="431"
                 alt=""
-                hidden
+                draggable="false"
               />
-              <div class="story-shot-slices" aria-hidden="true"></div>
+              <span class="story-shot-ghost" aria-hidden="true"></span>
             </div>
             <figcaption class="story-shot-cap">
               <span class="story-shot-plus">+</span>
               <span class="story-shot-note">some┐</span>
             </figcaption>
           </figure>
+
+          <figure class="story-shot story-sun">
+            <div class="story-shot-frame">
+              <img
+                class="story-shot-src"
+                src="../sun.png"
+                width="735"
+                height="347"
+                alt=""
+                draggable="false"
+              />
+              <span class="story-shot-ghost" aria-hidden="true"></span>
+            </div>
+            <figcaption class="story-shot-cap">
+              <span class="story-shot-plus">+</span>
+              <span class="story-shot-note">en route</span>
+            </figcaption>
+          </figure>
+
+          <figure class="story-shot story-elephant">
+            <div class="story-shot-frame">
+              <img
+                class="story-shot-src"
+                src="../elephant.png"
+                width="750"
+                height="748"
+                alt=""
+                draggable="false"
+              />
+              <span class="story-shot-ghost" aria-hidden="true"></span>
+            </div>
+            <figcaption class="story-shot-cap">
+              <span class="story-shot-plus">+</span>
+              <span class="story-shot-note">elephant┐</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!--
+        Sekcja 3 — DJ interview. Stemple za kluczową linią;
+        lewy stack kresek; dark + PT Mono (bez cream collage).
+      -->
+      <section
+        class="dj-prose"
+        aria-label="DJ interview"
+        aria-hidden="true"
+      >
+        <div class="dj-ticks" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="dj-smear dj-smear-a" aria-hidden="true"></span>
+        <span class="dj-smear dj-smear-b" aria-hidden="true"></span>
+        <span class="dj-struck" aria-hidden="true">amish / sink / publish</span>
+
+        <header class="dj-meta" aria-hidden="true">
+          <div class="dj-meta-row">
+            <span class="dj-meta-num">03</span>
+            <span class="dj-meta-label">interview</span>
+          </div>
+          <!--
+            Meta jak GitHub Languages — nie puste znaczki.
+            Procenty: atmosfera (CSS) / timing pętli (JS) / nazwa której nie ma (HTML).
+          -->
+          <div class="dj-langs" aria-label="Languages">
+            <div class="dj-langs-label">Languages</div>
+            <div class="dj-langs-bar" role="img" aria-hidden="true">
+              <span class="dj-langs-seg is-css" style="flex-grow: 524"></span>
+              <span class="dj-langs-seg is-js" style="flex-grow: 391"></span>
+              <span class="dj-langs-seg is-html" style="flex-grow: 85"></span>
+            </div>
+            <ul class="dj-langs-legend">
+              <li>
+                <span class="dj-langs-dot is-css" aria-hidden="true"></span>
+                CSS <span class="dj-langs-pct">52.4%</span>
+              </li>
+              <li>
+                <span class="dj-langs-dot is-js" aria-hidden="true"></span>
+                JavaScript <span class="dj-langs-pct">39.1%</span>
+              </li>
+              <li>
+                <span class="dj-langs-dot is-html" aria-hidden="true"></span>
+                HTML <span class="dj-langs-pct">8.5%</span>
+              </li>
+            </ul>
+          </div>
+        </header>
+
+        <div class="dj-prose-inner">
+          <p>
+            Imagine, for example, that you're a DJ going to a job interview. Your
+            potential bosses ask casual questions like: what are you interested
+            in? You think, well, yesterday you were into Amish life. You watched
+            a few films about it, looked at photos, read articles, talked about
+            it with friends, thought about it from every angle. But the day
+            before that, something clogged your sink and you tried to fix it, so
+            you read a ton of stuff about clogged sinks, you know what year the
+            sink was invented and a bunch of anecdotes about it. “Are those
+            interests? If someone writes a book, are they a writer? Only once
+            they publish? Does that mean Van Gogh wasn't a painter in his
+            lifetime?” You answer that, well, different things, it's hard to
+            explain, it depends on a lot of stuff.
+          </p>
+          <p>
+            Okay, that went badly, but luckily you know how to be a DJ (on a good
+            day, on a bad day you know nothing), so it'll be fine!
+          </p>
+          <p>
+            So, finally, they get to the specifics. They show you a record in a
+            green sleeve with no writing on it, but what luck, you've seen it
+            hundreds of times. You know what's on it, how the tracks sound, where
+            they'll fit. Saved! Then comes the question:
+            <span class="dj-soft">“What's the title of the record?”</span>
+          </p>
+
+          <div class="dj-stamp-moment" aria-hidden="true">
+            <div class="dj-stamps">
+              <span class="dj-stamp" style="--r: -8deg">29 APR 2014</span>
+              <span class="dj-stamp" style="--r: 4deg">30 SEP 2014</span>
+              <span class="dj-stamp" style="--r: -2deg">2005</span>
+              <span class="dj-stamp" style="--r: 11deg">12 JAN 2011</span>
+              <span class="dj-stamp" style="--r: -14deg">03 MAR 2009</span>
+              <span class="dj-stamp" style="--r: 6deg">17 JUN 2016</span>
+              <span class="dj-stamp" style="--r: -5deg">08 NOV 2007</span>
+              <span class="dj-stamp" style="--r: 9deg">21 AUG 2013</span>
+            </div>
+            <p class="dj-ghost-title">title?</p>
+          </div>
+
+          <p>
+            The title? Right, of course. You know this. You have to know it,
+            you've played it so many times at parties, reading the mood of the
+            crowd perfectly. You answer:
+            <span class="dj-soft"
+              >“I know it, but I can't remember right now.”</span
+            >
+          </p>
+          <p>
+            You don't know the name, but you really do know what it's about. You
+            know every track well and you loop that perfect second: track two,
+            one minute thirty-six.
+          </p>
+          <p>
+            You don't hold it against them. It looks as if you knew nothing about
+            music. Maybe you understand it, feel it, know it, can tell what color
+            it is. Maybe you're even the damn music yourself. But you're not
+            getting this job.
+          </p>
+        </div>
+      </section>
+
+      <!--
+        Sekcja 4 — probe: plain subenglish.mp4 (bez ramki TV).
+        Play przy dojściu; duck/mute gdy leci tupanie sensory.
+      -->
+      <section
+        class="film-prose"
+        aria-label="Subenglish"
+        aria-hidden="true"
+      >
+        <header class="film-meta" aria-hidden="true">
+          <span class="film-meta-num">04</span>
+          <span class="film-meta-label">subenglish</span>
+          <span class="film-meta-mark">┐</span>
+        </header>
+        <div class="film-stage">
+          <video
+            class="film-clip"
+            src="../subenglish.mp4"
+            playsinline
+            preload="metadata"
+            loop
+          ></video>
         </div>
       </section>
     </main>

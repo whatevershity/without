@@ -45,6 +45,16 @@
   const storyRoot = document.querySelector(".story-prose");
   const storyShots = [...document.querySelectorAll(".story-shot")];
   const storyGlitch = document.querySelector(".story-glitch-line");
+  const djRoot = document.querySelector(".dj-prose");
+  let djRevealed = false;
+  let djWordsArmed = false;
+  const filmRoot = document.querySelector(".film-prose");
+  const filmVid = document.querySelector(".film-clip");
+  let filmRevealed = false;
+  let filmInView = false;
+  let filmBound = false;
+  const FILM_VOL = 0.4;
+  const FILM_DUCK = 0;
 
   /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
   const WALK_VOL = 0.88;
@@ -92,14 +102,23 @@
           dullWalkFx.pause();
           dullWalkFx.volume = WALK_VOL;
           walkActive = false;
+          syncFilmDuck();
         }
       }
     }, 40);
   };
 
+  const syncFilmDuck = () => {
+    if (!filmVid) return;
+    /* tupanie ma pierwszeństwo — film milknie / mocno się chowa */
+    filmVid.volume = walkActive ? FILM_DUCK : FILM_VOL;
+    filmVid.muted = walkActive;
+  };
+
   const startWalkOnce = () => {
     clearWalkFade();
     walkActive = true;
+    syncFilmDuck();
     dullWalkFx.loop = false;
     dullWalkFx.volume = WALK_VOL;
     try {
@@ -188,16 +207,16 @@
     return words;
   };
 
-  const staggerWords = (words, turnOn, startAt = 0) => {
+  const staggerWords = (words, turnOn, startAt = 0, stepMs = WORD_MS) => {
     words.forEach((el, i) => {
       const id = window.setTimeout(() => {
         el.classList.toggle("is-on", turnOn);
         if (!turnOn) el.style.opacity = "0";
         else el.style.opacity = "";
-      }, startAt + i * WORD_MS);
+      }, startAt + i * stepMs);
       wordTimers.push(id);
     });
-    return startAt + Math.max(0, words.length - 1) * WORD_MS;
+    return startAt + Math.max(0, words.length - 1) * stepMs;
   };
 
   const lockLamp = () => {
@@ -261,54 +280,23 @@
     apologyPhoto.classList.add("is-open");
   };
 
-  /* story shots (sun / some) — ten sam mechanizm pasków co apology-photo */
-  const buildStoryShotSlices = (shot) => {
-    if (!shot || shot.dataset.sliced === "1") return;
-    const srcImg = shot.querySelector(".story-shot-src");
-    const host = shot.querySelector(".story-shot-slices");
-    if (!srcImg || !host) return;
-    const src = srcImg.getAttribute("src");
-    host.innerHTML = "";
-    for (let i = 0; i < PHOTO_SLICES; i += 1) {
-      const slice = document.createElement("div");
-      slice.className = "story-shot-slice";
-      slice.style.setProperty("--i", String(i));
-      slice.style.setProperty("--n", String(PHOTO_SLICES));
-      const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
-      slice.style.setProperty("--delay", `${i * 88 + jitter}ms`);
-      slice.style.setProperty("--jx", `${(i * 5) % 4}%`);
-      slice.style.setProperty("--jy", `${(i * 3) % 3}%`);
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "";
-      img.draggable = false;
-      slice.appendChild(img);
-      host.appendChild(slice);
-    }
-    shot.dataset.sliced = "1";
-  };
+  /* story shots — lekkie duchowe wejście (sensory smear/dźwięk nietknięte) */
+  const STORY_SHOT_STAGGER_MS = 110;
 
   const openStoryShots = (instant = false) => {
     storyShots.forEach((shot, index) => {
-      buildStoryShotSlices(shot);
       if (instant) {
-        shot.classList.add("is-open");
-        shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-          slice.style.transition = "none";
-          slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
-        });
+        shot.classList.add("is-open", "is-settled");
         return;
       }
-      shot.classList.remove("is-open");
-      shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-        slice.style.transition = "";
-        slice.style.clipPath = "";
-      });
+      shot.classList.remove("is-open", "is-settled");
       void shot.offsetWidth;
-      /* drugie zdjęcie lekko później — ten sam mechanizm */
       window.setTimeout(() => {
         shot.classList.add("is-open");
-      }, index * 420);
+        window.setTimeout(() => {
+          shot.classList.add("is-settled");
+        }, 680);
+      }, index * STORY_SHOT_STAGGER_MS);
     });
   };
 
@@ -331,6 +319,9 @@
     if (okSoLine) okSoLine.innerHTML = "";
   };
 
+  /* wspólne tempo strony po apology — spokojne, nie lodowate */
+  const PAGE_WORD_MS = 44;
+
   const revealOkSo = (startAt = 0, instant = false) => {
     if (!okSoRoot || !okSoLine) return startAt;
     okSoLine.innerHTML = wordsHtml(OK_SO);
@@ -348,7 +339,7 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    return staggerWords(words, true, startAt);
+    return staggerWords(words, true, startAt, PAGE_WORD_MS);
   };
 
   /* ciągły tekst pod hero — ten sam efekt .w co apology / Ok so (meta też) */
@@ -364,6 +355,7 @@
       el.innerHTML = wordsHtml(text);
     };
 
+    wrapTextEl(storyRoot.querySelector(".story-meta-num"));
     wrapTextEl(storyRoot.querySelector(".story-meta-time"));
     wrapTextEl(storyRoot.querySelector(".story-meta-label"));
     wrapTextEl(storyRoot.querySelector(".story-meta-mark"));
@@ -475,6 +467,164 @@
     syncFromScroll(false);
   };
 
+  /* sekcja 3 — DJ; .w jak story, start przy wejściu w viewport (nie walczy z sensory) */
+  const DJ_WORD_MS = PAGE_WORD_MS;
+
+  const wrapDjWords = () => {
+    if (!djRoot || djRoot.dataset.worded === "1") return;
+    const wrapTextEl = (el) => {
+      if (!el) return;
+      const text = el.textContent.trim();
+      if (!text) return;
+      el.innerHTML = wordsHtml(text);
+    };
+
+    wrapTextEl(djRoot.querySelector(".dj-meta-num"));
+    wrapTextEl(djRoot.querySelector(".dj-meta-label"));
+    wrapTextEl(djRoot.querySelector(".dj-langs-label"));
+    wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
+    /* legend / bar zostają czytelne od razu — nie rozbijamy % na .w */
+
+    djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
+      const softs = [...p.querySelectorAll(".dj-soft")];
+      if (!softs.length) {
+        p.innerHTML = wordsHtml(p.textContent.trim());
+        return;
+      }
+      const out = [];
+      p.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const t = node.textContent;
+          if (!t) return;
+          const leading = /^\s+/.test(t) ? " " : "";
+          const trailing = /\s+$/.test(t) ? " " : "";
+          const core = t.trim();
+          out.push(leading + (core ? wordsHtml(core) : "") + trailing);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.classList && node.classList.contains("dj-soft")) {
+          const text = node.textContent.trim();
+          out.push(`<span class="dj-soft">${wordsHtml(text)}</span>`);
+          return;
+        }
+        out.push(wordsHtml(node.textContent.trim()));
+      });
+      p.innerHTML = out.join("").replace(/\s+/g, " ").trim();
+    });
+    djRoot.dataset.worded = "1";
+  };
+
+  const startDjWords = (instant = false) => {
+    if (!djRoot || djWordsArmed) return;
+    djWordsArmed = true;
+    wrapDjWords();
+    const words = [...djRoot.querySelectorAll(".w")];
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || reduce) {
+      words.forEach((w) => {
+        w.classList.add("is-on");
+        w.style.opacity = "";
+      });
+      return;
+    }
+    words.forEach((w) => {
+      w.classList.remove("is-on");
+      w.style.opacity = "0";
+    });
+    staggerWords(words, true, 0, DJ_WORD_MS);
+  };
+
+  const bindDjEntrance = () => {
+    if (!djRoot || djRoot.dataset.bound === "1") return;
+    djRoot.dataset.bound = "1";
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const tryStart = () => {
+      if (djWordsArmed || !djRevealed) return;
+      const rect = djRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const inView = rect.top < vh * 0.9 && rect.bottom > vh * 0.08;
+      if (inView || reduce) startDjWords(reduce);
+    };
+
+    window.addEventListener("scroll", tryStart, { passive: true });
+    window.addEventListener("resize", tryStart);
+    tryStart();
+  };
+
+  const revealDj = (instant = false) => {
+    if (!djRoot || djRevealed) return;
+    djRevealed = true;
+    djRoot.classList.add("is-on");
+    djRoot.setAttribute("aria-hidden", "false");
+    if (instant) {
+      startDjWords(true);
+      return;
+    }
+    bindDjEntrance();
+  };
+
+  /* sekcja 4 — plain film; play tylko w viewport; duck przy tupaniu */
+  const playFilmIfNeeded = () => {
+    if (!filmVid || !filmInView || !filmRevealed) return;
+    syncFilmDuck();
+    const p = filmVid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        /* autoplay z dźwiękiem może paść — spróbuj muted, potem duck sync */
+        filmVid.muted = true;
+        filmVid.play().catch(() => {});
+      });
+    }
+  };
+
+  const pauseFilm = () => {
+    if (!filmVid) return;
+    filmVid.pause();
+  };
+
+  const bindFilmSection = () => {
+    if (!filmRoot || !filmVid || filmBound) return;
+    filmBound = true;
+    filmVid.loop = true;
+    filmVid.playsInline = true;
+    filmVid.volume = FILM_VOL;
+    syncFilmDuck();
+
+    const sync = () => {
+      const rect = filmRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const nowIn = rect.top < vh * 0.88 && rect.bottom > vh * 0.14;
+      if (nowIn === filmInView) return;
+      filmInView = nowIn;
+      if (filmInView) playFilmIfNeeded();
+      else pauseFilm();
+    };
+
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  };
+
+  const revealFilm = (instant = false) => {
+    if (!filmRoot || filmRevealed) return;
+    filmRevealed = true;
+    filmRoot.classList.add("is-on");
+    filmRoot.setAttribute("aria-hidden", "false");
+    bindFilmSection();
+    if (instant) {
+      const rect = filmRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      filmInView = rect.top < vh * 0.88 && rect.bottom > vh * 0.14;
+      if (filmInView) playFilmIfNeeded();
+    }
+  };
+
   /* tekst jak apology (.w stagger); zdjęcie jak adelka (paski z góry) */
   const revealStory = (instant = false) => {
     if (!storyRoot || storyRoot.classList.contains("is-on")) return;
@@ -498,6 +648,8 @@
         storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
       }
       bindStorySectionSense();
+      revealDj(true);
+      revealFilm(true);
       return;
     }
 
@@ -506,7 +658,7 @@
       w.style.opacity = "0";
     });
     openStoryShots(false);
-    const storyEnd = staggerWords(words, true, 0);
+    const storyEnd = staggerWords(words, true, 0, PAGE_WORD_MS);
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -521,6 +673,9 @@
       }, storyEnd + 80)
     );
     bindStorySectionSense();
+    /* sekcja 3 + 4 gotowe; litery/film od scrolla */
+    revealDj(false);
+    revealFilm(false);
   };
 
   const apologyHtml = () =>
@@ -595,11 +750,11 @@
     /* zdjęcie razem z akapitem — rozwija się z góry */
     openApologyPhoto(false);
 
-    /* równolegle: shout out + apology in; potem „Ok, so.” @ 5/8 */
+    /* równolegle: shout out + apology in; potem „Ok, so.” bez martwej pauzy */
     staggerWords(shoutWords, false, 0);
     const apologyEnd = staggerWords(apologyWords, true, 0);
-    /* „Ok, so.” — sekundę po apology; story startuje razem z Ok so (wcześniej) */
-    const okSoStart = apologyEnd + 1000;
+    /* „Ok, so.” zaraz po apology → sec 2 w tej samej sekwencji */
+    const okSoStart = apologyEnd + 180;
     const okSoEnd = revealOkSo(okSoStart, false);
     wordTimers.push(
       window.setTimeout(() => {

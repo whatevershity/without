@@ -90,11 +90,25 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 
 - Section `.story-prose` under hero — **do not modify the hero** when editing this
 - Appears **after „Ok, so.”** (`lamp.js` → `revealStory`)
-- Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned continuous paragraphs; **`sun.png`** in **cols 7–11** (grainy, inset — not full-bleed); tiny meta row above text (`2:39 pm` / ticks / `small talk` / `+`)
+- Schema: same 12-col + `--side` as hero; meta `02` + `2:39 pm` / ticks / `small talk`; left hairline ticks; copy overlaps with photos
 - Type like **Ok, so.** (PT Mono); sensory smear stays on **`.story-prose-inner` only** (do not retarget when editing layout)
-- **Letter entrance is fixed:** story text (meta + body + caption) uses the same `.w` **stagger** as **I apologize** / Ok, so. (not scroll-writing). **`sun.png`** enters like **adelka** — uneven top→down pixel-strip slices. Sensory timing stays separate (5s after entering section).
-- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only — **do not change this effect/sound when editing story layout**
-- Photos for story: **`sun.png`** then **`some.png`** stacked in cols **7–11**; same strip entrance as adelka; captions `en route` / `some┐`
+- **Entrance rhythm:** „Ok, so.” leads straight into sec 2 (short gap after apology); sec 2 + sec 3 share calm `PAGE_WORD_MS` stagger — sequential normal-page pace, not glacial. Sensory timing stays separate (5s after entering section) — **do not change sensory effect/sound**
+- Photos at **bottom**, asymmetric ref stack: tall `some` + larger `sun` + smaller `elephant` overlapping text; soft ghost-spread entrance; captions `some┐` / `en route` / `elephant┐`
+
+## DJ interview — sekcja 3 (only **without**, below story)
+
+- Section `.dj-prose` under `.story-prose` — **do not modify the hero** / locked flap
+- Unlock with story (`revealDj`); word `.w` stagger starts when the section enters the viewport (does not fight sensory on story)
+- Dark surface `#1a1a1a` + PT Mono; **no cream scrapbook collage dump**
+- Must-haves: overlapping **stamp/date cluster** behind soft large `title?`; **left vertical hairline tick stack**; rare soft blur on punch lines only (`dj-soft`); quiet struck fragment / ink smear accents
+- Meta: GitHub-style **Languages** bar + CSS/JS/HTML % legend (dark + PT Mono) — real meta, not empty marks; % inventively tied (feel / loop / unnameable title)
+- Copy: DJ job-interview monologue (interests / green sleeve / can't remember the title)
+
+## Film — sekcja 4 (only **without**, below DJ)
+
+- Section `.film-prose` — plain **`subenglish.mp4`** (no TV frame / no bezel)
+- Plays when the section enters the viewport; pauses when leaving — not always-on
+- Sensory walk/tupanie stays primary: **mute/duck film** while `walkActive` (do not change walk/smear itself)
 
 ## Link mechanism — FINAL LOCK (do not touch)
 
