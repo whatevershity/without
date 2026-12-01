@@ -92,8 +92,8 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Appears **after „Ok, so.”** (`lamp.js` → `revealStory`)
 - Schema: same 12-col + `--side` as hero; meta `02` + `2:39 pm` / ticks / `small talk`; left hairline ticks; copy overlaps with photos
 - Type like **Ok, so.** (PT Mono); sensory smear stays on **`.story-prose-inner` only** (do not retarget when editing layout)
-- **Entrance rhythm:** „Ok, so.” leads straight into sec 2 (short gap after apology); sec 2 + sec 3 share calm `PAGE_WORD_MS` stagger — sequential normal-page pace, not glacial. Sensory timing stays separate (5s after entering section) — **do not change sensory effect/sound**
-- Photos at **bottom**, asymmetric ref stack: tall `some` + larger `sun` + smaller `elephant` overlapping text; soft ghost-spread entrance; captions `some┐` / `en route` / `elephant┐`
+- **Entrance rhythm:** „Ok, so.” soon after apology; sec 2 + sec 3 enter on **scroll/mousemove** in ~**1s** (`PAGE_ENTER_MS` / `revealWordsWindow`) — not a long staged wait. Sensory timing stays separate (5s after entering section) — **do not change sensory effect/sound**
+- Photos on the **right side** (cols 7–12): different sizes, **staggered** tops/bottoms (do not align); tall `some` + larger `sun` + smaller `elephant`; soft ghost-spread; captions `some┐` / `en route` / `elephant┐`
 
 ## DJ interview — sekcja 3 (only **without**, below story)
 

@@ -5,9 +5,11 @@
   const isLitHash = () => location.hash === "#lit";
 
   const SWAY_VOL_MAX = 0.45;
-  /* tempo jak szybkie czytanie — słowo po słowie */
-  /* trochę wolniej — nadal jak czytanie, nie jak maszyna */
+  /* hero apology nadal czytelne; dalej strona ~1s ze scrollem */
   const WORD_MS = 155;
+  const APOLOGY_WORD_MS = 52;
+  /* cały blok (Ok so / sec2 / sec3) ma wejść w ~1s, nie w 20s */
+  const PAGE_ENTER_MS = 900;
 
   /* —— dźwięki z sound/ —— */
   const sway = new Audio("../sound/lamp-swaying.mp3");
@@ -219,6 +221,21 @@
     return startAt + Math.max(0, words.length - 1) * stepMs;
   };
 
+  /* rozłóż słowa równomiernie w oknie ~1s (nowoczesne wejście przy scrollu) */
+  const revealWordsWindow = (words, totalMs = PAGE_ENTER_MS, startAt = 0) => {
+    if (!words.length) return startAt;
+    const last = Math.max(1, words.length - 1);
+    words.forEach((el, i) => {
+      const delay = startAt + Math.round((i / last) * totalMs);
+      const id = window.setTimeout(() => {
+        el.classList.add("is-on");
+        el.style.opacity = "";
+      }, delay);
+      wordTimers.push(id);
+    });
+    return startAt + totalMs;
+  };
+
   const lockLamp = () => {
     lampLocked = true;
     btn.classList.add("is-locked");
@@ -281,7 +298,7 @@
   };
 
   /* story shots — lekkie duchowe wejście (sensory smear/dźwięk nietknięte) */
-  const STORY_SHOT_STAGGER_MS = 110;
+  const STORY_SHOT_STAGGER_MS = 90;
 
   const openStoryShots = (instant = false) => {
     storyShots.forEach((shot, index) => {
@@ -319,9 +336,6 @@
     if (okSoLine) okSoLine.innerHTML = "";
   };
 
-  /* wspólne tempo strony po apology — spokojne, nie lodowate */
-  const PAGE_WORD_MS = 44;
-
   const revealOkSo = (startAt = 0, instant = false) => {
     if (!okSoRoot || !okSoLine) return startAt;
     okSoLine.innerHTML = wordsHtml(OK_SO);
@@ -339,7 +353,8 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    return staggerWords(words, true, startAt, PAGE_WORD_MS);
+    /* Ok so — dwa słowa, od razu w krótkim oknie */
+    return revealWordsWindow(words, 280, startAt);
   };
 
   /* ciągły tekst pod hero — ten sam efekt .w co apology / Ok so (meta też) */
@@ -467,8 +482,8 @@
     syncFromScroll(false);
   };
 
-  /* sekcja 3 — DJ; .w jak story, start przy wejściu w viewport (nie walczy z sensory) */
-  const DJ_WORD_MS = PAGE_WORD_MS;
+  /* sekcja 3 — DJ; wejście przy scrollu w ~1s (nie walczy z sensory) */
+  let storyWordsArmed = false;
 
   const wrapDjWords = () => {
     if (!djRoot || djRoot.dataset.worded === "1") return;
@@ -534,7 +549,7 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    staggerWords(words, true, 0, DJ_WORD_MS);
+    revealWordsWindow(words, PAGE_ENTER_MS, 0);
   };
 
   const bindDjEntrance = () => {
@@ -553,6 +568,7 @@
     };
 
     window.addEventListener("scroll", tryStart, { passive: true });
+    window.addEventListener("mousemove", tryStart, { passive: true });
     window.addEventListener("resize", tryStart);
     tryStart();
   };
@@ -625,14 +641,10 @@
     }
   };
 
-  /* tekst jak apology (.w stagger); zdjęcie jak adelka (paski z góry) */
-  const revealStory = (instant = false) => {
-    if (!storyRoot || storyRoot.classList.contains("is-on")) return;
-    wrapStoryWords();
+  const startStoryEntrance = (instant = false) => {
+    if (!storyRoot || storyWordsArmed) return;
+    storyWordsArmed = true;
     const words = [...storyRoot.querySelectorAll(".w")];
-    storyRoot.classList.add("is-on");
-    storyRoot.setAttribute("aria-hidden", "false");
-
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -647,9 +659,6 @@
         storyGlitchDone = true;
         storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
       }
-      bindStorySectionSense();
-      revealDj(true);
-      revealFilm(true);
       return;
     }
 
@@ -658,7 +667,7 @@
       w.style.opacity = "0";
     });
     openStoryShots(false);
-    const storyEnd = staggerWords(words, true, 0, PAGE_WORD_MS);
+    const storyEnd = revealWordsWindow(words, PAGE_ENTER_MS, 0);
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -670,10 +679,54 @@
             .querySelector(".story-glitch-line")
             .classList.add("is-glitch");
         }
-      }, storyEnd + 80)
+      }, storyEnd + 40)
     );
+  };
+
+  const bindStoryEntrance = () => {
+    if (!storyRoot || storyRoot.dataset.enterBound === "1") return;
+    storyRoot.dataset.enterBound = "1";
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const tryStart = () => {
+      if (storyWordsArmed) return;
+      const rect = storyRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const inView = rect.top < vh * 0.92 && rect.bottom > vh * 0.06;
+      if (inView || reduce) startStoryEntrance(reduce);
+    };
+
+    window.addEventListener("scroll", tryStart, { passive: true });
+    window.addEventListener("mousemove", tryStart, { passive: true });
+    window.addEventListener("resize", tryStart);
+    tryStart();
+  };
+
+  /* sec2: odblokuj z Ok so, litery/zdjęcia przy scrollu ~1s; sensory osobno */
+  const revealStory = (instant = false) => {
+    if (!storyRoot || storyRoot.classList.contains("is-on")) return;
+    wrapStoryWords();
+    const words = [...storyRoot.querySelectorAll(".w")];
+    storyRoot.classList.add("is-on");
+    storyRoot.setAttribute("aria-hidden", "false");
+
+    words.forEach((w) => {
+      w.classList.remove("is-on");
+      w.style.opacity = "0";
+    });
+
+    if (instant) {
+      startStoryEntrance(true);
+      bindStorySectionSense();
+      revealDj(true);
+      revealFilm(true);
+      return;
+    }
+
+    bindStoryEntrance();
     bindStorySectionSense();
-    /* sekcja 3 + 4 gotowe; litery/film od scrolla */
     revealDj(false);
     revealFilm(false);
   };
@@ -750,11 +803,11 @@
     /* zdjęcie razem z akapitem — rozwija się z góry */
     openApologyPhoto(false);
 
-    /* równolegle: shout out + apology in; potem „Ok, so.” bez martwej pauzy */
-    staggerWords(shoutWords, false, 0);
-    const apologyEnd = staggerWords(apologyWords, true, 0);
-    /* „Ok, so.” zaraz po apology → sec 2 w tej samej sekwencji */
-    const okSoStart = apologyEnd + 180;
+    /* równolegle: shout out + apology in; Ok so bez długiego czekania */
+    staggerWords(shoutWords, false, 0, APOLOGY_WORD_MS);
+    const apologyEnd = staggerWords(apologyWords, true, 0, APOLOGY_WORD_MS);
+    /* „Ok, so.” zaraz po apology; sec2/3 wchodzą ze scrollem ~1s */
+    const okSoStart = apologyEnd + 60;
     const okSoEnd = revealOkSo(okSoStart, false);
     wordTimers.push(
       window.setTimeout(() => {
