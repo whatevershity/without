@@ -45,10 +45,10 @@
   const storyRoot = document.querySelector(".story-prose");
   const storyGlitch = document.querySelector(".story-glitch-line");
 
-  /* głuche łupy z sufitu — rozpraszający hałas przy odkrywaniu story */
-  const ceilingFx = new Audio("../sound/ceiling-thumps.mp3");
-  ceilingFx.preload = "auto";
-  ceilingFx.volume = 0.62;
+  /* głuche chodzenie — mix stomp + footsteps przy sensory glitch */
+  const dullWalkFx = new Audio("../sound/dull-walking.mp3");
+  dullWalkFx.preload = "auto";
+  dullWalkFx.volume = 0.58;
 
   const FINAL_REST = ["TURN OFF", "THE LIGHT!", "IT'S TOO LOUD!"];
   /* bloki jak w ref (krótkie wersy + większa przerwa między grupami) */
@@ -266,8 +266,8 @@
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
-    ceilingFx.currentTime = 0;
-    const p = ceilingFx.play();
+    dullWalkFx.currentTime = 0;
+    const p = dullWalkFx.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
     wordTimers.push(
       window.setTimeout(() => {
@@ -276,7 +276,14 @@
     );
   };
 
-  /* pisanie słów zaraz ze scrollem po Ok so; glitch przy 3. akapicie (~6s) */
+  const paraRevealRatio = (para) => {
+    if (!para) return 0;
+    const ws = [...para.querySelectorAll(".w")];
+    if (!ws.length) return 0;
+    return ws.filter((w) => w.classList.contains("is-on")).length / ws.length;
+  };
+
+  /* pisanie ze scrollem; glitch + chodzenie dopiero po ~2 akapitach */
   const bindStoryScrollReveal = (words) => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
@@ -302,11 +309,14 @@
         w.style.opacity = on ? "" : "0";
       });
 
+      /* najpierw dać przeczytać 1–2 akapity; efekt w połowie 3. */
       if (
         !reduce &&
         !storySmearDone &&
         thirdPara &&
-        thirdPara.querySelector(".w.is-on")
+        paraRevealRatio(paras[0]) >= 1 &&
+        paraRevealRatio(paras[1]) >= 1 &&
+        paraRevealRatio(thirdPara) >= 0.45
       ) {
         startSensorySmear();
       }
