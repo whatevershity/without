@@ -48,7 +48,11 @@
   /* głuche chodzenie — mix stomp + footsteps przy sensory glitch */
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
-  dullWalkFx.volume = 0.58;
+  dullWalkFx.volume = 0.88;
+  dullWalkFx.playbackRate = 1.35;
+  try {
+    dullWalkFx.preservesPitch = false;
+  } catch (_) {}
 
   const FINAL_REST = ["TURN OFF", "THE LIGHT!", "IT'S TOO LOUD!"];
   /* bloki jak w ref (krótkie wersy + większa przerwa między grupami) */
@@ -275,7 +279,7 @@
     wordTimers.push(
       window.setTimeout(() => {
         storyRoot.classList.remove("is-smearing");
-      }, 6100)
+      }, 8200)
     );
   };
 

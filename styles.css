@@ -1131,10 +1131,10 @@ body::before {
 
 /*
   Sensory glitch — tylko litery: ostry chromatic (magenta/cyan),
-  bez blur, bez pasów/kwadratów. ~6s, potem wraca.
+  bez blur, bez pasów/kwadratów. ~8s, potem wraca.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 6s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
 @keyframes story-sensory-smear {
