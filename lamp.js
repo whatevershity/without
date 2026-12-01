@@ -404,31 +404,18 @@
   /* 5s na czytanie od pierwszego scrolla w sekcję story (nie od loada) */
   const STORY_READ_MS = 5000;
 
-  const scheduleNextSensoryBurst = () => {
-    if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
-    sensoryGapTimer = 0;
-    if (!inStorySection) return;
-    sensoryGapTimer = window.setTimeout(() => {
-      sensoryGapTimer = 0;
-      if (inStorySection) playSensoryBurst();
-    }, SENSORY_GAP_MS);
-  };
-
-  /* smear + walk start razem; walk LOOP zostaje; smear kończy się po SMEAR_MS */
+  /* smear + walk start razem i LOOP póki w sekcji (wyjście = stop) */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
+    smearEndTimer = 0;
+    if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
+    sensoryGapTimer = 0;
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
-    smearEndTimer = window.setTimeout(() => {
-      smearEndTimer = 0;
-      storyRoot.classList.remove("is-smearing");
-      /* walk dalej loopuje w sekcji — nie stopWalkFade */
-      scheduleNextSensoryBurst();
-    }, SMEAR_MS);
   };
 
   const leaveStorySection = () => {
@@ -472,18 +459,15 @@
         inStorySection = nowIn;
         if (!inStorySection) {
           leaveStorySection();
-        } else {
-          if (storySmearStarted) {
-            startWalkLoop();
-            if (!sensoryGapTimer && !smearEndTimer) scheduleNextSensoryBurst();
-          }
+        } else if (storySmearStarted) {
+          storyRoot.classList.add("is-smearing");
+          startWalkLoop();
         }
-      } else if (
-        nowIn &&
-        storySmearStarted &&
-        (!walkActive || dullWalkFx.paused)
-      ) {
-        startWalkLoop();
+      } else if (nowIn && storySmearStarted) {
+        if (!storyRoot.classList.contains("is-smearing")) {
+          storyRoot.classList.add("is-smearing");
+        }
+        if (!walkActive || dullWalkFx.paused) startWalkLoop();
       }
     };
 
@@ -544,6 +528,44 @@
     djRoot.dataset.worded = "1";
   };
 
+  /* sec3 — text-on-text ghost stack (ref) na chwilę; dark + PT Mono */
+  const DJ_OVERLAP_MS = 5200;
+  const startDjOverlap = () => {
+    if (!djRoot) return;
+    const inner = djRoot.querySelector(".dj-prose-inner");
+    if (!inner || inner.querySelector(".dj-overlap-stack")) return;
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    const stack = document.createElement("div");
+    stack.className = "dj-overlap-stack";
+    stack.setAttribute("aria-hidden", "true");
+    const src = inner.cloneNode(true);
+    src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
+    /* same words visible — ghost layers tylko z tekstu */
+    [1, 2, 3, 4].forEach((i) => {
+      const layer = document.createElement("div");
+      layer.className = "dj-overlap-layer";
+      layer.style.setProperty("--g", String(i));
+      layer.innerHTML = src.innerHTML;
+      layer.querySelectorAll(".w").forEach((w) => {
+        w.classList.add("is-on");
+        w.style.opacity = "";
+      });
+      stack.appendChild(layer);
+    });
+    inner.appendChild(stack);
+    djRoot.classList.add("is-overlapping");
+    wordTimers.push(
+      window.setTimeout(() => {
+        stack.remove();
+        djRoot.classList.remove("is-overlapping");
+      }, DJ_OVERLAP_MS)
+    );
+  };
+
   const startDjWords = (instant = false) => {
     if (!djRoot || djWordsArmed) return;
     djWordsArmed = true;
@@ -557,13 +579,15 @@
         w.classList.add("is-on");
         w.style.opacity = "";
       });
+      startDjOverlap();
       return;
     }
     words.forEach((w) => {
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    revealWordsWindow(words, PAGE_ENTER_MS, 0);
+    const end = revealWordsWindow(words, PAGE_ENTER_MS, 0);
+    wordTimers.push(window.setTimeout(() => startDjOverlap(), end + 80));
   };
 
   const bindDjEntrance = () => {

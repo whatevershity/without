@@ -1475,7 +1475,8 @@ body::before {
   bez blur, bez pasów/kwadratów. ~8s, potem wraca.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  /* LOOP póki w sekcji — cycle = SMEAR_MS (8s); audio też loop */
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) infinite;
 }
 
 @keyframes story-sensory-smear {
@@ -1832,6 +1833,49 @@ body::before {
   letter-spacing: 0.03em;
   color: #f5f5f5;
   text-align: left;
+}
+
+/*
+  Sec3 — text-on-text / ghost stack (ref text-on-text.png).
+  Dark + PT Mono; na chwilę po wejściu.
+*/
+.dj-overlap-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.dj-overlap-layer {
+  position: absolute;
+  inset: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  color: rgb(245 245 245 / 0.55);
+  opacity: calc(0.42 - (var(--g) * 0.06));
+  transform: translate3d(
+    calc((var(--g) - 2.5) * 1.1px),
+    calc((var(--g) - 2) * 1.35px),
+    0
+  );
+  mix-blend-mode: screen;
+}
+
+.dj-overlap-layer .dj-stamp-moment,
+.dj-overlap-layer .dj-stamps {
+  display: none;
+}
+
+.dj-overlap-layer p {
+  margin: 0 0 1.45em;
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  line-height: 1.62;
+  letter-spacing: 0.03em;
+}
+
+.dj-prose.is-overlapping .dj-prose-inner > p {
+  position: relative;
+  z-index: 3;
 }
 
 .dj-prose-inner > p:last-child {
@@ -2234,7 +2278,6 @@ body::before {
       rgb(245 245 245 / 0.05) 70%,
       transparent
     );
-  filter: url(#none);
   mix-blend-mode: screen;
   opacity: 0.9;
   clip-path: polygon(
