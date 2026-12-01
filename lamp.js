@@ -264,54 +264,23 @@
     apologyPhoto.classList.add("is-open");
   };
 
-  /* story shots (sun / some) — ten sam mechanizm pasków co apology-photo */
-  const buildStoryShotSlices = (shot) => {
-    if (!shot || shot.dataset.sliced === "1") return;
-    const srcImg = shot.querySelector(".story-shot-src");
-    const host = shot.querySelector(".story-shot-slices");
-    if (!srcImg || !host) return;
-    const src = srcImg.getAttribute("src");
-    host.innerHTML = "";
-    for (let i = 0; i < PHOTO_SLICES; i += 1) {
-      const slice = document.createElement("div");
-      slice.className = "story-shot-slice";
-      slice.style.setProperty("--i", String(i));
-      slice.style.setProperty("--n", String(PHOTO_SLICES));
-      const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
-      slice.style.setProperty("--delay", `${i * 88 + jitter}ms`);
-      slice.style.setProperty("--jx", `${(i * 5) % 4}%`);
-      slice.style.setProperty("--jy", `${(i * 3) % 3}%`);
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "";
-      img.draggable = false;
-      slice.appendChild(img);
-      host.appendChild(slice);
-    }
-    shot.dataset.sliced = "1";
-  };
+  /* story shots — lekkie duchowe wejście (sensory smear/dźwięk nietknięte) */
+  const STORY_SHOT_STAGGER_MS = 110;
 
   const openStoryShots = (instant = false) => {
     storyShots.forEach((shot, index) => {
-      buildStoryShotSlices(shot);
       if (instant) {
-        shot.classList.add("is-open");
-        shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-          slice.style.transition = "none";
-          slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
-        });
+        shot.classList.add("is-open", "is-settled");
         return;
       }
-      shot.classList.remove("is-open");
-      shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-        slice.style.transition = "";
-        slice.style.clipPath = "";
-      });
+      shot.classList.remove("is-open", "is-settled");
       void shot.offsetWidth;
-      /* drugie zdjęcie lekko później — ten sam mechanizm */
       window.setTimeout(() => {
         shot.classList.add("is-open");
-      }, index * 420);
+        window.setTimeout(() => {
+          shot.classList.add("is-settled");
+        }, 680);
+      }, index * STORY_SHOT_STAGGER_MS);
     });
   };
 
@@ -334,6 +303,9 @@
     if (okSoLine) okSoLine.innerHTML = "";
   };
 
+  /* wspólne tempo strony po apology — spokojne, nie lodowate */
+  const PAGE_WORD_MS = 44;
+
   const revealOkSo = (startAt = 0, instant = false) => {
     if (!okSoRoot || !okSoLine) return startAt;
     okSoLine.innerHTML = wordsHtml(OK_SO);
@@ -351,7 +323,7 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    return staggerWords(words, true, startAt);
+    return staggerWords(words, true, startAt, PAGE_WORD_MS);
   };
 
   /* ciągły tekst pod hero — ten sam efekt .w co apology / Ok so (meta też) */
@@ -367,6 +339,7 @@
       el.innerHTML = wordsHtml(text);
     };
 
+    wrapTextEl(storyRoot.querySelector(".story-meta-num"));
     wrapTextEl(storyRoot.querySelector(".story-meta-time"));
     wrapTextEl(storyRoot.querySelector(".story-meta-label"));
     wrapTextEl(storyRoot.querySelector(".story-meta-mark"));
@@ -479,7 +452,7 @@
   };
 
   /* sekcja 3 — DJ; .w jak story, start przy wejściu w viewport (nie walczy z sensory) */
-  const DJ_WORD_MS = 48;
+  const DJ_WORD_MS = PAGE_WORD_MS;
 
   const wrapDjWords = () => {
     if (!djRoot || djRoot.dataset.worded === "1") return;
@@ -612,7 +585,7 @@
       w.style.opacity = "0";
     });
     openStoryShots(false);
-    const storyEnd = staggerWords(words, true, 0);
+    const storyEnd = staggerWords(words, true, 0, PAGE_WORD_MS);
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -627,7 +600,7 @@
       }, storyEnd + 80)
     );
     bindStorySectionSense();
-    /* sekcja 3 gotowa od razu; litery od scrolla w nią */
+    /* sekcja 3 gotowa od razu; litery od scrolla w nią — to samo tempo */
     revealDj(false);
   };
 
@@ -703,11 +676,11 @@
     /* zdjęcie razem z akapitem — rozwija się z góry */
     openApologyPhoto(false);
 
-    /* równolegle: shout out + apology in; potem „Ok, so.” @ 5/8 */
+    /* równolegle: shout out + apology in; potem „Ok, so.” bez martwej pauzy */
     staggerWords(shoutWords, false, 0);
     const apologyEnd = staggerWords(apologyWords, true, 0);
-    /* „Ok, so.” — sekundę po apology; story startuje razem z Ok so (wcześniej) */
-    const okSoStart = apologyEnd + 1000;
+    /* „Ok, so.” zaraz po apology → sec 2 w tej samej sekwencji */
+    const okSoStart = apologyEnd + 180;
     const okSoEnd = revealOkSo(okSoStart, false);
     wordTimers.push(
       window.setTimeout(() => {

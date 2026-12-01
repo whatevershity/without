@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../styles.css?v=section-dj-langs1" />
+    <link rel="stylesheet" href="../styles.css?v=sec2-polish2" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -169,15 +169,24 @@
       </section>
 
       <!--
-        Story — poniżej hero. Tekst kol. 1–5; sun.png kol. 7–11.
-        Małe elementy editorial; sensory smear/dźwięk bez zmian (lamp.js).
+        Story — poniżej hero. Zdjęcia nachodzą na tekst (jak apology↔adelka).
+        Sensory smear/dźwięk bez zmian (lamp.js).
       -->
       <section
         class="story-prose"
         aria-label="Small talk"
         aria-hidden="true"
       >
+        <div class="story-ticks" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+
         <header class="story-meta" aria-hidden="true">
+          <span class="story-meta-num">02</span>
           <span class="story-meta-time">2:39 pm</span>
           <span class="story-meta-ticks" aria-hidden="true"></span>
           <span class="story-meta-label">small talk</span>
@@ -215,24 +224,7 @@
         </div>
 
         <div class="story-shots">
-          <figure class="story-shot story-sun">
-            <div class="story-shot-frame">
-              <img
-                class="story-shot-src"
-                src="../sun.png"
-                width="735"
-                height="347"
-                alt=""
-                hidden
-              />
-              <div class="story-shot-slices" aria-hidden="true"></div>
-            </div>
-            <figcaption class="story-shot-cap">
-              <span class="story-shot-plus">+</span>
-              <span class="story-shot-note">en route</span>
-            </figcaption>
-          </figure>
-
+          <!-- stack jak ref: wysoki → większy → mniejszy (elephant nachodzi na tekst) -->
           <figure class="story-shot story-some">
             <div class="story-shot-frame">
               <img
@@ -241,13 +233,49 @@
                 width="727"
                 height="431"
                 alt=""
-                hidden
+                draggable="false"
               />
-              <div class="story-shot-slices" aria-hidden="true"></div>
+              <span class="story-shot-ghost" aria-hidden="true"></span>
             </div>
             <figcaption class="story-shot-cap">
               <span class="story-shot-plus">+</span>
               <span class="story-shot-note">some┐</span>
+            </figcaption>
+          </figure>
+
+          <figure class="story-shot story-sun">
+            <div class="story-shot-frame">
+              <img
+                class="story-shot-src"
+                src="../sun.png"
+                width="735"
+                height="347"
+                alt=""
+                draggable="false"
+              />
+              <span class="story-shot-ghost" aria-hidden="true"></span>
+            </div>
+            <figcaption class="story-shot-cap">
+              <span class="story-shot-plus">+</span>
+              <span class="story-shot-note">en route</span>
+            </figcaption>
+          </figure>
+
+          <figure class="story-shot story-elephant">
+            <div class="story-shot-frame">
+              <img
+                class="story-shot-src"
+                src="../elephant.png"
+                width="750"
+                height="748"
+                alt=""
+                draggable="false"
+              />
+              <span class="story-shot-ghost" aria-hidden="true"></span>
+            </div>
+            <figcaption class="story-shot-cap">
+              <span class="story-shot-plus">+</span>
+              <span class="story-shot-note">elephant┐</span>
             </figcaption>
           </figure>
         </div>
