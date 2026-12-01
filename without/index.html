@@ -15,7 +15,7 @@
     <link rel="preload" as="image" href="../sun.png" />
     <link rel="preload" as="image" href="../elephant.png" />
     <link rel="preload" as="audio" href="../sound/flaps.mp3" />
-    <link rel="stylesheet" href="../styles.css?v=sec3-caption-swap1" />
+    <link rel="stylesheet" href="../styles.css?v=sec3-cleanup-bluelou1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -192,7 +192,7 @@
 
         <header class="story-meta" aria-hidden="true">
           <span class="story-meta-num">02</span>
-          <span class="story-meta-time">2:39 pm</span>
+          <span class="story-meta-time">2:37 pm</span>
           <span class="story-meta-ticks" aria-hidden="true"></span>
           <span class="story-meta-label">Rectangle 5</span>
           <span class="story-meta-mark">+</span>
@@ -242,9 +242,11 @@
               />
               <span class="story-shot-ghost" aria-hidden="true"></span>
             </div>
-            <figcaption class="story-shot-cap">
-              <span class="story-shot-plus">+</span>
-              <span class="story-shot-note">Blue Lou opuszcza dom, bye bye</span>
+            <figcaption class="story-shot-cap story-shot-cap-bluelou">
+              <span class="story-shot-plus" aria-hidden="true">+</span>
+              <span class="story-shot-note"
+                >Blue Lou opuszcza dom, bye bye</span
+              >
             </figcaption>
           </figure>
 
@@ -260,8 +262,8 @@
               />
               <span class="story-shot-ghost" aria-hidden="true"></span>
             </div>
-            <figcaption class="story-shot-cap">
-              <span class="story-shot-plus">+</span>
+            <figcaption class="story-shot-cap story-shot-cap-strojenie">
+              <!-- STROJENIE uppercase, no plus -->
               <span class="story-shot-note">STROJENIE</span>
             </figcaption>
           </figure>
@@ -307,14 +309,9 @@
         <span class="dj-smear dj-smear-a" aria-hidden="true"></span>
         <span class="dj-smear dj-smear-b" aria-hidden="true"></span>
 
-        <!--
-          Under 03: only .default. Stamp cluster = ref list (no R O A R >>>).
-          Font/size like some / small talk / en route (sec2 untouched).
-        -->
         <header class="dj-meta" aria-hidden="true">
           <div class="dj-meta-row">
             <span class="dj-meta-num">03</span>
-            <span class="dj-meta-label">.default</span>
           </div>
         </header>
 
@@ -349,27 +346,6 @@
               question: “What's the title of the record?”</span
             >
           </p>
-
-          <!--
-            Stamp labels (text only swaps; same size as some / small talk / en route):
-            some → Blue Lou… · small talk → Rectangle 5 · en route → STROJENIE
-            + Town Without Limits · .default — no L/R >>>
-          -->
-          <div class="dj-stamp-moment" aria-hidden="true">
-            <div class="dj-stamps">
-              <span class="dj-stamp is-some" style="--r: -2deg"
-                >Blue Lou opuszcza dom, bye bye</span
-              >
-              <span class="dj-stamp is-smalltalk" style="--r: 4deg"
-                >Rectangle 5</span
-              >
-              <span class="dj-stamp is-enroute" style="--r: -14deg"
-                >STROJENIE</span
-              >
-              <span class="dj-stamp" style="--r: -8deg">.default</span>
-              <span class="dj-stamp" style="--r: 11deg">Town Without Limits</span>
-            </div>
-          </div>
 
           <p>
             The title? Right, of course. You know this. You have to know it,
@@ -472,6 +448,6 @@
     <script src="../splitflap.js"></script>
     <script src="../grid.js"></script>
     <script src="../flap-sound.js?v=sec3-overlap-tilt1"></script>
-    <script src="../lamp.js?v=sec3-caption-swap1"></script>
+    <script src="../lamp.js?v=sec3-cleanup-bluelou1"></script>
   </body>
 </html>

@@ -1320,6 +1320,7 @@ body::before {
   left: auto;
   width: min(52%, 13.5rem);
   z-index: 2;
+  overflow: visible; /* Blue Lou caption may stick past photo edge */
 }
 
 /* landscape — mniejszy, wyraźna luka pod some (nie stykać) */
@@ -1485,6 +1486,40 @@ body::before {
 .story-shot-note {
   border-bottom: 1px dotted rgb(245 245 245 / 0.28);
   padding-bottom: 1px;
+}
+
+/* Blue Lou — smaller, one line under photo; may stick out past edge (in front OK) */
+.story-shot-cap-bluelou {
+  position: relative;
+  z-index: 6;
+  margin-top: 0.28rem;
+  width: max-content;
+  max-width: none;
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.story-shot-cap-bluelou .story-shot-plus {
+  display: none;
+}
+
+.story-shot-cap-bluelou .story-shot-note {
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  border-bottom-color: rgb(245 245 245 / 0.22);
+}
+
+/* STROJENIE — uppercase, no plus */
+.story-shot-cap-strojenie {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.story-shot-cap-strojenie .story-shot-note {
+  text-transform: uppercase;
 }
 
 /*
@@ -1885,7 +1920,7 @@ body::before {
   right: max(1rem, calc(var(--side) * 0.28));
   width: min(58vw, 48rem);
   top: auto;
-  bottom: 4%;
+  bottom: 0.5%; /* a bit lower */
   z-index: 4;
   margin: 0;
   padding: 0;
