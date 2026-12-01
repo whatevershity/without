@@ -53,6 +53,7 @@
   let djRevealed = false;
   let djWordsArmed = false;
   const jokeRoot = document.querySelector(".joke-strip");
+  const jokeShots = [...document.querySelectorAll(".joke-shot")];
   let jokeRevealed = false;
   let jokeBound = false;
   const filmRoot = document.querySelector(".film-prose");
@@ -349,6 +350,24 @@
 
   const openStoryShots = (instant = false) => {
     storyShots.forEach((shot, index) => {
+      if (instant) {
+        shot.classList.add("is-open", "is-settled");
+        return;
+      }
+      shot.classList.remove("is-open", "is-settled");
+      void shot.offsetWidth;
+      window.setTimeout(() => {
+        shot.classList.add("is-open");
+        window.setTimeout(() => {
+          shot.classList.add("is-settled");
+        }, 680);
+      }, index * STORY_SHOT_STAGGER_MS);
+    });
+  };
+
+  /* sec “one” mirrored shots — separate from locked sec2 story shots */
+  const openJokeShots = (instant = false) => {
+    jokeShots.forEach((shot, index) => {
       if (instant) {
         shot.classList.add("is-open", "is-settled");
         return;
@@ -830,10 +849,13 @@
     sync();
   };
 
-  /* sec5 quiet joke strip — fade when near viewport; no sec2 sensory touch */
+  /* sec “one” joke strip — fade when near viewport; no sec2 sensory touch */
   const bindJokeEntrance = () => {
     if (!jokeRoot || jokeBound) return;
     jokeBound = true;
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tryShow = () => {
       if (jokeRevealed) return;
       const rect = jokeRoot.getBoundingClientRect();
@@ -842,6 +864,7 @@
         jokeRevealed = true;
         jokeRoot.classList.add("is-on");
         jokeRoot.setAttribute("aria-hidden", "false");
+        openJokeShots(reduce);
       }
     };
     window.addEventListener("scroll", tryShow, { passive: true });
@@ -855,6 +878,7 @@
       jokeRevealed = true;
       jokeRoot.classList.add("is-on");
       jokeRoot.setAttribute("aria-hidden", "false");
+      openJokeShots(true);
       return;
     }
     bindJokeEntrance();

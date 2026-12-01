@@ -2389,19 +2389,16 @@ body::before {
 }
 
 /*
-  Sekcja “one” — quiet joke strip (no skeleton). Soft white/dim copy.
-  Same right/width as .dj-photo so copy starts UNDER the cat (not left of it).
+  Sekcja “one” — pink-elephant copy + sec2 photo stagger mirrored L↔R.
+  Own .joke-* classes only — do not touch locked .story-shot* / sensory.
 */
 .joke-strip {
-  --dj-photo-right: max(1rem, calc(var(--side) * 0.28));
-  --dj-photo-w: min(58vw, 48rem);
   position: relative;
   z-index: 1;
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  /* clear absolute cat + ROAR caption; no --side so right-edge matches .dj-photo */
-  padding: 7.5rem var(--dj-photo-right) 5.5rem;
+  padding: 7.5rem var(--side) 5.5rem;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2414,18 +2411,236 @@ body::before {
   pointer-events: auto;
 }
 
-.joke-strip-inner {
-  /* same left/right as absolute .dj-photo */
-  box-sizing: border-box;
-  width: var(--dj-photo-w);
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: 0;
-  padding-top: 0;
+.joke-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+  position: relative;
+  min-width: 0;
 }
 
-.joke-strip-copy {
+/* mirrored from .story-shots (cols 7–12 → cols 1–6) */
+.joke-shots {
+  grid-column: 1 / span 6;
+  position: relative;
+  z-index: 1;
+  display: block;
   margin: 0;
+  min-height: 44rem;
+  min-width: 0;
+  justify-self: stretch;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.joke-shot {
+  position: absolute;
+  margin: 0;
+  min-width: 0;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(0.96);
+  will-change: transform, opacity, filter;
+}
+
+.joke-shot.is-open {
+  animation: story-shot-ghost 0.55s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
+}
+
+.joke-shot.is-open.is-settled {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+
+/* mirror: right% → left%; --gx negated */
+.joke-some {
+  --gx: -1.2rem;
+  --gy: 0.8rem;
+  top: 0;
+  left: 4%;
+  right: auto;
+  width: min(52%, 13.5rem);
+  z-index: 2;
+  overflow: visible;
+}
+
+.joke-sun {
+  --gx: 1.4rem;
+  --gy: 1rem;
+  top: 22.25rem;
+  left: 0;
+  right: auto;
+  width: min(64%, 14.25rem);
+  z-index: 3;
+}
+
+.joke-elephant {
+  --gx: -1.6rem;
+  --gy: 1.2rem;
+  top: 32rem;
+  left: 22%;
+  right: auto;
+  width: min(44%, 11.5rem);
+  z-index: 4;
+}
+
+.joke-shot-frame {
+  position: relative;
+  overflow: hidden;
+  background: #121212;
+}
+
+.joke-some .joke-shot-frame {
+  aspect-ratio: 3 / 4;
+}
+
+.joke-sun .joke-shot-frame {
+  aspect-ratio: 735 / 347;
+}
+
+.joke-elephant .joke-shot-frame {
+  aspect-ratio: 1 / 1;
+}
+
+.joke-shot-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgb(255 220 160 / 0.08), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.03) 0 1px,
+      transparent 1px 3px
+    );
+  mix-blend-mode: soft-light;
+  opacity: 0.85;
+}
+
+.joke-shot-src {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: grayscale(0.22) contrast(1.06) saturate(0.82);
+  pointer-events: none;
+  user-select: none;
+}
+
+.joke-some .joke-shot-src {
+  object-position: center 35%;
+}
+
+.joke-elephant .joke-shot-src {
+  object-position: center 45%;
+}
+
+.joke-shot-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 0;
+  filter: blur(6px);
+}
+
+.joke-sun .joke-shot-ghost {
+  background-image: url("sun.png");
+}
+
+.joke-some .joke-shot-ghost {
+  background-image: url("some.png");
+}
+
+.joke-elephant .joke-shot-ghost {
+  background-image: url("elephant.png");
+}
+
+.joke-shot.is-open .joke-shot-ghost {
+  animation: story-shot-trail 0.7s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
+}
+
+.joke-shot.is-settled .joke-shot-ghost {
+  opacity: 0;
+  animation: none;
+}
+
+/* caption chrome — same look as sec2, scoped to joke shots */
+.joke-shot-cap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.38);
+}
+
+.joke-shot-plus {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: rgb(245 245 245 / 0.5);
+}
+
+.joke-shot-note {
+  border-bottom: 1px dotted rgb(245 245 245 / 0.28);
+  padding-bottom: 1px;
+}
+
+.joke-shot-cap-bluelou {
+  position: relative;
+  z-index: 6;
+  margin-top: 0.3rem;
+  width: max-content;
+  max-width: none;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.joke-shot-cap-bluelou .joke-shot-plus {
+  display: none;
+}
+
+.joke-shot-cap-bluelou .joke-shot-note {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.joke-shot-cap-strojenie {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.joke-shot-cap-strojenie .joke-shot-note {
+  text-transform: uppercase;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* mirrored text: right half (sec2 text was left) */
+.joke-strip-copy {
+  grid-column: 7 / span 6;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  min-width: 0;
+  max-width: 48ch;
   font-family: "PT Mono", "Courier New", Courier, monospace;
   font-size: clamp(0.62rem, 0.95vw, 0.78rem);
   line-height: 1.7;
@@ -2434,7 +2649,6 @@ body::before {
   color: rgb(245 245 245 / 0.58);
   filter: blur(0.35px);
   text-align: left;
-  max-width: 48ch;
 }
 
 .joke-strip-copy p {
@@ -2445,7 +2659,6 @@ body::before {
   margin-bottom: 0;
 }
 
-/* normal-size 05 — keep dim color */
 .joke-strip-num {
   display: inline-block;
   margin-right: 0.45em;
@@ -2460,10 +2673,45 @@ body::before {
     padding: 5rem 20px 4rem;
   }
 
-  .joke-strip-inner {
+  .joke-strip-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .joke-shots {
+    order: 2;
+    grid-column: auto;
+    min-height: 34rem;
     width: 100%;
-    margin-left: 0;
-    margin-right: 0;
+  }
+
+  .joke-strip-copy {
+    order: 1;
+    grid-column: auto;
+    max-width: none;
+    width: 100%;
+  }
+
+  .joke-some {
+    top: 0;
+    left: 0;
+    right: auto;
+    width: 48%;
+  }
+
+  .joke-sun {
+    top: 17.5rem;
+    left: 0;
+    right: auto;
+    width: 62%;
+  }
+
+  .joke-elephant {
+    top: 26.5rem;
+    left: 18%;
+    right: auto;
+    width: 42%;
   }
 }
 
@@ -2474,6 +2722,15 @@ body::before {
 
   .joke-strip-copy {
     filter: none;
+  }
+
+  .joke-shot,
+  .joke-shot-ghost {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
