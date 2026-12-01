@@ -64,14 +64,15 @@
   const FILM_DUCK = 0;
 
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
-  const WALK_VOL = 0.88;
+  /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
+  const WALK_VOL = 0.86;
   const SMEAR_MS = 8200;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
   dullWalkFx.loop = true;
   dullWalkFx.volume = WALK_VOL;
-  dullWalkFx.playbackRate = 1.35;
+  dullWalkFx.playbackRate = 1.38;
   try {
     dullWalkFx.preservesPitch = false;
   } catch (_) {}

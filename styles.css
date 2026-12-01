@@ -1471,12 +1471,11 @@ body::before {
 }
 
 /*
-  Sensory glitch — tylko litery: ostry chromatic (magenta/cyan),
-  bez blur, bez pasów/kwadratów. ~8s, potem wraca.
+  Sensory glitch — litery only; bardziej dynamiczny jitter,
+  bez brain-melt (niższy peak alpha). Burst 8s → cisza ~30s.
 */
 .story-prose.is-smearing .story-prose-inner {
-  /* jeden burst = SMEAR_MS (8s); potem cisza ~30s (nie continuous) */
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  animation: story-sensory-smear 8s cubic-bezier(0.18, 0.12, 0.2, 1) forwards;
 }
 
 @keyframes story-sensory-smear {
@@ -1484,56 +1483,66 @@ body::before {
     text-shadow: none;
     transform: translate3d(0, 0, 0);
   }
-  8% {
+  6% {
     text-shadow:
-      -2px 0 rgb(255 40 120 / 0.7),
-      2px 0 rgb(0 210 230 / 0.7);
-    transform: translate3d(0.5px, 0, 0);
+      -2px 0 rgb(255 40 120 / 0.45),
+      2px 0 rgb(0 210 230 / 0.45);
+    transform: translate3d(1.2px, -0.4px, 0);
   }
-  18% {
+  12% {
     text-shadow:
-      -5px 0 rgb(255 40 120 / 0.85),
-      5px 0 rgb(0 210 230 / 0.85),
-      0 2px rgb(210 255 80 / 0.35);
-    transform: translate3d(-1px, 0, 0);
+      3px 0 rgb(255 40 120 / 0.5),
+      -3px 0 rgb(0 210 230 / 0.5);
+    transform: translate3d(-1.6px, 0.6px, 0);
   }
-  30% {
+  20% {
     text-shadow:
-      -8px 0 rgb(255 30 110 / 0.9),
-      8px 0 rgb(0 220 240 / 0.9),
-      -3px 2px rgb(210 255 80 / 0.4),
-      3px -1px rgb(255 120 40 / 0.35);
-    transform: translate3d(1.5px, 0, 0);
+      -4px 0 rgb(255 40 120 / 0.58),
+      5px 0 rgb(0 210 230 / 0.58),
+      0 2px rgb(210 255 80 / 0.22);
+    transform: translate3d(2.1px, -0.8px, 0);
   }
-  42% {
+  28% {
     text-shadow:
-      -6px 0 rgb(255 40 120 / 0.75),
-      7px 0 rgb(0 210 230 / 0.75),
-      2px 2px rgb(210 255 80 / 0.3);
-    transform: translate3d(-2px, 0.5px, 0);
+      5px 0 rgb(255 30 110 / 0.55),
+      -6px 0 rgb(0 220 240 / 0.55);
+    transform: translate3d(-2.4px, 0.3px, 0);
   }
-  52% {
+  36% {
     text-shadow:
-      4px 0 rgb(255 40 120 / 0.55),
-      -4px 0 rgb(0 210 230 / 0.55);
-    transform: translate3d(2px, 0, 0);
+      -3px 0 rgb(255 40 120 / 0.5),
+      7px 0 rgb(0 210 230 / 0.48),
+      2px -1px rgb(255 120 40 / 0.2);
+    transform: translate3d(1.8px, 1px, 0);
   }
-  62% {
+  48% {
     text-shadow:
-      -3px 0 rgb(255 40 120 / 0.4),
+      4px 0 rgb(255 40 120 / 0.42),
+      -4px 0 rgb(0 210 230 / 0.42);
+    transform: translate3d(-2.8px, -0.5px, 0);
+  }
+  58% {
+    text-shadow:
+      -5px 0 rgb(255 40 120 / 0.38),
       3px 0 rgb(0 210 230 / 0.4);
-    transform: translate3d(-1.5px, 0, 0);
+    transform: translate3d(2.2px, 0.7px, 0);
   }
-  74% {
+  68% {
     text-shadow:
-      2px 0 rgb(255 40 120 / 0.25),
-      -2px 0 rgb(0 210 230 / 0.25);
-    transform: translate3d(1px, 0, 0);
+      2px 0 rgb(255 40 120 / 0.3),
+      -3px 0 rgb(0 210 230 / 0.3);
+    transform: translate3d(-1.4px, -0.9px, 0);
   }
-  88% {
+  80% {
     text-shadow:
-      -1px 0 rgb(255 40 120 / 0.12),
-      1px 0 rgb(0 210 230 / 0.12);
+      -2px 0 rgb(255 40 120 / 0.2),
+      2px 0 rgb(0 210 230 / 0.2);
+    transform: translate3d(1px, 0.4px, 0);
+  }
+  90% {
+    text-shadow:
+      1px 0 rgb(255 40 120 / 0.1),
+      -1px 0 rgb(0 210 230 / 0.1);
     transform: translate3d(-0.5px, 0, 0);
   }
   100% {
