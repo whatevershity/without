@@ -84,7 +84,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
   - Link size (smaller on purpose): ~13–15px clamp on `.without-link`
   - Split-flap tiles are near-square (`~1em × 1.05em`), not tall/vertical
   - No „u r here” cue (removed) — orientation is the tytuł link itself
-  - Hover/focus on tytuł link plays `sound/flaps.mp3` (falling klapki) via `flap-sound.js` — do not edit locked `splitflap.js` for this
+  - Hover/focus on tytuł link plays `sound/flaps.mp3` (falling klapki) via `flap-sound.js` — do not edit locked `splitflap.js` for this; slight hover lag can be browser audio unlock (first gesture unlocks)
 
 ## Story prose (only **without**, below hero)
 
@@ -93,7 +93,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned, continuous paragraphs (not split across images)
 - Type like **Ok, so.** (PT Mono); no image placeholders / panels
 - Same word-by-word `.w` reveal as apology / Ok, so.; optional one-shot glitch on final sentence; honor `prefers-reduced-motion`
-- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). **Sensory glitch (~8s)** + dull walking (`sound/dull-walking.mp3`, louder + faster ~1.35×) arms only on **user scroll into the story section** (first words appearing), then waits **5s to read** — not from page load / not from Ok so unlock; chromatic magenta/cyan on letters only
+- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). **Sensory glitch (~8s)** + dull walking (`sound/dull-walking.mp3`, louder + faster ~1.35×) arms only on **user scroll into the story section** (first words appearing), then waits **5s to read**. Walking **loops while in the section**, **fades out** on leave (no hard cut); can resume if you scroll back; chromatic magenta/cyan on letters only
 
 ## Link mechanism — FINAL LOCK (do not touch)
 

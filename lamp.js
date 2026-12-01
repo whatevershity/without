@@ -45,14 +45,62 @@
   const storyRoot = document.querySelector(".story-prose");
   const storyGlitch = document.querySelector(".story-glitch-line");
 
-  /* głuche chodzenie — mix stomp + footsteps przy sensory glitch */
+  /* głuche chodzenie — mix stomp + footsteps; loop w sekcji, fade przy wyjściu */
+  const WALK_VOL = 0.88;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
-  dullWalkFx.volume = 0.88;
+  dullWalkFx.loop = true;
+  dullWalkFx.volume = WALK_VOL;
   dullWalkFx.playbackRate = 1.35;
   try {
     dullWalkFx.preservesPitch = false;
   } catch (_) {}
+  let walkActive = false;
+  let walkFadeTimer = 0;
+
+  const clearWalkFade = () => {
+    if (walkFadeTimer) window.clearInterval(walkFadeTimer);
+    walkFadeTimer = 0;
+  };
+
+  const fadeWalkTo = (target, ms = 800) => {
+    clearWalkFade();
+    const from = dullWalkFx.volume;
+    const steps = Math.max(1, Math.floor(ms / 40));
+    let i = 0;
+    walkFadeTimer = window.setInterval(() => {
+      i += 1;
+      const t = i / steps;
+      dullWalkFx.volume = from + (target - from) * t;
+      if (i >= steps) {
+        clearWalkFade();
+        dullWalkFx.volume = target;
+        if (target < 0.02) {
+          dullWalkFx.pause();
+          dullWalkFx.volume = WALK_VOL;
+          walkActive = false;
+        }
+      }
+    }, 40);
+  };
+
+  const startWalkLoop = () => {
+    clearWalkFade();
+    walkActive = true;
+    dullWalkFx.loop = true;
+    dullWalkFx.volume = WALK_VOL;
+    try {
+      dullWalkFx.currentTime = 0;
+    } catch (_) {}
+    const p = dullWalkFx.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  };
+
+  const stopWalkFade = () => {
+    if (!walkActive && dullWalkFx.paused) return;
+    walkActive = true;
+    fadeWalkTo(0, 900);
+  };
 
   const FINAL_REST = ["TURN OFF", "THE LIGHT!", "IT'S TOO LOUD!"];
   /* bloki jak w ref (krótkie wersy + większa przerwa między grupami) */
@@ -273,9 +321,7 @@
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
-    dullWalkFx.currentTime = 0;
-    const p = dullWalkFx.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+    startWalkLoop();
     wordTimers.push(
       window.setTimeout(() => {
         storyRoot.classList.remove("is-smearing");
@@ -325,6 +371,20 @@
             startSensorySmear();
           }, STORY_READ_MS)
         );
+      }
+
+      /* tupanie: loop póki jesteś w sekcji; wyjście = fade, nie urwanie */
+      if (storySmearDone && !reduce) {
+        const inSection = rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
+        if (inSection && (!walkActive || dullWalkFx.paused)) {
+          clearWalkFade();
+          walkActive = true;
+          dullWalkFx.volume = WALK_VOL;
+          const p = dullWalkFx.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else if (!inSection && (walkActive || !dullWalkFx.paused)) {
+          stopWalkFade();
+        }
       }
 
       if (
