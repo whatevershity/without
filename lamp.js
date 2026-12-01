@@ -188,16 +188,16 @@
     return words;
   };
 
-  const staggerWords = (words, turnOn, startAt = 0) => {
+  const staggerWords = (words, turnOn, startAt = 0, stepMs = WORD_MS) => {
     words.forEach((el, i) => {
       const id = window.setTimeout(() => {
         el.classList.toggle("is-on", turnOn);
         if (!turnOn) el.style.opacity = "0";
         else el.style.opacity = "";
-      }, startAt + i * WORD_MS);
+      }, startAt + i * stepMs);
       wordTimers.push(id);
     });
-    return startAt + Math.max(0, words.length - 1) * WORD_MS;
+    return startAt + Math.max(0, words.length - 1) * stepMs;
   };
 
   const lockLamp = () => {
@@ -261,54 +261,24 @@
     apologyPhoto.classList.add("is-open");
   };
 
-  /* story shots (sun / some) — ten sam mechanizm pasków co apology-photo */
-  const buildStoryShotSlices = (shot) => {
-    if (!shot || shot.dataset.sliced === "1") return;
-    const srcImg = shot.querySelector(".story-shot-src");
-    const host = shot.querySelector(".story-shot-slices");
-    if (!srcImg || !host) return;
-    const src = srcImg.getAttribute("src");
-    host.innerHTML = "";
-    for (let i = 0; i < PHOTO_SLICES; i += 1) {
-      const slice = document.createElement("div");
-      slice.className = "story-shot-slice";
-      slice.style.setProperty("--i", String(i));
-      slice.style.setProperty("--n", String(PHOTO_SLICES));
-      const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
-      slice.style.setProperty("--delay", `${i * 88 + jitter}ms`);
-      slice.style.setProperty("--jx", `${(i * 5) % 4}%`);
-      slice.style.setProperty("--jy", `${(i * 3) % 3}%`);
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "";
-      img.draggable = false;
-      slice.appendChild(img);
-      host.appendChild(slice);
-    }
-    shot.dataset.sliced = "1";
-  };
+  /* story shots — lekkie „duchowe” rozchodzenie (bez pasków / bez prześwietlenia) */
+  const STORY_SHOT_STAGGER_MS = 140;
 
   const openStoryShots = (instant = false) => {
     storyShots.forEach((shot, index) => {
-      buildStoryShotSlices(shot);
       if (instant) {
         shot.classList.add("is-open");
-        shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-          slice.style.transition = "none";
-          slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
-        });
+        shot.classList.add("is-settled");
         return;
       }
-      shot.classList.remove("is-open");
-      shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
-        slice.style.transition = "";
-        slice.style.clipPath = "";
-      });
+      shot.classList.remove("is-open", "is-settled");
       void shot.offsetWidth;
-      /* drugie zdjęcie lekko później — ten sam mechanizm */
       window.setTimeout(() => {
         shot.classList.add("is-open");
-      }, index * 420);
+        window.setTimeout(() => {
+          shot.classList.add("is-settled");
+        }, 720);
+      }, index * STORY_SHOT_STAGGER_MS);
     });
   };
 
@@ -350,6 +320,9 @@
     });
     return staggerWords(words, true, startAt);
   };
+
+  /* sekcja 2 szybsza niż apology — nadal .w, tylko ciaśniej */
+  const STORY_WORD_MS = 62;
 
   /* ciągły tekst pod hero — ten sam efekt .w co apology / Ok so (meta też) */
   const wrapStoryWords = () => {
@@ -506,7 +479,7 @@
       w.style.opacity = "0";
     });
     openStoryShots(false);
-    const storyEnd = staggerWords(words, true, 0);
+    const storyEnd = staggerWords(words, true, 0, STORY_WORD_MS);
     wordTimers.push(
       window.setTimeout(() => {
         if (

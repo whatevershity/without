@@ -1114,7 +1114,7 @@ body::before {
 
 /*
   Story — pod hero na /without/ (hero nietknięty).
-  Siatka 12 kol. + --side: meta + tekst 1–5, sun.png 7–11.
+  Siatka 12 kol. + --side: meta + tekst 1–5; zdjęcia nierówno na dole.
   Sensory smear zostaje wyłącznie na .story-prose-inner (nie ruszać).
 */
 .story-prose {
@@ -1127,12 +1127,12 @@ body::before {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-  row-gap: 1.75rem;
+  row-gap: 1.35rem;
   align-items: start;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.35s ease;
 }
 
 .story-prose.is-on {
@@ -1194,30 +1194,70 @@ body::before {
   will-change: transform, text-shadow;
 }
 
-/* story shots — sun + some; wejście paskami jak adelka */
+/* story shots — na dole, nierówny stack (bez wspólnej osi) */
 .story-shots {
-  grid-column: 7 / span 5;
-  grid-row: 1 / span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-  margin: 0.15rem 0 0;
+  grid-column: 5 / span 8;
+  grid-row: 3;
+  position: relative;
+  display: block;
+  margin: 2.4rem 0 0;
+  min-height: 38rem;
   min-width: 0;
   justify-self: stretch;
 }
 
 .story-shot {
+  position: absolute;
   margin: 0;
   min-width: 0;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(0.94);
+  will-change: transform, opacity, filter;
+}
+
+.story-shot.is-open {
+  animation: story-shot-ghost 0.78s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
+}
+
+.story-shot.is-open.is-settled {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+
+.story-sun {
+  --gx: 2.8rem;
+  --gy: 1.4rem;
+  top: 0;
+  right: 2%;
+  width: min(52%, 24rem);
+  z-index: 1;
+}
+
+.story-some {
+  --gx: -3.2rem;
+  --gy: -0.6rem;
+  top: 8.6rem;
+  left: 0;
+  width: min(42%, 18.5rem);
+  z-index: 2;
+}
+
+.story-elephant {
+  --gx: 1.6rem;
+  --gy: 2.2rem;
+  top: 19.5rem;
+  right: 14%;
+  width: min(34%, 15rem);
+  z-index: 3;
 }
 
 .story-shot-frame {
   position: relative;
   overflow: hidden;
   background: #121212;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s ease;
 }
 
 .story-sun .story-shot-frame {
@@ -1228,16 +1268,15 @@ body::before {
   aspect-ratio: 727 / 431;
 }
 
-.story-shot.is-open .story-shot-frame {
-  opacity: 1;
-  visibility: visible;
+.story-elephant .story-shot-frame {
+  aspect-ratio: 750 / 748;
 }
 
 .story-shot-frame::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 28%, rgb(255 220 160 / 0.08), transparent 55%),
@@ -1250,39 +1289,84 @@ body::before {
   opacity: 0.85;
 }
 
-.story-shot-slices {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-}
-
-.story-shot-slice {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: hidden;
-  clip-path: inset(0 var(--jx, 0%) 100% var(--jy, 0%));
-  transition: clip-path 0.48s steps(2, end);
-  transition-delay: var(--delay, 0ms);
-}
-
-.story-shot.is-open .story-shot-slice {
-  clip-path: inset(0 var(--jx, 0%) 0 var(--jy, 0%));
-}
-
-.story-shot-slice img {
-  position: absolute;
-  left: 0;
-  top: calc(var(--i, 0) * -100%);
+.story-shot-src {
   display: block;
   width: 100%;
-  height: calc(var(--n, 1) * 100%);
+  height: 100%;
   object-fit: cover;
   object-position: center 40%;
   filter: grayscale(0.22) contrast(1.06) saturate(0.82);
   pointer-events: none;
   user-select: none;
+}
+
+/* duchowy ślad — cienka kopia, bez prześwietlenia */
+.story-shot-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center 40%;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate3d(calc(var(--gx, 0) * -0.35), calc(var(--gy, 0) * -0.35), 0);
+}
+
+.story-sun .story-shot-ghost {
+  background-image: url("sun.png");
+}
+
+.story-some .story-shot-ghost {
+  background-image: url("some.png");
+}
+
+.story-elephant .story-shot-ghost {
+  background-image: url("elephant.png");
+}
+
+.story-shot.is-open .story-shot-ghost {
+  animation: story-shot-trail 0.78s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
+}
+
+.story-shot.is-settled .story-shot-ghost {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes story-shot-ghost {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(0.92);
+  }
+  42% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes story-shot-trail {
+  0% {
+    opacity: 0.38;
+    filter: blur(10px);
+    transform: translate3d(calc(var(--gx, 0) * -0.55), calc(var(--gy, 0) * -0.45), 0);
+  }
+  55% {
+    opacity: 0.16;
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .story-shot-cap {
@@ -1450,6 +1534,34 @@ body::before {
   .story-shots {
     order: 3;
     margin-top: 0.5rem;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .story-shot {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+  }
+
+  .story-sun {
+    width: 88%;
+    align-self: flex-end;
+  }
+
+  .story-some {
+    width: 72%;
+    align-self: flex-start;
+    margin-left: 0.4rem;
+  }
+
+  .story-elephant {
+    width: 58%;
+    align-self: flex-end;
+    margin-right: 1.4rem;
   }
 }
 
@@ -1470,9 +1582,16 @@ body::before {
     animation: none;
   }
 
-  .apology-photo-slice,
-  .story-shot-slice {
+  .apology-photo-slice {
     transition: none;
+  }
+
+  .story-shot,
+  .story-shot-ghost {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1;
   }
 
   .lit-shout-hey.is-popping,
