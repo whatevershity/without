@@ -1837,28 +1837,42 @@ body::before {
 
 /*
   Sec3 — text-on-text / ghost stack (ref text-on-text.png).
-  Dark + PT Mono; na chwilę po wejściu.
+  Dark + PT Mono; długo i wyraźnie (nie blink).
 */
 .dj-overlap-stack {
   position: absolute;
-  inset: 0;
+  inset: -0.15em -0.35em;
   pointer-events: none;
   z-index: 2;
   overflow: visible;
+  transition: opacity 1.1s ease;
+}
+
+.dj-prose.is-overlap-fading .dj-overlap-stack {
+  opacity: 0;
 }
 
 .dj-overlap-layer {
   position: absolute;
   inset: 0;
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  color: rgb(245 245 245 / 0.55);
-  opacity: calc(0.42 - (var(--g) * 0.06));
+  color: #f5f5f5;
+  opacity: calc(0.72 - (var(--g) * 0.07));
   transform: translate3d(
-    calc((var(--g) - 2.5) * 1.1px),
-    calc((var(--g) - 2) * 1.35px),
+    calc((var(--g) - 3.5) * 2.4px),
+    calc((var(--g) - 3) * 2.8px),
     0
   );
-  mix-blend-mode: screen;
+  filter: contrast(1.05);
+  mix-blend-mode: lighten;
+}
+
+.dj-overlap-layer:nth-child(odd) {
+  transform: translate3d(
+    calc((3.5 - var(--g)) * 2.1px),
+    calc((var(--g) - 3) * 3.4px),
+    0
+  );
 }
 
 .dj-overlap-layer .dj-stamp-moment,
@@ -1871,11 +1885,17 @@ body::before {
   font-size: clamp(0.62rem, 0.95vw, 0.78rem);
   line-height: 1.62;
   letter-spacing: 0.03em;
+  text-shadow:
+    0.6px 0 rgb(245 245 245 / 0.35),
+    -0.6px 0 rgb(0 0 0 / 0.45);
 }
 
 .dj-prose.is-overlapping .dj-prose-inner > p {
   position: relative;
   z-index: 3;
+  text-shadow:
+    0 0 0.5px rgb(245 245 245 / 0.4),
+    1px 0 rgb(245 245 245 / 0.15);
 }
 
 .dj-prose-inner > p:last-child {

@@ -541,8 +541,8 @@
     djRoot.dataset.worded = "1";
   };
 
-  /* sec3 — text-on-text ghost stack (ref) na chwilę; dark + PT Mono */
-  const DJ_OVERLAP_MS = 5200;
+  /* sec3 — text-on-text (ref): długo, wyraźny overlap; dark + PT Mono */
+  const DJ_OVERLAP_MS = 16000;
   const startDjOverlap = () => {
     if (!djRoot) return;
     const inner = djRoot.querySelector(".dj-prose-inner");
@@ -557,8 +557,8 @@
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* same words visible — ghost layers tylko z tekstu */
-    [1, 2, 3, 4].forEach((i) => {
+    /* gęstszy stack jak ref — kilka warstw z offsetami */
+    [1, 2, 3, 4, 5, 6].forEach((i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
       layer.style.setProperty("--g", String(i));
@@ -573,8 +573,13 @@
     djRoot.classList.add("is-overlapping");
     wordTimers.push(
       window.setTimeout(() => {
+        djRoot.classList.add("is-overlap-fading");
+      }, Math.max(0, DJ_OVERLAP_MS - 1200))
+    );
+    wordTimers.push(
+      window.setTimeout(() => {
         stack.remove();
-        djRoot.classList.remove("is-overlapping");
+        djRoot.classList.remove("is-overlapping", "is-overlap-fading");
       }, DJ_OVERLAP_MS)
     );
   };
@@ -587,20 +592,20 @@
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* overlap od razu z wejściem — długo widoczny, nie po mignięciu */
+    startDjOverlap();
     if (instant || reduce) {
       words.forEach((w) => {
         w.classList.add("is-on");
         w.style.opacity = "";
       });
-      startDjOverlap();
       return;
     }
     words.forEach((w) => {
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    const end = revealWordsWindow(words, PAGE_ENTER_MS, 0);
-    wordTimers.push(window.setTimeout(() => startDjOverlap(), end + 80));
+    revealWordsWindow(words, PAGE_ENTER_MS, 0);
   };
 
   const bindDjEntrance = () => {
