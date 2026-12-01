@@ -492,8 +492,9 @@
 
     wrapTextEl(djRoot.querySelector(".dj-meta-num"));
     wrapTextEl(djRoot.querySelector(".dj-meta-label"));
-    wrapTextEl(djRoot.querySelector(".dj-meta-mark"));
+    wrapTextEl(djRoot.querySelector(".dj-langs-label"));
     wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
+    /* legend / bar zostają czytelne od razu — nie rozbijamy % na .w */
 
     djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
       const softs = [...p.querySelectorAll(".dj-soft")];

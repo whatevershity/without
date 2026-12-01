@@ -102,6 +102,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Unlock with story (`revealDj`); word `.w` stagger starts when the section enters the viewport (does not fight sensory on story)
 - Dark surface `#1a1a1a` + PT Mono; **no cream scrapbook collage dump**
 - Must-haves: overlapping **stamp/date cluster** behind soft large `title?`; **left vertical hairline tick stack**; rare soft blur on punch lines only (`dj-soft`); quiet struck fragment / ink smear accents
+- Meta: GitHub-style **Languages** bar + CSS/JS/HTML % legend (dark + PT Mono) — real meta, not empty marks; % inventively tied (feel / loop / unnameable title)
 - Copy: DJ job-interview monologue (interests / green sleeve / can't remember the title)
 
 ## Link mechanism — FINAL LOCK (do not touch)
