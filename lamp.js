@@ -581,27 +581,51 @@
   };
 
   /*
-    Sec3 text-on-text (v2): sparse — 2 ghost layers, not spam stack.
-    Fade out smoothly on a couple clicks (no magic timer vanish).
+    Sec3 text-on-text only (locked sec2 untouched):
+    sparse 2 layers; click-dismiss armed after delay; short click sound.
   */
   const DJ_OVERLAP_CLICKS = 2;
   const DJ_OVERLAP_FADE_MS = 1400;
+  const DJ_OVERLAP_ARM_MS = 1600;
   let djOverlapClicks = 0;
   let djOverlapClickBound = false;
+  let djOverlapArmed = false;
+  const djClickFx = new Audio("../sound/lamp-switch.mp3");
+  djClickFx.preload = "auto";
+  djClickFx.volume = 0.28;
+  try {
+    djClickFx.playbackRate = 1.35;
+    djClickFx.preservesPitch = true;
+  } catch (_) {}
+
+  const playDjOverlapClick = () => {
+    try {
+      djClickFx.pause();
+      djClickFx.currentTime = 0;
+    } catch (_) {}
+    const p = djClickFx.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  };
 
   const clearDjOverlap = (stack) => {
     if (!djRoot) return;
     const node =
       stack || djRoot.querySelector(".dj-overlap-stack");
     if (node) node.remove();
-    djRoot.classList.remove("is-overlapping", "is-overlap-fading");
+    djRoot.classList.remove(
+      "is-overlapping",
+      "is-overlap-fading",
+      "is-overlap-armed"
+    );
     djOverlapClicks = 0;
+    djOverlapArmed = false;
   };
 
   const fadeDjOverlap = () => {
     if (!djRoot || !djRoot.classList.contains("is-overlapping")) return;
     if (djRoot.classList.contains("is-overlap-fading")) return;
     const stack = djRoot.querySelector(".dj-overlap-stack");
+    playDjOverlapClick();
     djRoot.classList.add("is-overlap-fading");
     wordTimers.push(
       window.setTimeout(() => clearDjOverlap(stack), DJ_OVERLAP_FADE_MS)
@@ -614,6 +638,8 @@
     const onClick = () => {
       if (!djRoot.classList.contains("is-overlapping")) return;
       if (djRoot.classList.contains("is-overlap-fading")) return;
+      if (!djOverlapArmed) return; /* short delay before dismiss works */
+      playDjOverlapClick();
       djOverlapClicks += 1;
       if (djOverlapClicks >= DJ_OVERLAP_CLICKS) fadeDjOverlap();
     };
@@ -634,7 +660,7 @@
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* sparse: tylko 2 warstwy, mały offset */
+    /* sparse: tylko 2 warstwy */
     [1, 2].forEach((i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
@@ -648,8 +674,17 @@
     });
     inner.appendChild(stack);
     djRoot.classList.add("is-overlapping");
+    djRoot.classList.remove("is-overlap-armed");
     djOverlapClicks = 0;
+    djOverlapArmed = false;
     bindDjOverlapClicks();
+    wordTimers.push(
+      window.setTimeout(() => {
+        if (!djRoot.classList.contains("is-overlapping")) return;
+        djOverlapArmed = true;
+        djRoot.classList.add("is-overlap-armed");
+      }, DJ_OVERLAP_ARM_MS)
+    );
   };
 
   const startDjWords = (instant = false) => {

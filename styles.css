@@ -1890,6 +1890,10 @@ body::before {
   opacity: 0;
 }
 
+.dj-prose.is-overlapping.is-overlap-armed {
+  cursor: pointer;
+}
+
 .dj-overlap-layer {
   position: absolute;
   inset: 0;
