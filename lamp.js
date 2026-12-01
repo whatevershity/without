@@ -52,6 +52,9 @@
   const djRoot = document.querySelector(".dj-prose");
   let djRevealed = false;
   let djWordsArmed = false;
+  const jokeRoot = document.querySelector(".joke-strip");
+  let jokeRevealed = false;
+  let jokeBound = false;
   const filmRoot = document.querySelector(".film-prose");
   const filmStage = document.querySelector(".film-stage");
   const filmVid = document.querySelector(".film-clip");
@@ -546,10 +549,12 @@
 
     wrapTextEl(djRoot.querySelector(".dj-meta-num"));
     wrapTextEl(djRoot.querySelector(".dj-meta-label"));
+    wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
     /* stamp labels stay intact (not word-split) */
 
     let softTilt = 0;
     djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
+      if (p.classList.contains("dj-ghost-title")) return; /* already wrapTextEl */
       const softs = [...p.querySelectorAll(".dj-soft")];
       if (!softs.length) {
         p.innerHTML = wordsHtml(p.textContent.trim());
@@ -825,9 +830,39 @@
     sync();
   };
 
+  /* sec5 quiet joke strip — fade when near viewport; no sec2 sensory touch */
+  const bindJokeEntrance = () => {
+    if (!jokeRoot || jokeBound) return;
+    jokeBound = true;
+    const tryShow = () => {
+      if (jokeRevealed) return;
+      const rect = jokeRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (rect.top < vh * 0.92 && rect.bottom > 0) {
+        jokeRevealed = true;
+        jokeRoot.classList.add("is-on");
+        jokeRoot.setAttribute("aria-hidden", "false");
+      }
+    };
+    window.addEventListener("scroll", tryShow, { passive: true });
+    window.addEventListener("resize", tryShow);
+    tryShow();
+  };
+
+  const revealJoke = (instant = false) => {
+    if (!jokeRoot || jokeRevealed) return;
+    if (instant) {
+      jokeRevealed = true;
+      jokeRoot.classList.add("is-on");
+      jokeRoot.setAttribute("aria-hidden", "false");
+      return;
+    }
+    bindJokeEntrance();
+  };
+
   const revealFilm = (instant = false) => {
     if (!filmRoot || filmRevealed) return;
-    /* sec4 parked while sec3 large photo owns the space */
+    /* sec4 parked — Adelka hates fours */
     if (filmRoot.classList.contains("is-parked") || filmRoot.hasAttribute("hidden")) {
       filmRevealed = true;
       return;
@@ -924,6 +959,7 @@
       startStoryEntrance(true);
       bindStorySectionSense();
       revealDj(true);
+      revealJoke(true);
       revealFilm(true);
       return;
     }
@@ -931,6 +967,7 @@
     bindStoryEntrance();
     bindStorySectionSense();
     revealDj(false);
+    revealJoke(false);
     revealFilm(false);
   };
 

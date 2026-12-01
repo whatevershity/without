@@ -1488,14 +1488,14 @@ body::before {
   padding-bottom: 1px;
 }
 
-/* Blue Lou — smaller, one line under photo; may stick out past edge (in front OK) */
+/* Blue Lou — a bit bigger, one line under photo; may stick out (funnier) */
 .story-shot-cap-bluelou {
   position: relative;
   z-index: 6;
-  margin-top: 0.28rem;
+  margin-top: 0.3rem;
   width: max-content;
   max-width: none;
-  font-size: 0.5rem;
+  font-size: 0.58rem;
   letter-spacing: 0.06em;
   text-transform: none;
   white-space: nowrap;
@@ -1507,12 +1507,13 @@ body::before {
 }
 
 .story-shot-cap-bluelou .story-shot-note {
-  font-size: 0.5rem;
+  font-size: 0.58rem;
   letter-spacing: 0.06em;
-  border-bottom-color: rgb(245 245 245 / 0.22);
+  border-bottom: none; /* no underline */
+  padding-bottom: 0;
 }
 
-/* STROJENIE — uppercase, no plus */
+/* STROJENIE — uppercase, no plus, no underline */
 .story-shot-cap-strojenie {
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -1520,6 +1521,8 @@ body::before {
 
 .story-shot-cap-strojenie .story-shot-note {
   text-transform: uppercase;
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 /*
@@ -2344,9 +2347,99 @@ body::before {
 }
 
 /*
-  Sekcja 4 — mniejszy plain film + tall/thin pink+black caption.
-  Refs: ręczne / condensed; dark palette (bez cream).
-  .is-parked = hidden for now (sec3 large photo needs the space).
+  Sekcja 5 — quiet joke strip (skip 4). Not a full lined titled section.
+  Tiny 05 + soft white/dim pink-elephant copy + small Geocities skeleton.
+*/
+.joke-strip {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 3.5rem var(--side) 5.5rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+.joke-strip.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.joke-strip-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  max-width: 42rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.joke-strip-copy {
+  margin: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.58rem, 0.9vw, 0.72rem);
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.58);
+  filter: blur(0.35px);
+  text-align: left;
+  max-width: 48ch;
+}
+
+.joke-strip-num {
+  display: inline-block;
+  margin-right: 0.45em;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: rgb(245 245 245 / 0.42);
+  filter: none;
+}
+
+.joke-skel {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  line-height: 0;
+}
+
+.joke-skel-gif {
+  display: block;
+  width: 5.5rem;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  opacity: 0.88;
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 768px) {
+  .joke-strip {
+    padding: 2.5rem 20px 4rem;
+  }
+
+  .joke-skel-gif {
+    width: 4.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joke-strip {
+    transition: none;
+  }
+
+  .joke-strip-copy {
+    filter: none;
+  }
+}
+
+/*
+  Sekcja 4 — PARKED (Adelka hates fours).
+  Markup kept; .is-parked hides from layout.
 */
 .film-prose {
   --film-pink: #ff3d8a;
