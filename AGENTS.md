@@ -83,7 +83,8 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
   - Type size on `.line`: `clamp(14px, 1.05vw + 0.55rem, 16px)` (~14–16px)
   - Link size (smaller on purpose): ~13–15px clamp on `.without-link`
   - Split-flap tiles are near-square (`~1em × 1.05em`), not tall/vertical
-  - Orientation cue (only **with** for now): flat **„u r here”** + arrow (~1cm above **with**) in **Farsan** — no rotation; smaller type; on link hover/focus → **„u r not here”**. Open question: whether this cue belongs on every subpage (probably not)
+  - No „u r here” cue (removed) — orientation is the tytuł link itself
+  - Hover/focus on tytuł link plays `sound/flaps.mp3` (falling klapki) via `flap-sound.js` — do not edit locked `splitflap.js` for this
 
 ## Story prose (only **without**, below hero)
 
