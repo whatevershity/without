@@ -597,11 +597,12 @@
   let djOverlapClicks = 0;
   let djOverlapClickBound = false;
   let djOverlapArmed = false;
-  const djClickFx = new Audio("../sound/lamp-switch.mp3");
+  /* short click — flaps, not lamp-switch */
+  const djClickFx = new Audio("../sound/flaps.mp3");
   djClickFx.preload = "auto";
-  djClickFx.volume = 0.28;
+  djClickFx.volume = 0.34;
   try {
-    djClickFx.playbackRate = 1.35;
+    djClickFx.playbackRate = 1.15;
     djClickFx.preservesPitch = true;
   } catch (_) {}
 
