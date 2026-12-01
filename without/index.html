@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../styles.css?v=audio-polish1" />
+    <link rel="stylesheet" href="../styles.css?v=story-sun1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -166,14 +166,21 @@
       </section>
 
       <!--
-        Story prose — poniżej hero, lewa kolumna (1–5 / 12).
-        Pokazuje się po „Ok, so.” (lamp.js). Bez zdjęć, jeden ciągły tekst.
+        Story — poniżej hero. Tekst kol. 1–5; sun.png kol. 7–11.
+        Małe elementy editorial; sensory smear/dźwięk bez zmian (lamp.js).
       -->
       <section
         class="story-prose"
         aria-label="Small talk"
         aria-hidden="true"
       >
+        <header class="story-meta" aria-hidden="true">
+          <span class="story-meta-time">2:39 pm</span>
+          <span class="story-meta-ticks" aria-hidden="true"></span>
+          <span class="story-meta-label">small talk</span>
+          <span class="story-meta-mark">+</span>
+        </header>
+
         <div class="story-prose-inner">
           <p>
             Hi, my name is Adelaide, and a few years ago I took everything very
@@ -203,6 +210,23 @@
             >
           </p>
         </div>
+
+        <figure class="story-sun">
+          <div class="story-sun-frame">
+            <img
+              class="story-sun-img"
+              src="../sun.png"
+              alt=""
+              width="735"
+              height="347"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="story-sun-cap">
+            <span class="story-sun-plus">+</span>
+            <span class="story-sun-note">en route</span>
+          </figcaption>
+        </figure>
       </section>
     </main>
     <script src="../splitflap.js"></script>

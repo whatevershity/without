@@ -90,10 +90,11 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 
 - Section `.story-prose` under hero — **do not modify the hero** when editing this
 - Appears **after „Ok, so.”** (`lamp.js` → `revealStory`)
-- Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned, continuous paragraphs (not split across images)
-- Type like **Ok, so.** (PT Mono); no image placeholders / panels
+- Schema: same 12-col + `--side` as hero; copy in **cols 1–5**, left-aligned continuous paragraphs; **`sun.png`** in **cols 7–11** (grainy, inset — not full-bleed); tiny meta row above text (`2:39 pm` / ticks / `small talk` / `+`)
+- Type like **Ok, so.** (PT Mono); sensory smear stays on **`.story-prose-inner` only** (do not retarget when editing layout)
 - Same word-by-word `.w` reveal as apology / Ok, so.; optional one-shot glitch on final sentence; honor `prefers-reduced-motion`
-- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only
+- Story unlocks **right after „Ok, so.”**; words write with **scroll** (tight mapping). After **5s read** in story: **sensory burst** = glitch (~8s) + dull walking together; then **~30s quiet**, then burst again while still in section. Leave section → fade walk + cancel cycle; return → another ~30s then burst. Chromatic magenta/cyan on letters only — **do not change this effect/sound when editing story layout**
+- Photo for story: currently **`sun.png`** (highway / turbines / washed sun)
 
 ## Link mechanism — FINAL LOCK (do not touch)
 
