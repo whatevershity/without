@@ -7,10 +7,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400&family=PT+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../styles.css?v=sec2-sun-gap1" />
+    <link rel="stylesheet" href="../styles.css?v=sec4-pink-elephant1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -399,7 +399,7 @@
       </section>
 
       <!--
-        Sekcja 4 — probe: plain subenglish.mp4 (bez ramki TV).
+        Sekcja 4 — mniejszy plain film + tall/thin pink elephant caption.
         Play przy dojściu; duck/mute gdy leci tupanie sensory.
       -->
       <section
@@ -412,7 +412,9 @@
           <span class="film-meta-label">subenglish</span>
           <span class="film-meta-mark">┐</span>
         </header>
+
         <div class="film-stage">
+          <span class="film-corner" aria-hidden="true"></span>
           <video
             class="film-clip"
             src="../subenglish.mp4"
@@ -421,6 +423,23 @@
             loop
           ></video>
         </div>
+
+        <aside class="film-caption" aria-label="Pink elephant">
+          <p>
+            don't think about a
+            <span class="film-cap-pink">pink elephant</span>! - they say, and
+            then they add: and now you've got a
+            <span class="film-cap-pink">pink elephant</span> in front of your
+            eyes, haha.
+          </p>
+          <p>
+            no. what i have in front of my eyes is a caption:
+            <span class="film-cap-pink">pink elephant</span>. the letters are
+            tall and thin, the pink really is combined with black, and the
+            background is black too.
+            <span class="film-cap-pink">ha ha.</span>
+          </p>
+        </aside>
       </section>
     </main>
     <script src="../splitflap.js"></script>

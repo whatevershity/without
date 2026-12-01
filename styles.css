@@ -1460,8 +1460,7 @@ body::before {
   bez blur, bez pasów/kwadratów. ~8s, potem wraca.
 */
 .story-prose.is-smearing .story-prose-inner {
-  /* locked to SMEAR_MS (8200) — sound + smear start/end together */
-  animation: story-sensory-smear 8.2s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
 @keyframes story-sensory-smear {
@@ -2080,10 +2079,12 @@ body::before {
 }
 
 /*
-  Sekcja 4 — probe: plain film (bez ramki TV).
-  Play przy wejściu w sekcję; audio duckowane przy tupaniu.
+  Sekcja 4 — mniejszy plain film + tall/thin pink+black caption.
+  Refs: ręczne / condensed; dark palette (bez cream).
 */
 .film-prose {
+  --film-pink: #ff3d8a;
+  --film-ink: #0c0c0c;
   position: relative;
   z-index: 1;
   box-sizing: border-box;
@@ -2093,7 +2094,7 @@ body::before {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-  row-gap: 1.1rem;
+  row-gap: 1.25rem;
   align-items: start;
   opacity: 0;
   visibility: hidden;
@@ -2140,10 +2141,26 @@ body::before {
 }
 
 .film-stage {
-  grid-column: 2 / span 9;
+  grid-column: 2 / span 5;
+  grid-row: 2;
   position: relative;
   min-width: 0;
+  max-width: 22.5rem;
   background: #121212;
+  justify-self: start;
+}
+
+.film-corner {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.55rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-top: 2px solid var(--film-pink);
+  border-right: 2px solid var(--film-pink);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.85;
 }
 
 .film-clip {
@@ -2156,6 +2173,43 @@ body::before {
   vertical-align: top;
 }
 
+/*
+  Tall thin + ręczne: Barlow Condensed, pink/black on black.
+*/
+.film-caption {
+  grid-column: 7 / span 5;
+  grid-row: 2;
+  position: relative;
+  max-width: 28ch;
+  margin: 0.35rem 0 0;
+  font-family: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  font-weight: 300;
+  font-size: clamp(1.15rem, 2.1vw, 1.65rem);
+  line-height: 1.12;
+  letter-spacing: 0.055em;
+  text-transform: lowercase;
+  color: var(--film-ink);
+  text-shadow:
+    0 0 0.5px rgb(255 61 138 / 0.35),
+    0.4px 0 rgb(255 61 138 / 0.12);
+  transform: scaleX(0.92);
+  transform-origin: left top;
+}
+
+.film-caption p {
+  margin: 0 0 1.1em;
+}
+
+.film-caption p:last-child {
+  margin-bottom: 0;
+}
+
+.film-cap-pink {
+  color: var(--film-pink);
+  font-weight: 400;
+  text-shadow: none;
+}
+
 @media (max-width: 768px) {
   .film-prose {
     padding: 1.25rem 20px 4.5rem;
@@ -2165,9 +2219,21 @@ body::before {
   }
 
   .film-meta,
-  .film-stage {
+  .film-stage,
+  .film-caption {
     grid-column: auto;
+    grid-row: auto;
     width: 100%;
+    max-width: none;
+  }
+
+  .film-stage {
+    max-width: 18rem;
+  }
+
+  .film-caption {
+    transform: none;
+    max-width: 34ch;
   }
 }
 
