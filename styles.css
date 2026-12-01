@@ -1850,11 +1850,11 @@ body::before {
 }
 
 .dj-prose-inner {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 8;
   grid-row: 2;
   position: relative;
   z-index: 2;
-  max-width: 52ch;
+  max-width: 58ch;
   min-width: 0;
 }
 
@@ -1870,18 +1870,22 @@ body::before {
 }
 
 /*
-  Large cat photo — cols 7–12 (data-col="7" data-span="6").
-  Right half beside copy; dark plants + blinds + cat corner.
+  Large cat photo — red mark was placement only (no border).
+  Slot ~33–80% content width, mid/lower; overlaps text OK.
+  Ref: sec3-refs/cat-placement-red.png
 */
 .dj-photo {
-  grid-column: 7 / span 6;
-  grid-row: 1 / span 2;
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  left: calc(var(--side) + (100% - 2 * var(--side)) * 0.33);
+  width: calc((100% - 2 * var(--side)) * 0.47);
+  top: 38%;
+  z-index: 5;
   margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
   min-width: 0;
-  width: 100%;
-  align-self: start;
+  pointer-events: none;
 }
 
 .dj-photo-frame {
@@ -1889,7 +1893,10 @@ body::before {
   width: 100%;
   aspect-ratio: 738 / 493;
   overflow: hidden;
-  background: #121212;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
 .dj-photo-src {
@@ -1901,9 +1908,11 @@ body::before {
   filter: contrast(1.04) saturate(0.88);
   pointer-events: none;
   user-select: none;
+  border: none;
+  outline: none;
 }
 
-/* hero-style readability — #1a1a1a wash, not peach cards */
+/* soft #1a1a1a edge where photo eats into copy — not a frame */
 .dj-photo-wash {
   position: absolute;
   inset: 0;
@@ -1912,45 +1921,19 @@ body::before {
   background:
     linear-gradient(
       to right,
-      rgb(26 26 26 / 0.78) 0%,
-      rgb(26 26 26 / 0.42) 28%,
-      rgb(26 26 26 / 0.14) 55%,
-      rgb(26 26 26 / 0.05) 100%
+      rgb(26 26 26 / 0.55) 0%,
+      rgb(26 26 26 / 0.22) 22%,
+      transparent 48%
     ),
     linear-gradient(
       to top,
-      rgb(26 26 26 / 0.55) 0%,
-      rgb(26 26 26 / 0.18) 32%,
-      transparent 62%
-    ),
-    radial-gradient(
-      ellipse at 78% 82%,
-      transparent 0%,
-      rgb(26 26 26 / 0.22) 70%
+      rgb(26 26 26 / 0.35) 0%,
+      transparent 40%
     );
 }
 
 .dj-photo-cap {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.55rem;
-  font-family: "PT Mono", "Courier New", Courier, monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
-  text-transform: lowercase;
-  color: rgb(245 245 245 / 0.38);
-}
-
-.dj-photo-mark {
-  font-size: 0.7rem;
-  line-height: 1;
-  color: rgb(245 245 245 / 0.5);
-}
-
-.dj-photo-note {
-  border-bottom: 1px dotted rgb(245 245 245 / 0.28);
-  padding-bottom: 1px;
+  display: none; /* placement note only — red mark was the slot */
 }
 
 /*
@@ -2214,8 +2197,7 @@ body::before {
   }
 
   .dj-meta,
-  .dj-prose-inner,
-  .dj-photo {
+  .dj-prose-inner {
     grid-column: auto;
     grid-row: auto;
     max-width: none;
@@ -2223,8 +2205,10 @@ body::before {
   }
 
   .dj-photo {
-    order: 3;
-    margin-top: 0.75rem;
+    left: 18%;
+    width: 78%;
+    top: auto;
+    bottom: 4%;
   }
 
   .dj-ghost-title {
