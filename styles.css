@@ -2389,8 +2389,8 @@ body::before {
 }
 
 /*
-  Sekcja 5 — quiet joke strip (no skeleton). Soft white/dim copy.
-  Align LEFT with cat photo; sit LOWER than cat.
+  Sekcja “one” — quiet joke strip (no skeleton). Soft white/dim copy.
+  Same right/width as .dj-photo so copy starts UNDER the cat (not left of it).
 */
 .joke-strip {
   --dj-photo-right: max(1rem, calc(var(--side) * 0.28));
@@ -2400,7 +2400,8 @@ body::before {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 2.5rem var(--side) 5.5rem;
+  /* clear absolute cat + ROAR caption; no --side so right-edge matches .dj-photo */
+  padding: 7.5rem var(--dj-photo-right) 5.5rem;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2414,13 +2415,13 @@ body::before {
 }
 
 .joke-strip-inner {
-  /* same left edge as .dj-photo */
+  /* same left/right as absolute .dj-photo */
   box-sizing: border-box;
   width: var(--dj-photo-w);
   max-width: 100%;
-  margin-left: calc(100% - var(--dj-photo-right) - var(--dj-photo-w));
-  margin-right: var(--dj-photo-right);
-  padding-top: 0.5rem;
+  margin-left: auto;
+  margin-right: 0;
+  padding-top: 0;
 }
 
 .joke-strip-copy {
@@ -2456,7 +2457,7 @@ body::before {
 
 @media (max-width: 768px) {
   .joke-strip {
-    padding: 2rem 20px 4rem;
+    padding: 5rem 20px 4rem;
   }
 
   .joke-strip-inner {
