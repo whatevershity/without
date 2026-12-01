@@ -8,8 +8,10 @@
   /* hero apology nadal czytelne; dalej strona ~1s ze scrollem */
   const WORD_MS = 155;
   const APOLOGY_WORD_MS = 52;
-  /* cały blok (Ok so / sec2 / sec3) ma wejść w ~1s, nie w 20s */
+  /* DJ / ogólne wejście ze scrollem — szybko */
   const PAGE_ENTER_MS = 900;
+  /* sec2: litery dłużej dochodzą do siebie (sensory walk/smear nietknięte) */
+  const STORY_ENTER_MS = 2600;
 
   /* —— dźwięki z sound/ —— */
   const sway = new Audio("../sound/lamp-swaying.mp3");
@@ -58,13 +60,13 @@
   const FILM_VOL = 0.4;
   const FILM_DUCK = 0;
 
-  /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
+  /* głuche chodzenie: LOOP póki w sekcji; smear burst lockstep ze startem */
   const WALK_VOL = 0.88;
   const SMEAR_MS = 8200;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
-  dullWalkFx.loop = false;
+  dullWalkFx.loop = true;
   dullWalkFx.volume = WALK_VOL;
   dullWalkFx.playbackRate = 1.35;
   try {
@@ -117,17 +119,20 @@
     filmVid.muted = walkActive;
   };
 
-  const startWalkOnce = () => {
+  /* zapętla póki w story; fade tylko przy wyjściu z sekcji */
+  const startWalkLoop = () => {
     clearWalkFade();
     walkActive = true;
     syncFilmDuck();
-    dullWalkFx.loop = false;
+    dullWalkFx.loop = true;
     dullWalkFx.volume = WALK_VOL;
-    try {
-      dullWalkFx.currentTime = 0;
-    } catch (_) {}
-    const p = dullWalkFx.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
+    if (dullWalkFx.paused) {
+      try {
+        dullWalkFx.currentTime = 0;
+      } catch (_) {}
+      const p = dullWalkFx.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
   };
 
   const stopWalkFade = () => {
@@ -409,7 +414,7 @@
     }, SENSORY_GAP_MS);
   };
 
-  /* jeden burst: glitch + tupanie razem; potem ~30s ciszy i znowu (jeśli w sekcji) */
+  /* smear + walk start razem; walk LOOP zostaje; smear kończy się po SMEAR_MS */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
@@ -417,11 +422,11 @@
     storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
-    startWalkOnce();
+    startWalkLoop();
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
       storyRoot.classList.remove("is-smearing");
-      stopWalkFade();
+      /* walk dalej loopuje w sekcji — nie stopWalkFade */
       scheduleNextSensoryBurst();
     }, SMEAR_MS);
   };
@@ -467,9 +472,18 @@
         inStorySection = nowIn;
         if (!inStorySection) {
           leaveStorySection();
-        } else if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
-          scheduleNextSensoryBurst();
+        } else {
+          if (storySmearStarted) {
+            startWalkLoop();
+            if (!sensoryGapTimer && !smearEndTimer) scheduleNextSensoryBurst();
+          }
         }
+      } else if (
+        nowIn &&
+        storySmearStarted &&
+        (!walkActive || dullWalkFx.paused)
+      ) {
+        startWalkLoop();
       }
     };
 
@@ -667,7 +681,7 @@
       w.style.opacity = "0";
     });
     openStoryShots(false);
-    const storyEnd = revealWordsWindow(words, PAGE_ENTER_MS, 0);
+    const storyEnd = revealWordsWindow(words, STORY_ENTER_MS, 0);
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -679,7 +693,7 @@
             .querySelector(".story-glitch-line")
             .classList.add("is-glitch");
         }
-      }, storyEnd + 40)
+      }, storyEnd + 120)
     );
   };
 

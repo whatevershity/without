@@ -978,6 +978,21 @@ body::before {
   opacity: 1;
 }
 
+/* sec2 — dłużej dochodzić do siebie po wejściu (nie rusza smear/walk) */
+.story-prose .w {
+  filter: blur(1.35px);
+  transform: translate3d(0, 0.2em, 0);
+  transition:
+    opacity 1.35s ease,
+    filter 1.9s ease,
+    transform 1.7s ease;
+}
+
+.story-prose .w.is-on {
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+}
+
 .lit-shout-hey {
   display: block;
   transform-origin: 85% 50%;
@@ -2141,11 +2156,12 @@ body::before {
 }
 
 .film-stage {
-  grid-column: 2 / span 4;
+  grid-column: 2 / span 5;
   grid-row: 2;
   position: relative;
   min-width: 0;
-  max-width: 15.5rem;
+  max-width: 32rem;
+  width: 100%;
   background: #121212;
   justify-self: start;
 }
@@ -2156,8 +2172,8 @@ body::before {
   right: -0.4rem;
   width: 1.1rem;
   height: 1.1rem;
-  border-top: 1.5px solid var(--film-pink);
-  border-right: 1.5px solid var(--film-pink);
+  border-top: 1.5px solid rgb(245 245 245 / 0.45);
+  border-right: 1.5px solid rgb(245 245 245 / 0.45);
   pointer-events: none;
   z-index: 2;
   opacity: 0.85;
@@ -2174,37 +2190,96 @@ body::before {
 }
 
 /*
-  Caption under film — TINY like insp-hand (handwriting under photo).
-  Tall/thin condensed; pink + near-black on black.
+  Sec4 caption — RIGHT of film. Tiny readable. Site white/dim (no pink).
+  Glitch/smear-small from insp-glitch-small: vertical drag + horizontal bleed.
 */
 .film-caption {
-  grid-column: 2 / span 4;
-  grid-row: 3;
+  --film-pink: transparent; /* no pink in this block */
+  grid-column: 7 / span 5;
+  grid-row: 2;
   position: relative;
-  max-width: 15.5rem;
-  margin: 0.35rem 0 0;
-  font-family: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
-  font-weight: 300;
-  font-size: 0.4375rem; /* 7px — caption, not display */
-  line-height: 1.4;
-  letter-spacing: 0.1em;
-  text-transform: lowercase;
-  color: #2a2a2a;
-  transform: scaleX(0.86);
-  transform-origin: left top;
-}
-
-.film-caption p {
-  margin: 0 0 0.7em;
-}
-
-.film-caption p:last-child {
-  margin-bottom: 0;
-}
-
-.film-cap-pink {
-  color: var(--film-pink);
+  align-self: center;
+  max-width: 28ch;
+  margin: 0;
+  padding-left: 0.55rem;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
   font-weight: 400;
+  font-size: 0.5625rem; /* 9px — tiny but readable */
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.62);
+}
+
+.film-caption-glitch {
+  position: absolute;
+  left: 0;
+  top: -0.15rem;
+  bottom: -0.15rem;
+  width: 0.42rem;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgb(245 245 245 / 0.55) 0 1px,
+      rgb(245 245 245 / 0.12) 1px 3px,
+      transparent 3px 5px,
+      rgb(245 245 245 / 0.35) 5px 6px,
+      transparent 6px 9px
+    ),
+    linear-gradient(
+      90deg,
+      rgb(245 245 245 / 0.28),
+      rgb(245 245 245 / 0.05) 70%,
+      transparent
+    );
+  filter: url(#none);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+  clip-path: polygon(
+    0 0,
+    100% 2%,
+    70% 8%,
+    100% 14%,
+    55% 22%,
+    100% 30%,
+    80% 38%,
+    100% 48%,
+    40% 56%,
+    100% 64%,
+    65% 74%,
+    100% 82%,
+    50% 90%,
+    100% 96%,
+    0 100%
+  );
+}
+
+.film-caption-body {
+  position: relative;
+  z-index: 0;
+  text-shadow:
+    -1px 0 rgb(245 245 245 / 0.22),
+    1.5px 0 rgb(0 0 0 / 0.55),
+    0 1px rgb(245 245 245 / 0.08);
+}
+
+.film-caption-body p {
+  margin: 0 0 0.75em;
+}
+
+.film-caption-body p:first-child {
+  /* lekki horizontal stutter jak w ref */
+  margin-left: -0.15rem;
+  text-shadow:
+    -2px 0 rgb(245 245 245 / 0.18),
+    2px 0 rgb(0 0 0 / 0.5),
+    0.5px 0 rgb(245 245 245 / 0.35);
+}
+
+.film-caption-body p:last-child {
+  margin-bottom: 0;
 }
 
 @media (max-width: 768px) {
@@ -2220,12 +2295,18 @@ body::before {
   .film-caption {
     grid-column: auto;
     grid-row: auto;
-    width: auto;
-    max-width: 15.5rem;
+    width: 100%;
+    max-width: none;
+  }
+
+  .film-stage {
+    max-width: 32rem;
   }
 
   .film-caption {
-    font-size: 0.4375rem;
+    max-width: 34ch;
+    font-size: 0.5625rem;
+    align-self: start;
   }
 }
 
