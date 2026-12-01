@@ -1870,15 +1870,16 @@ body::before {
 }
 
 /*
-  Large cat photo — red mark was placement only (no border).
-  Slot ~33–80% content width, mid/lower; overlaps text OK.
+  Large cat photo — red mark was placement only (NO border/outline).
+  LARGE mid/right slot; overlaps text OK.
   Ref: sec3-refs/cat-placement-red.png
 */
 .dj-photo {
   position: absolute;
-  left: calc(var(--side) + (100% - 2 * var(--side)) * 0.33);
-  width: calc((100% - 2 * var(--side)) * 0.47);
-  top: 38%;
+  /* ~left 28% → right edge near content; ~52% width = LARGE */
+  left: calc(var(--side) + (100% - 2 * var(--side)) * 0.28);
+  width: min(46rem, calc((100% - 2 * var(--side)) * 0.58));
+  top: 34%;
   z-index: 5;
   margin: 0;
   padding: 0;
@@ -2047,6 +2048,7 @@ body::before {
   pointer-events: none;
 }
 
+/* tiny like story-meta / interview (~9–10px) — same size for every label */
 .dj-stamp {
   position: absolute;
   left: 50%;
@@ -2054,14 +2056,14 @@ body::before {
   translate: -50% -50%;
   rotate: var(--r, 0deg);
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  font-size: clamp(0.58rem, 0.95vw, 0.78rem);
-  letter-spacing: 0.06em;
+  font-size: 0.625rem; /* 10px — match interview / small talk meta */
+  letter-spacing: 0.04em;
   text-transform: none; /* keep list casing: .default / STROJENIE / R O A R >>> */
   color: transparent;
-  -webkit-text-stroke: 1px rgb(245 245 245 / 0.38);
-  border: 1.5px solid rgb(245 245 245 / 0.28);
-  border-radius: 0.15rem;
-  padding: 0.35em 0.55em;
+  -webkit-text-stroke: 0.6px rgb(245 245 245 / 0.42);
+  border: 1px solid rgb(245 245 245 / 0.28);
+  border-radius: 0.1rem;
+  padding: 0.2em 0.4em;
   white-space: nowrap;
   opacity: 0.85;
   mix-blend-mode: normal;
@@ -2077,9 +2079,7 @@ body::before {
 }
 .dj-stamp:nth-child(3) {
   translate: 28% -88%;
-  font-size: clamp(1.1rem, 2vw, 1.55rem);
-  opacity: 0.45;
-  border-width: 2px;
+  opacity: 0.55; /* Blue Lou — same tiny size, no giant scale */
 }
 .dj-stamp:nth-child(4) {
   translate: -78% 8%;
