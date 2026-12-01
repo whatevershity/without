@@ -1250,7 +1250,7 @@ body::before {
   z-index: 1;
   display: block;
   margin: 0.35rem 0 0;
-  min-height: 40rem;
+  min-height: 44rem;
   min-width: 0;
   justify-self: stretch;
   pointer-events: none;
@@ -1290,14 +1290,14 @@ body::before {
   z-index: 2;
 }
 
-/* większy landscape — niżej, inna krawędź */
+/* landscape — mniejszy, wyraźna luka pod some (nie stykać) */
 .story-sun {
   --gx: -1.4rem;
   --gy: 1rem;
-  top: 12.5rem;
+  top: 20.5rem;
   right: 0;
   left: auto;
-  width: min(92%, 22rem);
+  width: min(68%, 15rem);
   z-index: 3;
 }
 
@@ -1305,7 +1305,7 @@ body::before {
 .story-elephant {
   --gx: 1.6rem;
   --gy: 1.2rem;
-  top: 26.5rem;
+  top: 30.5rem;
   right: 22%;
   left: auto;
   width: min(44%, 11.5rem);
@@ -1957,14 +1957,14 @@ body::before {
   }
 
   .story-sun {
-    top: 10rem;
+    top: 17.5rem;
     right: 0;
     left: auto;
-    width: 86%;
+    width: 62%;
   }
 
   .story-elephant {
-    top: 22rem;
+    top: 26.5rem;
     right: 18%;
     left: auto;
     width: 42%;
