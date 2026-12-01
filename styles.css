@@ -1294,10 +1294,10 @@ body::before {
 .story-sun {
   --gx: -1.4rem;
   --gy: 1rem;
-  top: 20.5rem;
+  top: 22.25rem;
   right: 0;
   left: auto;
-  width: min(68%, 15rem);
+  width: min(64%, 14.25rem);
   z-index: 3;
 }
 
@@ -1305,7 +1305,7 @@ body::before {
 .story-elephant {
   --gx: 1.6rem;
   --gy: 1.2rem;
-  top: 30.5rem;
+  top: 32rem;
   right: 22%;
   left: auto;
   width: min(44%, 11.5rem);
