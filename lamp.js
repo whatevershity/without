@@ -258,6 +258,30 @@
   };
 
   const PHOTO_SLICES = 36;
+  const PHOTO_SLICE_MS = 88;
+  const PHOTO_SLICE_TRANS_MS = 480;
+  /* preload story + apology images ASAP (also <link rel=preload> in HTML) */
+  const PHOTO_PRELOAD_URLS = [
+    "../adelka.png",
+    "../some.png",
+    "../sun.png",
+    "../elephant.png",
+  ];
+  const preloadOne = (src) =>
+    new Promise((resolve) => {
+      const img = new Image();
+      const done = () => resolve(src);
+      img.onload = done;
+      img.onerror = done;
+      img.src = src;
+    });
+  const photosReady = Promise.all(PHOTO_PRELOAD_URLS.map(preloadOne));
+  /* zbuduj paski wcześniej, gdy adelka już w cache */
+  photosReady.then(() => {
+    try {
+      buildApologyPhotoSlices();
+    } catch (_) {}
+  });
 
   const buildApologyPhotoSlices = () => {
     if (!apologyPhoto || apologyPhoto.dataset.sliced === "1") return;
@@ -273,7 +297,7 @@
       slice.style.setProperty("--n", String(PHOTO_SLICES));
       /* nierówne tempo + lekkie poszarpanie boków */
       const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
-      slice.style.setProperty("--delay", `${i * 88 + jitter}ms`);
+      slice.style.setProperty("--delay", `${i * PHOTO_SLICE_MS + jitter}ms`);
       slice.style.setProperty("--jx", `${(i * 5) % 4}%`);
       slice.style.setProperty("--jy", `${(i * 3) % 3}%`);
       const img = document.createElement("img");
@@ -284,6 +308,17 @@
       host.appendChild(slice);
     }
     apologyPhoto.dataset.sliced = "1";
+  };
+
+  const apologyPhotoEnterMs = () => {
+    if (!apologyPhoto) return 0;
+    let maxDelay = 0;
+    apologyPhoto.querySelectorAll(".apology-photo-slice").forEach((slice) => {
+      const raw = slice.style.getPropertyValue("--delay") || "0";
+      const ms = parseFloat(raw) || 0;
+      if (ms > maxDelay) maxDelay = ms;
+    });
+    return maxDelay + PHOTO_SLICE_TRANS_MS;
   };
 
   const openApologyPhoto = (instant = false) => {
@@ -898,32 +933,38 @@
       apologyRoot.classList.add("is-on");
       apologyRoot.setAttribute("aria-hidden", "false");
     }
-    /* zdjęcie razem z akapitem — rozwija się z góry */
-    openApologyPhoto(false);
-
-    /* równolegle: shout out + apology in; Ok so bez długiego czekania */
+    /* shout + apology words od razu; foto po preload — Ok so pod koniec foto */
     staggerWords(shoutWords, false, 0, APOLOGY_WORD_MS);
     const apologyEnd = staggerWords(apologyWords, true, 0, APOLOGY_WORD_MS);
-    /* „Ok, so.” zaraz po apology; sec2/3 wchodzą ze scrollem ~1s */
-    const okSoStart = apologyEnd + 60;
-    const okSoEnd = revealOkSo(okSoStart, false);
-    wordTimers.push(
-      window.setTimeout(() => {
-        revealStory(false);
-      }, okSoStart)
-    );
 
-    wordTimers.push(
-      window.setTimeout(() => {
-        shoutRoot.classList.remove("is-settled", "is-exiting");
-        shoutRoot.setAttribute("aria-hidden", "true");
-        if (shoutHey) shoutHey.innerHTML = "";
-        if (shoutRest) shoutRest.innerHTML = "";
-        apologySettled = true;
-        shoutSettled = true;
-        lockLamp();
-      }, okSoEnd + 140)
-    );
+    const startPhotoThenOkSo = () => {
+      openApologyPhoto(false);
+      const photoMs = apologyPhotoEnterMs();
+      /* Ok so near end of photo enter (not before images finish) */
+      const okSoStart = Math.max(
+        apologyEnd + 60,
+        Math.round(photoMs * 0.88)
+      );
+      const okSoEnd = revealOkSo(okSoStart, false);
+      wordTimers.push(
+        window.setTimeout(() => {
+          revealStory(false);
+        }, okSoStart)
+      );
+      wordTimers.push(
+        window.setTimeout(() => {
+          shoutRoot.classList.remove("is-settled", "is-exiting");
+          shoutRoot.setAttribute("aria-hidden", "true");
+          if (shoutHey) shoutHey.innerHTML = "";
+          if (shoutRest) shoutRest.innerHTML = "";
+          apologySettled = true;
+          shoutSettled = true;
+          lockLamp();
+        }, okSoEnd + 140)
+      );
+    };
+
+    photosReady.then(startPhotoThenOkSo).catch(startPhotoThenOkSo);
   };
 
   const startShout = () => {
