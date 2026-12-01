@@ -2071,9 +2071,9 @@ body::before {
   translate: -50% -50%;
   rotate: var(--r, 0deg);
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  font-size: clamp(0.7rem, 1.15vw, 0.95rem);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: clamp(0.58rem, 0.95vw, 0.78rem);
+  letter-spacing: 0.06em;
+  text-transform: none; /* keep list casing: .default / STROJENIE / R O A R >>> */
   color: transparent;
   -webkit-text-stroke: 1px rgb(245 245 245 / 0.38);
   border: 1.5px solid rgb(245 245 245 / 0.28);
