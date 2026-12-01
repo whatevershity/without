@@ -686,8 +686,8 @@
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* sparse: tylko 2 warstwy */
-    [1, 2].forEach((i) => {
+    /* fancier: 3 rotated/blurred ghost layers (ref blur-rotation-ref) */
+    [1, 2, 3].forEach((i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
       layer.style.setProperty("--g", String(i));
