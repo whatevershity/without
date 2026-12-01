@@ -545,10 +545,8 @@
     };
 
     wrapTextEl(djRoot.querySelector(".dj-meta-num"));
-    wrapTextEl(djRoot.querySelector(".dj-meta-label"));
-    wrapTextEl(djRoot.querySelector(".dj-langs-label"));
-    wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
-    /* legend / bar zostają czytelne od razu — nie rozbijamy % na .w */
+    djRoot.querySelectorAll(".dj-meta-list li").forEach((li) => wrapTextEl(li));
+    /* stamp labels stay intact (not word-split) */
 
     let softTilt = 0;
     djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
