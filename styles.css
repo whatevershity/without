@@ -1767,24 +1767,14 @@ body::before {
   line-height: 1;
 }
 
-.dj-meta-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.85rem;
-  max-width: 42rem;
-}
-
-.dj-meta-list li {
-  margin: 0;
-  padding: 0;
-  font-size: 0.625rem; /* 10px */
-  letter-spacing: 0.04em;
-  line-height: 1.35;
-  color: rgb(245 245 245 / 0.48);
-  white-space: nowrap;
+/* under 03 — only .default (same size as small talk meta) */
+.dj-meta-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  color: rgb(245 245 245 / 0.42);
 }
 
 /* GitHub-style Languages — real meta for sekcja 3 */
@@ -1886,18 +1876,17 @@ body::before {
 }
 
 /*
-  LARGE cat — lower, bigger, more left; NO red border.
+  LARGE cat — lower, bigger, MORE RIGHT; NO red border.
   Dark #1a1a1a wash so overlapping copy stays readable.
-  Ref: sec3-refs/cat-placement-red.png
 */
 .dj-photo {
   position: absolute;
-  left: max(1rem, calc(var(--side) * 0.55));
-  right: auto;
-  width: min(62vw, 52rem);
+  left: auto;
+  right: max(1rem, calc(var(--side) * 0.28));
+  width: min(58vw, 48rem);
   top: auto;
   bottom: 4%;
-  z-index: 4; /* under copy z-index 2? no — wash on photo; text needs to sit above */
+  z-index: 4;
   margin: 0;
   padding: 0;
   border: 0 none transparent;
@@ -2029,28 +2018,21 @@ body::before {
 }
 
 /*
-  Dense soft blur — many sentence chunks, same text family.
-  Soft delicate rotation via data-tilt; blur enough to read as one voice.
+  Soft blur — LESS; multi-sentence chunks only (not every sentence).
 */
 .dj-soft {
-  display: inline-block;
-  filter: blur(0.72px);
-  color: rgb(245 245 245 / 0.86);
-  transform-origin: 40% 55%;
+  display: inline;
+  filter: blur(0.38px);
+  color: rgb(245 245 245 / 0.9);
 }
 
-.dj-soft[data-tilt="1"] {
-  transform: rotate(-0.55deg);
-}
-
-.dj-soft[data-tilt="2"] {
-  transform: rotate(0.7deg);
-  filter: blur(0.88px);
-  color: rgb(245 245 245 / 0.82);
-}
-
+.dj-soft[data-tilt="1"],
+.dj-soft[data-tilt="2"],
 .dj-soft[data-tilt="0"] {
-  transform: rotate(-0.3deg);
+  display: inline;
+  transform: none;
+  filter: blur(0.38px);
+  color: rgb(245 245 245 / 0.9);
 }
 
 .dj-stamp-moment {
@@ -2069,7 +2051,10 @@ body::before {
   pointer-events: none;
 }
 
-/* tiny like story-meta / interview (~9–10px) — same size for every label */
+/*
+  Stamp labels — same font/size as some / small talk / en route (~0.58–0.62rem).
+  Text only swaps; thin box like ref. No L/R >>>.
+*/
 .dj-stamp {
   position: absolute;
   left: 50%;
@@ -2077,50 +2062,51 @@ body::before {
   translate: -50% -50%;
   rotate: var(--r, 0deg);
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  font-size: 0.625rem; /* 10px — match interview / small talk meta */
-  letter-spacing: 0.04em;
-  text-transform: none; /* keep list casing: .default / STROJENIE / R O A R >>> */
-  color: transparent;
-  -webkit-text-stroke: 0.6px rgb(245 245 245 / 0.42);
-  border: 1px solid rgb(245 245 245 / 0.28);
-  border-radius: 0.1rem;
-  padding: 0.2em 0.4em;
+  font-size: 0.58rem; /* match .story-shot-cap / en route */
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: rgb(245 245 245 / 0.55);
+  -webkit-text-stroke: 0;
+  border: 1px solid rgb(245 245 245 / 0.32);
+  border-radius: 0.08rem;
+  padding: 0.18em 0.38em;
   white-space: nowrap;
   opacity: 0.85;
   mix-blend-mode: normal;
 }
 
+.dj-stamp.is-smalltalk {
+  font-size: 0.62rem; /* match .story-meta-label / small talk */
+  letter-spacing: 0.1em;
+}
+
+.dj-stamp.is-some {
+  font-size: 0.58rem; /* match + some┐ */
+}
+
+.dj-stamp.is-enroute {
+  font-size: 0.58rem; /* match + en route */
+}
+
 .dj-stamp:nth-child(1) {
-  translate: -62% -78%;
-  opacity: 0.55;
+  translate: 18% -72%; /* Blue Lou — like “some” slot, longer */
+  opacity: 0.7;
 }
 .dj-stamp:nth-child(2) {
-  translate: -18% -42%;
+  translate: -28% -38%; /* Rectangle 5 — like “small talk” */
   opacity: 0.8;
 }
 .dj-stamp:nth-child(3) {
-  translate: 28% -88%;
-  opacity: 0.55; /* Blue Lou — same tiny size, no giant scale */
+  translate: -8% 28%; /* STROJENIE — like “en route” */
+  opacity: 0.72;
 }
 .dj-stamp:nth-child(4) {
-  translate: -78% 8%;
-  opacity: 0.5;
+  translate: -70% -8%; /* .default */
+  opacity: 0.55;
 }
 .dj-stamp:nth-child(5) {
-  translate: 12% 22%;
-  opacity: 0.65;
-}
-.dj-stamp:nth-child(6) {
-  translate: 48% -8%;
-  opacity: 0.4;
-}
-.dj-stamp:nth-child(7) {
-  translate: -38% 48%;
-  opacity: 0.58;
-}
-.dj-stamp:nth-child(8) {
-  translate: 8% -58%;
-  opacity: 0.48;
+  translate: -55% -88%; /* Town Without Limits */
+  opacity: 0.5;
 }
 
 /* body-scale chunk — same size as surrounding copy, soft blur + slight tilt */
@@ -2226,9 +2212,9 @@ body::before {
   }
 
   .dj-photo {
-    left: 0.5rem;
-    right: auto;
-    width: min(94vw, 34rem);
+    left: auto;
+    right: 0.75rem;
+    width: min(92vw, 34rem);
     top: auto;
     bottom: 1.5%;
   }

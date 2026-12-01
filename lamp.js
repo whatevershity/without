@@ -545,7 +545,7 @@
     };
 
     wrapTextEl(djRoot.querySelector(".dj-meta-num"));
-    djRoot.querySelectorAll(".dj-meta-list li").forEach((li) => wrapTextEl(li));
+    wrapTextEl(djRoot.querySelector(".dj-meta-label"));
     /* stamp labels stay intact (not word-split) */
 
     let softTilt = 0;
