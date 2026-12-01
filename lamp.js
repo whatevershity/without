@@ -259,6 +259,8 @@
   let storyScrollBound = false;
   let storySmearDone = false;
   let storyGlitchDone = false;
+  let storySectionEntered = false;
+  const STORY_READ_MS = 5000;
 
   const startSensorySmear = () => {
     if (!storyRoot || storySmearDone) return;
@@ -276,19 +278,10 @@
     );
   };
 
-  const paraRevealRatio = (para) => {
-    if (!para) return 0;
-    const ws = [...para.querySelectorAll(".w")];
-    if (!ws.length) return 0;
-    return ws.filter((w) => w.classList.contains("is-on")).length / ws.length;
-  };
-
-  /* pisanie ze scrollem; glitch + chodzenie dopiero po ~2 akapitach */
+  /* pisanie ze scrollem; glitch + chodzenie 5s od wejścia w sekcję story */
   const bindStoryScrollReveal = (words) => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
-    const paras = [...storyRoot.querySelectorAll(".story-prose-inner p")];
-    const thirdPara = paras[2] || null;
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -309,16 +302,15 @@
         w.style.opacity = on ? "" : "0";
       });
 
-      /* najpierw dać przeczytać 1–2 akapity; efekt w połowie 3. */
-      if (
-        !reduce &&
-        !storySmearDone &&
-        thirdPara &&
-        paraRevealRatio(paras[0]) >= 1 &&
-        paraRevealRatio(paras[1]) >= 1 &&
-        paraRevealRatio(thirdPara) >= 0.45
-      ) {
-        startSensorySmear();
+      /* wejście w sekcję story → 5s na czytanie, potem glitch + dźwięk */
+      const inSection = rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
+      if (!reduce && !storySectionEntered && !storySmearDone && inSection) {
+        storySectionEntered = true;
+        wordTimers.push(
+          window.setTimeout(() => {
+            startSensorySmear();
+          }, STORY_READ_MS)
+        );
       }
 
       if (
