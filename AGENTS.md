@@ -86,18 +86,30 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
   - No „u r here” cue (removed) — orientation is the tytuł link itself
   - Hover/focus on tytuł link plays `sound/flaps.mp3` (falling klapki) via `flap-sound.js` — do not edit locked `splitflap.js` for this; slight hover lag can be browser audio unlock (first gesture unlocks)
 
-## Story prose (only **without**, below hero)
+## Story prose — sekcja 2 — FINAL LOCK (do not touch)
+
+**2026-12-01 — Adelka: Section 2 is done/perfect. Lock it.**
+
+Do **not** edit sec2 CSS / JS / timing / photos / sensory when working on later sections (3, 4, …). Isolate future work to `.dj-prose`, `.film-prose`, etc. Touch sec2 **only** if Adelka **explicitly** asks.
+
+Frozen surface (without):
+- Markup/CSS: `.story-prose`, `.story-prose-inner`, `.story-shot*` / `some`·`sun`·`elephant`, word-hit (`.story-prose .w` / `story-word-hit`)
+- JS in `lamp.js`: story wrap/entrance, `STORY_ENTER_MS`, `openStoryShots`, sensory (`WALK_VOL` / `SMEAR_MS` / `SENSORY_GAP_MS` / `playSensoryBurst` / walk loop-during-burst / CSS `story-sensory-smear`)
+- Assets: `some.png` / `sun.png` / `elephant.png` / `sound/dull-walking.mp3` (sensory walk)
+- Cadence lock: **burst (~8s smear+walk) → ~30s quiet → burst** while in story — not continuous
+
+## Story prose (only **without**, below hero) — reference
 
 - Section `.story-prose` under hero — **do not modify the hero** when editing this
 - Appears **after „Ok, so.”** (`lamp.js` → `revealStory`)
 - Schema: same 12-col + `--side` as hero; meta `02` + `2:39 pm` / ticks / `small talk`; left hairline ticks; copy overlaps with photos
 - Type like **Ok, so.** (PT Mono); sensory smear stays on **`.story-prose-inner` only** (do not retarget when editing layout)
-- **Entrance rhythm:** „Ok, so.” soon after apology; sec 2 + sec 3 enter on **scroll/mousemove** in ~**1s** (`PAGE_ENTER_MS` / `revealWordsWindow`) — not a long staged wait. Sensory timing stays separate (5s after entering section) — **do not change sensory effect/sound**
+- **Entrance:** punchy word hits (not soft slide); sec 3+ must not retune this
 - Photos on the **right side** (cols 7–12): different sizes, **staggered** tops/bottoms (do not align); tall `some` + larger `sun` + smaller `elephant`; soft ghost-spread; captions `some┐` / `en route` / `elephant┐`
 
 ## DJ interview — sekcja 3 (only **without**, below story)
 
-- Section `.dj-prose` under `.story-prose` — **do not modify the hero** / locked flap
+- Section `.dj-prose` under `.story-prose` — **do not modify the hero** / locked flap / **locked sec2**
 - Unlock with story (`revealDj`); word `.w` stagger starts when the section enters the viewport (does not fight sensory on story)
 - Dark surface `#1a1a1a` + PT Mono; **no cream scrapbook collage dump**
 - Must-haves: overlapping **stamp/date cluster** behind soft large `title?`; **left vertical hairline tick stack**; rare soft blur on punch lines only (`dj-soft`); quiet struck fragment / ink smear accents
@@ -108,7 +120,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 
 - Section `.film-prose` — plain **`subenglish.mp4`** (no TV frame / no bezel)
 - Plays when the section enters the viewport; pauses when leaving — not always-on
-- Sensory walk/tupanie stays primary: **mute/duck film** while `walkActive` (do not change walk/smear itself)
+- Sensory walk/tupanie stays primary: **mute/duck film** while `walkActive` — **do not change locked sec2 walk/smear** when editing film
 
 ## Link mechanism — FINAL LOCK (do not touch)
 
