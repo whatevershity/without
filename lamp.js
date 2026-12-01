@@ -549,8 +549,7 @@
 
     wrapTextEl(djRoot.querySelector(".dj-meta-num"));
     wrapTextEl(djRoot.querySelector(".dj-meta-label"));
-    wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
-    /* stamp labels stay intact (not word-split) */
+    /* sec title stays plain text — always visible, not opacity-0 .w */
 
     let softTilt = 0;
     djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
