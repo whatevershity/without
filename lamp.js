@@ -259,7 +259,8 @@
   let storyScrollBound = false;
   let storySmearDone = false;
   let storyGlitchDone = false;
-  let storySectionEntered = false;
+  let storyReadArmed = false;
+  /* 5s na czytanie od pierwszego scrolla w sekcję story (nie od loada) */
   const STORY_READ_MS = 5000;
 
   const startSensorySmear = () => {
@@ -278,7 +279,7 @@
     );
   };
 
-  /* pisanie ze scrollem; glitch + chodzenie 5s od wejścia w sekcję story */
+  /* pisanie ze scrollem; glitch dopiero 5s po scrollu w sekcję */
   const bindStoryScrollReveal = (words) => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
@@ -286,7 +287,7 @@
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const syncFromScroll = () => {
+    const syncFromScroll = (fromUserScroll) => {
       const rect = storyRoot.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       /* od razu gdy sekcja wjeżdża — krótki tor, słowa idą z kółkiem */
@@ -302,10 +303,19 @@
         w.style.opacity = on ? "" : "0";
       });
 
-      /* wejście w sekcję story → 5s na czytanie, potem glitch + dźwięk */
-      const inSection = rect.top < vh * 0.92 && rect.bottom > vh * 0.12;
-      if (!reduce && !storySectionEntered && !storySmearDone && inSection) {
-        storySectionEntered = true;
+      /*
+        Od wejścia na stronę to dużo później.
+        Licznik 5s startuje dopiero gdy user scrolluje w sekcję story
+        i pojawiają się pierwsze słowa — nie przy unlocku po Ok so.
+      */
+      if (
+        fromUserScroll &&
+        !reduce &&
+        !storyReadArmed &&
+        !storySmearDone &&
+        progress > 0.02
+      ) {
+        storyReadArmed = true;
         wordTimers.push(
           window.setTimeout(() => {
             startSensorySmear();
@@ -323,9 +333,13 @@
       }
     };
 
-    window.addEventListener("scroll", syncFromScroll, { passive: true });
-    window.addEventListener("resize", syncFromScroll);
-    syncFromScroll();
+    window.addEventListener(
+      "scroll",
+      () => syncFromScroll(true),
+      { passive: true }
+    );
+    window.addEventListener("resize", () => syncFromScroll(false));
+    syncFromScroll(false);
   };
 
   const revealStory = (instant = false) => {
