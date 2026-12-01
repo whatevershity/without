@@ -834,6 +834,7 @@ body::before {
 /*
   Zdjęcie Adelki — kolumna 8, rzędy 5→8.
   Wejście z góry, nierówne „piksele” (paski ze staggerem + jitter).
+  Podpis: its me┐
 */
 .hero-grid > .apology-photo {
   position: relative;
@@ -841,14 +842,10 @@ body::before {
   align-self: start;
   justify-self: stretch;
   width: 100%;
-  /* pudełko = proporcje adelka.png — bez pustego pasa pod spodem */
   height: auto;
-  aspect-ratio: 590 / 644;
   min-height: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  clip-path: inset(0 0 5px 0);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -860,8 +857,17 @@ body::before {
   visibility: visible;
 }
 
-/* overlay tylko na obrazku (pudełko = aspect zdjęcia) */
-.apology-photo::after {
+.apology-photo-frame {
+  position: relative;
+  width: 100%;
+  /* pudełko = proporcje adelka.png — bez pustego pasa pod spodem */
+  aspect-ratio: 590 / 644;
+  overflow: hidden;
+  clip-path: inset(0 0 5px 0);
+}
+
+/* overlay tylko na obrazku */
+.apology-photo-frame::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -880,6 +886,17 @@ body::before {
   flex-direction: column;
   width: 100%;
   height: 100%;
+}
+
+.apology-photo-cap {
+  margin: 0.45rem 0 0;
+  padding: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  color: rgb(245 245 245 / 0.42);
+  line-height: 1.2;
 }
 
 .apology-photo-slice {

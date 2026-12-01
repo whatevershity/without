@@ -595,12 +595,13 @@
     /* równolegle: shout out + apology in; potem „Ok, so.” @ 5/8 */
     staggerWords(shoutWords, false, 0);
     const apologyEnd = staggerWords(apologyWords, true, 0);
-    /* „Ok, so.” — sekundę po apology; story zaraz po Ok so (stagger jak apology) */
-    const okSoEnd = revealOkSo(apologyEnd + 1000, false);
+    /* „Ok, so.” — sekundę po apology; story startuje razem z Ok so (wcześniej) */
+    const okSoStart = apologyEnd + 1000;
+    const okSoEnd = revealOkSo(okSoStart, false);
     wordTimers.push(
       window.setTimeout(() => {
         revealStory(false);
-      }, okSoEnd)
+      }, okSoStart)
     );
 
     wordTimers.push(
