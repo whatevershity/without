@@ -550,6 +550,7 @@
     wrapTextEl(djRoot.querySelector(".dj-ghost-title"));
     /* legend / bar zostają czytelne od razu — nie rozbijamy % na .w */
 
+    let softTilt = 0;
     djRoot.querySelectorAll(".dj-prose-inner > p").forEach((p) => {
       const softs = [...p.querySelectorAll(".dj-soft")];
       if (!softs.length) {
@@ -570,7 +571,10 @@
         if (node.nodeType !== Node.ELEMENT_NODE) return;
         if (node.classList && node.classList.contains("dj-soft")) {
           const text = node.textContent.trim();
-          out.push(`<span class="dj-soft">${wordsHtml(text)}</span>`);
+          softTilt += 1;
+          out.push(
+            `<span class="dj-soft" data-tilt="${softTilt % 3}">${wordsHtml(text)}</span>`
+          );
           return;
         }
         out.push(wordsHtml(node.textContent.trim()));
@@ -825,6 +829,11 @@
 
   const revealFilm = (instant = false) => {
     if (!filmRoot || filmRevealed) return;
+    /* sec4 parked while sec3 large photo owns the space */
+    if (filmRoot.classList.contains("is-parked") || filmRoot.hasAttribute("hidden")) {
+      filmRevealed = true;
+      return;
+    }
     filmRevealed = true;
     filmRoot.classList.add("is-on");
     filmRoot.setAttribute("aria-hidden", "false");
