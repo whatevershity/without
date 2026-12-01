@@ -1635,12 +1635,13 @@ body::before {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 1.5rem var(--side) 7rem;
+  padding: 1.5rem var(--side) 10rem;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
   row-gap: 1.1rem;
   align-items: start;
+  min-height: 52rem; /* room for LARGE overlapping cat */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1870,21 +1871,23 @@ body::before {
 }
 
 /*
-  Large cat photo — red mark was placement only (NO border/outline).
-  LARGE mid/right slot; overlaps text OK.
+  LARGE cat photo — red mark = size/position only (NO border/outline).
+  Viewport-sized so --side margins don't shrink it. Overlaps copy OK.
   Ref: sec3-refs/cat-placement-red.png
 */
 .dj-photo {
   position: absolute;
-  /* ~left 28% → right edge near content; ~52% width = LARGE */
-  left: calc(var(--side) + (100% - 2 * var(--side)) * 0.28);
-  width: min(46rem, calc((100% - 2 * var(--side)) * 0.58));
-  top: 34%;
+  /* mark: ~33–80% of composition → ~47% width, mid/lower right */
+  right: max(1.5rem, calc(var(--side) * 0.35));
+  left: auto;
+  width: min(52vw, 44rem);
+  top: 28%;
   z-index: 5;
   margin: 0;
   padding: 0;
-  border: none;
+  border: 0 none transparent;
   outline: none;
+  box-shadow: none;
   min-width: 0;
   pointer-events: none;
 }
@@ -1895,7 +1898,7 @@ body::before {
   aspect-ratio: 738 / 493;
   overflow: hidden;
   background: transparent;
-  border: none;
+  border: 0 none transparent;
   outline: none;
   box-shadow: none;
 }
@@ -2205,10 +2208,11 @@ body::before {
   }
 
   .dj-photo {
-    left: 18%;
-    width: 78%;
+    left: auto;
+    right: 1rem;
+    width: min(88vw, 28rem);
     top: auto;
-    bottom: 4%;
+    bottom: 2%;
   }
 
   .dj-ghost-title {
