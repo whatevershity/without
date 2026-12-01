@@ -43,7 +43,7 @@
   const okSoRoot = document.querySelector(".ok-so");
   const okSoLine = document.querySelector(".ok-so-line");
   const storyRoot = document.querySelector(".story-prose");
-  const storySun = document.querySelector(".story-sun");
+  const storyShots = [...document.querySelectorAll(".story-shot")];
   const storyGlitch = document.querySelector(".story-glitch-line");
 
   /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
@@ -261,17 +261,17 @@
     apologyPhoto.classList.add("is-open");
   };
 
-  /* sun.png — ten sam mechanizm pasków co apology-photo */
-  const buildStorySunSlices = () => {
-    if (!storySun || storySun.dataset.sliced === "1") return;
-    const srcImg = storySun.querySelector(".story-sun-src");
-    const host = storySun.querySelector(".story-sun-slices");
+  /* story shots (sun / some) — ten sam mechanizm pasków co apology-photo */
+  const buildStoryShotSlices = (shot) => {
+    if (!shot || shot.dataset.sliced === "1") return;
+    const srcImg = shot.querySelector(".story-shot-src");
+    const host = shot.querySelector(".story-shot-slices");
     if (!srcImg || !host) return;
     const src = srcImg.getAttribute("src");
     host.innerHTML = "";
     for (let i = 0; i < PHOTO_SLICES; i += 1) {
       const slice = document.createElement("div");
-      slice.className = "story-sun-slice";
+      slice.className = "story-shot-slice";
       slice.style.setProperty("--i", String(i));
       slice.style.setProperty("--n", String(PHOTO_SLICES));
       const jitter = ((i * 37) % 11) * 12 + (i % 5) * 16;
@@ -285,27 +285,31 @@
       slice.appendChild(img);
       host.appendChild(slice);
     }
-    storySun.dataset.sliced = "1";
+    shot.dataset.sliced = "1";
   };
 
-  const openStorySun = (instant = false) => {
-    if (!storySun) return;
-    buildStorySunSlices();
-    if (instant) {
-      storySun.classList.add("is-open");
-      storySun.querySelectorAll(".story-sun-slice").forEach((slice) => {
-        slice.style.transition = "none";
-        slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
+  const openStoryShots = (instant = false) => {
+    storyShots.forEach((shot, index) => {
+      buildStoryShotSlices(shot);
+      if (instant) {
+        shot.classList.add("is-open");
+        shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
+          slice.style.transition = "none";
+          slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
+        });
+        return;
+      }
+      shot.classList.remove("is-open");
+      shot.querySelectorAll(".story-shot-slice").forEach((slice) => {
+        slice.style.transition = "";
+        slice.style.clipPath = "";
       });
-      return;
-    }
-    storySun.classList.remove("is-open");
-    storySun.querySelectorAll(".story-sun-slice").forEach((slice) => {
-      slice.style.transition = "";
-      slice.style.clipPath = "";
+      void shot.offsetWidth;
+      /* drugie zdjęcie lekko później — ten sam mechanizm */
+      window.setTimeout(() => {
+        shot.classList.add("is-open");
+      }, index * 420);
     });
-    void storySun.offsetWidth;
-    storySun.classList.add("is-open");
   };
 
   const hideApology = () => {
@@ -363,8 +367,7 @@
     wrapTextEl(storyRoot.querySelector(".story-meta-time"));
     wrapTextEl(storyRoot.querySelector(".story-meta-label"));
     wrapTextEl(storyRoot.querySelector(".story-meta-mark"));
-    wrapTextEl(storyRoot.querySelector(".story-sun-plus"));
-    wrapTextEl(storyRoot.querySelector(".story-sun-note"));
+    storyRoot.querySelectorAll(".story-shot-plus, .story-shot-note").forEach(wrapTextEl);
 
     [...inner.querySelectorAll("p")].forEach((p) => {
       const glitch = p.querySelector(".story-glitch-line");
@@ -489,7 +492,7 @@
         w.classList.add("is-on");
         w.style.opacity = "";
       });
-      openStorySun(true);
+      openStoryShots(true);
       if (storyRoot.querySelector(".story-glitch-line")) {
         storyGlitchDone = true;
         storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
@@ -502,7 +505,7 @@
       w.classList.remove("is-on");
       w.style.opacity = "0";
     });
-    openStorySun(false);
+    openStoryShots(false);
     const storyEnd = staggerWords(words, true, 0);
     wordTimers.push(
       window.setTimeout(() => {
