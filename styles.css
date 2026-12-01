@@ -2114,6 +2114,13 @@ body::before {
     animation: none;
   }
 
+  .story-prose .w,
+  .story-prose .w.is-on {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   .story-glitch-line.is-glitch {
     animation: none;
   }
