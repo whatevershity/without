@@ -104,6 +104,12 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
 - Meta: GitHub-style **Languages** bar + CSS/JS/HTML % legend (dark + PT Mono) — real meta, not empty marks; % inventively tied (feel / loop / unnameable title)
 - Copy: DJ job-interview monologue (interests / green sleeve / can't remember the title)
 
+## Film — sekcja 4 (only **without**, below DJ)
+
+- Section `.film-prose` — plain **`subenglish.mp4`** (no TV frame / no bezel)
+- Plays when the section enters the viewport; pauses when leaving — not always-on
+- Sensory walk/tupanie stays primary: **mute/duck film** while `walkActive` (do not change walk/smear itself)
+
 ## Link mechanism — FINAL LOCK (do not touch)
 
 **2026-11-16 — user: „zapisz to !! i nie ruszaj już tego pod żadnym pozorem”.**

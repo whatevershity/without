@@ -48,6 +48,13 @@
   const djRoot = document.querySelector(".dj-prose");
   let djRevealed = false;
   let djWordsArmed = false;
+  const filmRoot = document.querySelector(".film-prose");
+  const filmVid = document.querySelector(".film-clip");
+  let filmRevealed = false;
+  let filmInView = false;
+  let filmBound = false;
+  const FILM_VOL = 0.4;
+  const FILM_DUCK = 0;
 
   /* głuche chodzenie + glitch: burst, ~30s ciszy, znowu — póki jesteś w sekcji */
   const WALK_VOL = 0.88;
@@ -95,14 +102,23 @@
           dullWalkFx.pause();
           dullWalkFx.volume = WALK_VOL;
           walkActive = false;
+          syncFilmDuck();
         }
       }
     }, 40);
   };
 
+  const syncFilmDuck = () => {
+    if (!filmVid) return;
+    /* tupanie ma pierwszeństwo — film milknie / mocno się chowa */
+    filmVid.volume = walkActive ? FILM_DUCK : FILM_VOL;
+    filmVid.muted = walkActive;
+  };
+
   const startWalkOnce = () => {
     clearWalkFade();
     walkActive = true;
+    syncFilmDuck();
     dullWalkFx.loop = false;
     dullWalkFx.volume = WALK_VOL;
     try {
@@ -553,6 +569,62 @@
     bindDjEntrance();
   };
 
+  /* sekcja 4 — plain film; play tylko w viewport; duck przy tupaniu */
+  const playFilmIfNeeded = () => {
+    if (!filmVid || !filmInView || !filmRevealed) return;
+    syncFilmDuck();
+    const p = filmVid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        /* autoplay z dźwiękiem może paść — spróbuj muted, potem duck sync */
+        filmVid.muted = true;
+        filmVid.play().catch(() => {});
+      });
+    }
+  };
+
+  const pauseFilm = () => {
+    if (!filmVid) return;
+    filmVid.pause();
+  };
+
+  const bindFilmSection = () => {
+    if (!filmRoot || !filmVid || filmBound) return;
+    filmBound = true;
+    filmVid.loop = true;
+    filmVid.playsInline = true;
+    filmVid.volume = FILM_VOL;
+    syncFilmDuck();
+
+    const sync = () => {
+      const rect = filmRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const nowIn = rect.top < vh * 0.88 && rect.bottom > vh * 0.14;
+      if (nowIn === filmInView) return;
+      filmInView = nowIn;
+      if (filmInView) playFilmIfNeeded();
+      else pauseFilm();
+    };
+
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  };
+
+  const revealFilm = (instant = false) => {
+    if (!filmRoot || filmRevealed) return;
+    filmRevealed = true;
+    filmRoot.classList.add("is-on");
+    filmRoot.setAttribute("aria-hidden", "false");
+    bindFilmSection();
+    if (instant) {
+      const rect = filmRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      filmInView = rect.top < vh * 0.88 && rect.bottom > vh * 0.14;
+      if (filmInView) playFilmIfNeeded();
+    }
+  };
+
   /* tekst jak apology (.w stagger); zdjęcie jak adelka (paski z góry) */
   const revealStory = (instant = false) => {
     if (!storyRoot || storyRoot.classList.contains("is-on")) return;
@@ -577,6 +649,7 @@
       }
       bindStorySectionSense();
       revealDj(true);
+      revealFilm(true);
       return;
     }
 
@@ -600,8 +673,9 @@
       }, storyEnd + 80)
     );
     bindStorySectionSense();
-    /* sekcja 3 gotowa od razu; litery od scrolla w nią — to samo tempo */
+    /* sekcja 3 + 4 gotowe; litery/film od scrolla */
     revealDj(false);
+    revealFilm(false);
   };
 
   const apologyHtml = () =>
