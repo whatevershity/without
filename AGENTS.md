@@ -157,3 +157,17 @@ Clicking the lamp **bursts light from the hero center** (`.light-flood` `clip-pa
   - Lamp stays above; sway audio muted on lit
 - Tone: empathy for sensory overload / light+noise; site is about that experience
 
+## Design climate — small elements (2026-12-01)
+
+Inspirations: Swiss / editorial / quiet brutalism (studioYEZE-like blur, Tallinn studio grid, ++ orange accents, grainy photo + tiny meta, Pinterest boards of archive/folder layouts). **Adapt to our dark `#1a1a1a` + PT Mono** — not cream posters.
+
+Vocabulary that fits *with/without* (for later, when a photo lands):
+- **Tiny meta, not chrome:** timestamp / short label / one index mark — PT Mono ~9–10px, dim white (`rgb(255 255 255 / 0.35–0.55)`), never a card or pill
+- **Hairline rules + dotted leaders** (we already use dots in opcje/wybór) — thin 1px lines, vertical type only if it stays quiet
+- **Micro marks:** small `+` / crosshair / morse-like bar ticks as anchors, not decoration piles
+- **Photo treatment:** grainy, slightly desaturated; **small or mid**, inset on the 12-col grid (cols, not full-bleed hero); text may **overlap** the image (like apology ↔ adelka)
+- **Motion language:** horizontal smear / jitter on type (we have sensory chromatic) — keep bursts rare; silence between (≈30s) is part of the joke
+- **Avoid from refs:** bright orange UI chrome, light paper backgrounds, folder-icon grids, brochure “LOVE” collage energy, floating badges
+
+Photo for story section: user choosing later — place with `data-col` / `data-row`, keep hero untouched.
+
