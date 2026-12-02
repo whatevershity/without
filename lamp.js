@@ -71,16 +71,15 @@
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
-    05: tear LOCKED with walk steps (no quiet gap at end of keyframes).
-    Lock strong residual BEFORE animation dies (~4 beats), walk FADE only
-    (never hard-cut), then soft visual fade. Entrance IO untouched.
+    05: tear/shake MOVES through ALL walk steps + residual — never freeze.
+    Soft fade walk; soft fade visual ONLY at end. Entrance untouched.
   */
-  const SMEAR_MS = 8200; /* walk + tear together */
-  /* lock residual before keyframe quiet zone (~65% of 8s) */
-  const SMEAR_LOCK_MS = 5200;
-  const WALK_FADE_MS = 2400; /* fade ~4 heavy steps — never cut */
-  const SMEAR_HOLD_MS = 4500; /* residual after walk fade done */
-  const SMEAR_VISUAL_TAIL_MS = 4200; /* soft fade to clear */
+  const SMEAR_MS = 8200; /* walk + moving tear together */
+  const WALK_FADE_MS = 2400; /* fade walk — never cut */
+  const SMEAR_HOLD_MS = 4500; /* keep moving tear after walk fades */
+  const SMEAR_VISUAL_TAIL_MS = 4200; /* soft fade to clear — only freeze here */
+  /* CSS anim must cover walk+fade+hold (no mid-burst is-smear-out freeze) */
+  const SMEAR_ACTIVE_MS = SMEAR_MS + WALK_FADE_MS + SMEAR_HOLD_MS;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -541,8 +540,8 @@
   };
 
   /*
-    Burst: tear with every walk step → walk FADE → residual → soft fade.
-    Never hard-cut walk. Never let visual die while steps still play.
+    Burst: moving tear through walk + residual → soft fade ONLY at end.
+    Never freeze mid-burst. Never hard-cut walk.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
@@ -554,43 +553,32 @@
     sensoryGapTimer = 0;
     smearTailTimer = 0;
     walkCutTimer = 0;
-    storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
+    storyRoot.classList.remove("is-smearing", "is-smear-gone");
     void storyRoot.offsetWidth;
-    /* shake/tear + walk together */
+    /* shake/tear + walk — keep anim running (no static lock) */
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
 
-    /* before keyframe quiet zone: lock strong residual — covers last steps */
-    walkCutTimer = window.setTimeout(() => {
-      walkCutTimer = 0;
-      if (!storyRoot || !storyRoot.classList.contains("is-smearing")) return;
-      storyRoot.classList.add("is-smear-out");
-    }, SMEAR_LOCK_MS);
-
+    /* soft-fade walk; tear KEEPS moving through residual */
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      /* FADE walk only — never cut */
       stopWalkFade(WALK_FADE_MS);
-      if (storyRoot) storyRoot.classList.add("is-smear-out");
-      /* hold residual after fade, then soft visual fade */
-      smearTailTimer = window.setTimeout(() => {
-        if (storyRoot) {
-          void storyRoot.offsetWidth;
-          storyRoot.classList.add("is-smear-gone");
-        }
-        smearTailTimer = window.setTimeout(() => {
-          smearTailTimer = 0;
-          if (storyRoot) {
-            storyRoot.classList.remove(
-              "is-smearing",
-              "is-smear-out",
-              "is-smear-gone"
-            );
-          }
-          scheduleNextSensoryBurst();
-        }, SMEAR_VISUAL_TAIL_MS);
-      }, WALK_FADE_MS + SMEAR_HOLD_MS);
     }, SMEAR_MS);
+
+    /* soft fade visual ONLY after full active tear window */
+    smearTailTimer = window.setTimeout(() => {
+      if (storyRoot) {
+        void storyRoot.offsetWidth;
+        storyRoot.classList.add("is-smear-gone");
+      }
+      smearTailTimer = window.setTimeout(() => {
+        smearTailTimer = 0;
+        if (storyRoot) {
+          storyRoot.classList.remove("is-smearing", "is-smear-gone");
+        }
+        scheduleNextSensoryBurst();
+      }, SMEAR_VISUAL_TAIL_MS);
+    }, SMEAR_ACTIVE_MS);
   };
 
   const leaveStorySection = () => {
@@ -600,7 +588,7 @@
     /* if chromatic never fired, allow re-arm next enter */
     if (!storySmearStarted) storyReadArmed = false;
     if (storyRoot) {
-      storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
+      storyRoot.classList.remove("is-smearing", "is-smear-gone");
     }
     /* ALWAYS fade — never hard-cut walk */
     stopWalkFade(Math.min(900, WALK_FADE_MS));
