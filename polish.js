@@ -170,17 +170,32 @@
       tryFlash();
     }
 
-    const onIn = () => {
+    const layers = [...stack.querySelectorAll(".photo-rgb-ch")];
+    const showRgb = () => {
       frame.classList.remove("is-rgb-pulse");
       frame.classList.add("is-rgb-hover");
+      /* inline — must be visible even if CSS cascade / reduced-motion fights */
+      layers.forEach((ch, idx) => {
+        ch.style.opacity = "1";
+        ch.style.transform =
+          idx === 0
+            ? `translate3d(${pair.ax}, ${pair.ay}, 0)`
+            : `translate3d(${pair.bx}, ${pair.by}, 0)`;
+      });
     };
-    const onOut = () => frame.classList.remove("is-rgb-hover");
+    const hideRgb = () => {
+      frame.classList.remove("is-rgb-hover");
+      layers.forEach((ch) => {
+        ch.style.opacity = "0";
+        ch.style.transform = "translate3d(0, 0, 0)";
+      });
+    };
     /* frame + host — pointer-events on parents can eat frame-only hover */
-    frame.addEventListener("pointerenter", onIn);
-    frame.addEventListener("pointerleave", onOut);
+    frame.addEventListener("pointerenter", showRgb);
+    frame.addEventListener("pointerleave", hideRgb);
     if (host && host !== frame) {
-      host.addEventListener("pointerenter", onIn);
-      host.addEventListener("pointerleave", onOut);
+      host.addEventListener("pointerenter", showRgb);
+      host.addEventListener("pointerleave", hideRgb);
     }
   });
 
