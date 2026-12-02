@@ -841,7 +841,7 @@
 
   /*
     Gate WHEN 04 enters — typewriter look/timing/layers LOCKED.
-    Earlier, softer IO so opacity glide starts with scroll (no choppy jump).
+    Early with-page IO (restored) — do not delay entrance.
   */
   const bindDjEntrance = () => {
     if (!djRoot || djRoot.dataset.bound === "1") return;
@@ -862,8 +862,8 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.28 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.7
+            e.intersectionRatio >= 0.08 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.92
         );
         if (!hit) return;
         djRoot.classList.add("is-on");
@@ -872,10 +872,7 @@
         window.setTimeout(() => startDjWords(false), 80);
         io.disconnect();
       },
-      {
-        threshold: [0, 0.2, 0.28, 0.4, 0.55],
-        rootMargin: "-12% 0px -18% 0px",
-      }
+      { threshold: [0, 0.05, 0.08, 0.15, 0.25], rootMargin: "0px 0px -4% 0px" }
     );
     io.observe(djRoot);
   };
@@ -1083,7 +1080,7 @@
     );
   };
 
-  /* Gate WHEN story words/shots start — effect timing/look unchanged */
+  /* Gate WHEN 05 words/shots start — early with-page (restored); look unchanged */
   const bindStoryEntrance = () => {
     if (!storyRoot || storyRoot.dataset.enterBound === "1") return;
     storyRoot.dataset.enterBound = "1";
@@ -1101,17 +1098,14 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.28 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.7
+            e.intersectionRatio >= 0.12 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.9
         );
         if (!hit) return;
         startStoryEntrance(false);
         io.disconnect();
       },
-      {
-        threshold: [0, 0.2, 0.28, 0.4, 0.55],
-        rootMargin: "-14% 0px -16% 0px",
-      }
+      { threshold: [0, 0.08, 0.12, 0.2, 0.3], rootMargin: "0px 0px -6% 0px" }
     );
     io.observe(storyRoot);
   };
