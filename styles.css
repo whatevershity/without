@@ -3961,12 +3961,6 @@ body::after {
     display: none !important;
   }
 
-  .has-photo-rgb.is-rgb-hover,
-  .has-photo-rgb.is-rgb-pulse,
-  .has-photo-rgb.is-rgb-leaving {
-    /* keep base photo readable */
-  }
-
   .has-photo-rgb.is-rgb-hover .photo-rgb-ch,
   .has-photo-rgb.is-rgb-pulse .photo-rgb-ch {
     opacity: 0 !important;
