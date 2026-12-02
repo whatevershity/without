@@ -75,9 +75,16 @@
     Walk arm delay stays STORY_READ_MS (later) — do not shorten.
   */
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
+  const SMEAR_MS_LITE = 5200; /* phone — short soft chromatic */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
+  const SMEAR_HOLD_MS_LITE = 1600;
   const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
+  const SMEAR_VISUAL_TAIL_MS_LITE = 2400;
+
+  const isCompactViewport = () =>
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(max-width: 640px)").matches;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -562,8 +569,18 @@
     sensoryGapTimer = 0;
     smearTailTimer = 0;
     walkCutTimer = 0;
-    storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
+    const lite = isCompactViewport();
+    const smearMs = lite ? SMEAR_MS_LITE : SMEAR_MS;
+    const holdMs = lite ? SMEAR_HOLD_MS_LITE : SMEAR_HOLD_MS;
+    const tailMs = lite ? SMEAR_VISUAL_TAIL_MS_LITE : SMEAR_VISUAL_TAIL_MS;
+    storyRoot.classList.remove(
+      "is-smearing",
+      "is-smear-out",
+      "is-smear-gone",
+      "is-smear-lite"
+    );
     void storyRoot.offsetWidth;
+    if (lite) storyRoot.classList.add("is-smear-lite");
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
 
@@ -583,13 +600,14 @@
             storyRoot.classList.remove(
               "is-smearing",
               "is-smear-out",
-              "is-smear-gone"
+              "is-smear-gone",
+              "is-smear-lite"
             );
           }
           scheduleNextSensoryBurst();
-        }, SMEAR_VISUAL_TAIL_MS);
-      }, WALK_FADE_MS + SMEAR_HOLD_MS);
-    }, SMEAR_MS);
+        }, tailMs);
+      }, WALK_FADE_MS + holdMs);
+    }, smearMs);
   };
 
   const leaveStorySection = () => {
@@ -608,7 +626,8 @@
           storyRoot.classList.remove(
             "is-smearing",
             "is-smear-out",
-            "is-smear-gone"
+            "is-smear-gone",
+            "is-smear-lite"
           );
         }
       }, 900);

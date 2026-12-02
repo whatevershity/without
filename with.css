@@ -74,3 +74,38 @@
     transition: none;
   }
 }
+
+/* tablet — keep arrows, slightly smaller */
+@media (max-width: 1100px) {
+  .page-with .with-arrow svg {
+    width: 40px;
+    height: 80px;
+  }
+
+  .page-with .with-arrow-down svg {
+    width: 58px;
+    height: 116px;
+  }
+
+  .page-with .with-arrow-up svg {
+    width: 68px;
+    height: 116px;
+  }
+}
+
+/* phone — simpler: no off-grid translate; smaller or hide decorative arrows */
+@media (max-width: 640px) {
+  .page-with .with-arrow-down {
+    margin: 1.1rem 0 0 0;
+    transform: none;
+  }
+
+  .page-with .with-arrow-down svg {
+    width: 36px;
+    height: 72px;
+  }
+
+  .page-with .with-arrow-up {
+    display: none;
+  }
+}
