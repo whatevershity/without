@@ -239,8 +239,8 @@
   });
 
   /*
-    Mail-only digit scramble → ALWAYS settle to adelajda@zohomail.eu.
-    Never leave stuck digits (clock + interval + visibility failsafes).
+    Mail digit scramble RUNS while footer is in view / until page bottom.
+    Never finish early off-screen. Then ALWAYS settle → adelajda@zohomail.eu.
   */
   const footRoot = document.querySelector(".site-foot");
   const mailLink = document.querySelector(".foot-mail");
@@ -249,28 +249,28 @@
     const FINAL =
       mailLink.getAttribute("data-mail") || MAIL || "adelajda@zohomail.eu";
     const chars = "0123456789";
-    const SCRAMBLE_MS = 15000;
     let done = false;
     let started = false;
-    let settleTimer = 0;
+    let footInView = false;
     let tickTimer = 0;
-    let watchdog = 0;
 
-    const settle = () => {
-      if (done) return;
-      done = true;
-      if (settleTimer) {
-        window.clearTimeout(settleTimer);
-        settleTimer = 0;
-      }
+    const nearPageBottom = () => {
+      const doc = document.documentElement;
+      const bottom = window.scrollY + window.innerHeight;
+      return bottom >= doc.scrollHeight - 72;
+    };
+
+    const stopTicks = () => {
       if (tickTimer) {
         window.clearInterval(tickTimer);
         tickTimer = 0;
       }
-      if (watchdog) {
-        window.clearInterval(watchdog);
-        watchdog = 0;
-      }
+    };
+
+    const settle = () => {
+      if (done) return;
+      done = true;
+      stopTicks();
       scrambleEl.textContent = FINAL;
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
@@ -278,7 +278,7 @@
       mailLink.classList.remove("is-scrambling");
     };
 
-    const idleDigits = () => {
+    const paintDigits = () => {
       if (done) return;
       let s = "";
       for (let i = 0; i < FINAL.length; i++) {
@@ -287,60 +287,61 @@
       }
       scrambleEl.textContent = s;
     };
-    idleDigits();
+    paintDigits();
+
+    const startTicks = () => {
+      if (done || tickTimer) return;
+      paintDigits();
+      tickTimer = window.setInterval(() => {
+        if (done) return;
+        if (!footInView) return;
+        paintDigits();
+        if (nearPageBottom()) settle();
+      }, 50);
+    };
 
     const run = () => {
       if (done || started) return;
       started = true;
       mailLink.classList.add("is-scrambling");
-      /* hard deadline — stuck digits forbidden */
-      settleTimer = window.setTimeout(settle, SCRAMBLE_MS + 50);
       if (reduce) {
         settle();
         return;
       }
-      const len = FINAL.length;
-      const t0 = performance.now();
-      const paint = () => {
-        if (done) return;
-        const elapsed = performance.now() - t0;
-        const progress = Math.min(1, elapsed / SCRAMBLE_MS);
-        const revealed = Math.floor(progress * (len + 2));
-        let out = "";
-        for (let i = 0; i < len; i++) {
-          if (i < revealed || FINAL[i] === "@" || FINAL[i] === ".") {
-            out += FINAL[i];
-          } else {
-            out += chars[(Math.random() * 10) | 0];
-          }
-        }
-        scrambleEl.textContent = out;
-        if (elapsed >= SCRAMBLE_MS) settle();
-      };
-      paint();
-      tickTimer = window.setInterval(paint, 50);
-      /* watchdog: if text still digit-only past deadline, force settle */
-      watchdog = window.setInterval(() => {
-        if (done) return;
-        if (performance.now() - t0 >= SCRAMBLE_MS) settle();
-      }, 400);
+      startTicks();
+      if (nearPageBottom()) settle();
     };
 
     const fio = new IntersectionObserver(
       (ents) => {
-        const hit = ents.find(
-          (e) => e.isIntersecting && e.intersectionRatio >= 0.2
+        const hit = ents.some(
+          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
         );
-        if (!hit) return;
-        run();
-        fio.disconnect();
+        footInView = hit;
+        if (hit) {
+          run();
+          startTicks();
+          if (nearPageBottom()) settle();
+        } else {
+          /* pause while off-screen — don't settle early */
+          stopTicks();
+        }
       },
       {
-        threshold: [0, 0.2, 0.35, 0.5],
-        rootMargin: "-8% 0px -10% 0px",
+        threshold: [0, 0.12, 0.25, 0.4, 0.6],
+        rootMargin: "0px 0px 0px 0px",
       }
     );
     fio.observe(footRoot);
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!started || done) return;
+        if (nearPageBottom()) settle();
+      },
+      { passive: true }
+    );
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && started) settle();
@@ -352,11 +353,6 @@
       },
       { once: true }
     );
-    /* absolute failsafe — never stuck digits on the live page */
-    window.setTimeout(() => {
-      if (!started) run();
-      settle();
-    }, SCRAMBLE_MS + 2500);
   }
 
   /* Matt-pupa ticks — decorate meta marks if empty-ish */
