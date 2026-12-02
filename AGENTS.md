@@ -116,6 +116,17 @@ Frozen surface (without):
 - Meta: GitHub-style **Languages** bar + CSS/JS/HTML % legend (dark + PT Mono) — real meta, not empty marks; % inventively tied (feel / loop / unnameable title)
 - Copy: DJ job-interview monologue (interests / green sleeve / can't remember the title)
 
+## Sec3 typewriter overprint — FINAL LOCK (do not touch)
+
+**2026-12-02 — Adelka: lock the long-text typewriter overprint auto-settle as-is.**
+
+Do **not** edit the sec3 typewriter overprint / auto-settle effect unless Adelka **explicitly** asks. Layout / grain / later sections / other page work must leave this alone.
+
+Frozen surface:
+- CSS: `.dj-overlap-stack` / `.dj-overlap-layer` / `.dj-prose.is-overlapping` / `.dj-prose.is-type-settled` / `@keyframes dj-type-settle` / `dj-body-clarify` (~14s settle, no click-dismiss)
+- JS in `lamp.js`: typewriter stack build, `DJ_TYPE_SETTLE_MS` (14000), `is-overlapping` / `is-type-settling` / `is-type-settled` (and related class choreography)
+- Behavior: dense stacked light-ink copies → slow auto-settle to clean column; **no click to dismiss**
+
 ## Film — sekcja 4 (only **without**, below DJ)
 
 - Section `.film-prose` — plain **`subenglish.mp4`** (no TV frame / no bezel)
