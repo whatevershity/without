@@ -11,17 +11,19 @@
 
 .page-with .with-arrow svg {
   display: block;
+  width: 52px;
+  height: 104px;
 }
 
-/* rest — curved down under status / tytuł */
+/* rest — curved down under status / tytuł (bigger + shifted right) */
 .page-with .with-arrow-down {
   display: block;
-  margin: 1.35rem 0 0 0.35rem;
+  margin: 1.35rem 0 0 2.75rem;
   opacity: 0.85;
   transition: opacity 0.35s ease;
 }
 
-/* right-side up — hidden until tytuł link hover/focus */
+/* right-side up — same size, mirrored; hidden until tytuł hover/focus */
 .page-with .with-arrow-up {
   align-self: start;
   justify-self: end;
@@ -31,6 +33,10 @@
   transition:
     opacity 0.4s ease,
     visibility 0s linear 0.4s;
+}
+
+.page-with .with-arrow-up svg {
+  transform: scale(-1, -1);
 }
 
 .page-with .hero:has(.without-link:hover) .with-arrow-up,
