@@ -10,6 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="adelka.png" />
     <link rel="preload" as="image" href="some.png" />
     <link rel="preload" as="image" href="sun.png" />
     <link rel="preload" as="image" href="elephant.png" />
@@ -18,14 +19,13 @@
     <link rel="preload" as="image" href="school.png" />
     <link rel="preload" as="image" href="cat-photo.png" />
     <link rel="preload" as="audio" href="sound/flaps.mp3" />
-    <link rel="stylesheet" href="styles.css?v=with-00e0fb3" />
+    <link rel="stylesheet" href="styles.css?v=with-adelka-a" />
   </head>
   <body class="page-with">
     <main class="page">
       <!--
-        WITH twin of without — same sections + ghost/stagger entrances.
-        NO sensory FX (no walk / chromatic / lamp overload).
-        Tytuł: rest with → hover without. Link → /without/.
+        WITH twin — ghost section entrances; adelka/its me + Ok so layout.
+        NO sensory / lamp / photo hover glitch. without untouched.
       -->
       <section class="hero" aria-label="Hero">
         <div class="hero-grid">
@@ -52,6 +52,39 @@
             <span data-n="6"></span>
             <span data-n="7"></span>
             <span data-n="8"></span>
+          </div>
+
+          <div
+            class="apology-photo place"
+            data-col="8"
+            data-span="4"
+            data-row="5"
+            data-row-span="4"
+            aria-hidden="true"
+          >
+            <div class="apology-photo-frame">
+              <img
+                class="apology-photo-src"
+                src="adelka.png"
+                width="400"
+                height="600"
+                alt=""
+                hidden
+              />
+              <div class="apology-photo-slices" aria-hidden="true"></div>
+              <p class="apology-photo-cap">its me┐</p>
+            </div>
+          </div>
+
+          <div
+            class="ok-so place"
+            data-col="5"
+            data-span="3"
+            data-row="8"
+            aria-live="polite"
+            aria-hidden="true"
+          >
+            <p class="ok-so-line">Ok, so.</p>
           </div>
 
           <div
@@ -538,8 +571,7 @@
 
     <script src="splitflap.js"></script>
     <script src="grid.js"></script>
-    <script src="flap-sound.js?v=with-00e0fb3"></script>
-    <script src="polish.js?v=with-00e0fb3"></script>
-    <script src="with.js?v=with-00e0fb3"></script>
+    <script src="flap-sound.js?v=with-adelka-a"></script>
+    <script src="with.js?v=with-adelka-a"></script>
   </body>
 </html>
