@@ -69,7 +69,7 @@
 
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
-  const WALK_VOL = 0.86;
+  const WALK_VOL = 1; /* louder tupanie — timing/loop unchanged */
   const SMEAR_MS = 8200;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
@@ -686,8 +686,8 @@
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* fancier: 3 rotated/blurred ghost layers (ref blur-rotation-ref) */
-    [1, 2, 3].forEach((i) => {
+    /* soft: one light rotated ghost (not a thick pile) */
+    [1].forEach((i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
       layer.style.setProperty("--g", String(i));

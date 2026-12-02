@@ -1844,11 +1844,24 @@ body::before {
   filter: blur(0.35px);
 }
 
-/* GitHub-style Languages — real meta for sekcja 3 */
+/* GitHub-style Languages — beside text col (not flush above copy) */
 .dj-langs {
-  max-width: 22rem;
+  grid-column: 6 / span 4;
+  grid-row: 2; /* same row as copy — off to the side */
+  align-self: start;
+  justify-self: start;
+  position: relative;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 16.5rem;
+  margin: 0.35rem 0 0 0.55rem;
+  padding: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
   letter-spacing: 0.04em;
   text-transform: none;
+  color: rgb(245 245 245 / 0.42);
+  pointer-events: none;
 }
 
 .dj-langs-label {
@@ -2028,14 +2041,14 @@ body::before {
 }
 
 /*
-  Sec3 — fancier text-on-text WITH rotation + blur (ref blur-rotation-ref).
-  Ghost layers drift/rotate under sharp copy. Click fade via .is-overlap-fading.
+  Sec3 — soft blur + light overlap (1 ghost), not a thick pile.
+  Keep some rotation; denser multi-sentence soft look.
 */
 .dj-overlap-stack {
   position: absolute;
-  left: -0.85rem;
-  right: -1.1rem;
-  top: -2.4rem;
+  left: -0.45rem;
+  right: -0.55rem;
+  top: -1.6rem;
   bottom: auto;
   height: 100%;
   pointer-events: none;
@@ -2058,31 +2071,13 @@ body::before {
   position: absolute;
   inset: 0;
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  color: rgb(255 255 255 / 0.92);
-  opacity: 0.58;
-  filter: blur(1.05px);
-  transform: translate3d(-0.25rem, -0.55rem, 0) rotate(2.6deg);
-  transform-origin: 20% 12%;
+  color: rgb(255 255 255 / 0.88);
+  opacity: 0.4;
+  filter: blur(0.72px);
+  transform: translate3d(0.3rem, -0.55rem, 0) rotate(1.8deg);
+  transform-origin: 40% 12%;
   mix-blend-mode: normal;
-  text-shadow: 0 0 0.6px rgb(255 255 255 / 0.45);
-}
-
-.dj-overlap-layer:nth-child(2) {
-  opacity: 0.48;
-  color: rgb(247 247 247 / 0.95);
-  filter: blur(1.55px);
-  transform: translate3d(0.55rem, -1.15rem, 0) rotate(-3.8deg);
-  transform-origin: 60% 8%;
-  text-shadow: 0 0 0.5px rgb(255 255 255 / 0.35);
-}
-
-.dj-overlap-layer:nth-child(3) {
-  opacity: 0.34;
-  color: #ffffff;
-  filter: blur(2.15px);
-  transform: translate3d(-0.7rem, -1.7rem, 0) rotate(5.1deg);
-  transform-origin: 35% 5%;
-  text-shadow: none;
+  text-shadow: 0 0 0.4px rgb(255 255 255 / 0.3);
 }
 
 .dj-overlap-layer .dj-stamp-moment,
@@ -2110,21 +2105,33 @@ body::before {
 }
 
 /*
-  Soft blur — LESS; multi-sentence chunks only (not every sentence).
+  Soft blur — denser multi-sentence chunks + light tilt.
 */
 .dj-soft {
   display: inline;
-  filter: blur(0.38px);
-  color: rgb(245 245 245 / 0.9);
+  filter: blur(0.55px);
+  color: rgb(245 245 245 / 0.88);
 }
 
-.dj-soft[data-tilt="1"],
-.dj-soft[data-tilt="2"],
+.dj-soft[data-tilt="1"] {
+  display: inline;
+  transform: rotate(-0.45deg);
+  filter: blur(0.62px);
+  color: rgb(245 245 245 / 0.86);
+}
+
+.dj-soft[data-tilt="2"] {
+  display: inline;
+  transform: rotate(0.55deg);
+  filter: blur(0.7px);
+  color: rgb(245 245 245 / 0.86);
+}
+
 .dj-soft[data-tilt="0"] {
   display: inline;
-  transform: none;
-  filter: blur(0.38px);
-  color: rgb(245 245 245 / 0.9);
+  transform: rotate(-0.25deg);
+  filter: blur(0.55px);
+  color: rgb(245 245 245 / 0.88);
 }
 
 .dj-stamp-moment {
@@ -2296,11 +2303,17 @@ body::before {
   }
 
   .dj-meta,
+  .dj-langs,
   .dj-prose-inner {
     grid-column: auto;
     grid-row: auto;
     max-width: none;
     width: 100%;
+  }
+
+  .dj-langs {
+    margin: 0.35rem 0 0.75rem;
+    max-width: 18rem;
   }
 
   .dj-photo {
