@@ -573,7 +573,10 @@
     stopWalkHard();
   };
 
-  /* sensory/chromatic 05: arm on section ENTER (not scroll-only / not wordTimers) */
+  /*
+    sensory/chromatic 05: ONLY when 05 is truly the focused section.
+    Tight IO — do not arm from 04 / peek / leftover bottom of tall story.
+  */
   const bindStorySectionSense = () => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
@@ -581,34 +584,53 @@
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const syncFromScroll = () => {
-      const sectionRect = storyRoot.getBoundingClientRect();
+    const sectionTrulyInView = (rect, ratio) => {
       const vh = window.innerHeight || 1;
-      const nowIn =
-        !reduce &&
-        sectionRect.top < vh * 0.92 &&
-        sectionRect.bottom > vh * 0.12;
+      /* must cross mid-viewport; top not still below fold; enough visible */
+      return (
+        ratio >= 0.28 &&
+        rect.top < vh * 0.52 &&
+        rect.bottom > vh * 0.48 &&
+        rect.top < vh * 0.72
+      );
+    };
 
-      if (nowIn !== inStorySection) {
-        inStorySection = nowIn;
-        if (!inStorySection) {
-          leaveStorySection();
-        } else {
-          /* ENTER 05 — gate chromatic here; effect look untouched */
-          if (!reduce) armSensoryOnEnter();
-          if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
-            scheduleNextSensoryBurst();
-          }
+    const applyIn = (nowIn) => {
+      if (nowIn === inStorySection) {
+        if (nowIn && !reduce && !storySmearStarted && !storyReadArmed) {
+          armSensoryOnEnter();
         }
-      } else if (nowIn && !reduce && !storySmearStarted && !storyReadArmed) {
-        /* already in view (e.g. after reveal) — still arm */
-        armSensoryOnEnter();
+        return;
+      }
+      inStorySection = nowIn;
+      if (!inStorySection) {
+        leaveStorySection();
+        return;
+      }
+      if (!reduce) armSensoryOnEnter();
+      if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
+        scheduleNextSensoryBurst();
       }
     };
 
-    window.addEventListener("scroll", syncFromScroll, { passive: true });
-    window.addEventListener("resize", syncFromScroll);
-    syncFromScroll();
+    if (reduce) return;
+
+    const io = new IntersectionObserver(
+      (ents) => {
+        const e = ents[0];
+        if (!e) return;
+        const nowIn =
+          e.isIntersecting &&
+          sectionTrulyInView(e.boundingClientRect, e.intersectionRatio);
+        applyIn(nowIn);
+      },
+      {
+        threshold: [0, 0.15, 0.28, 0.4, 0.55, 0.7],
+        /* shrink root so peek from 04 / edges does not count */
+        rootMargin: "-18% 0px -20% 0px",
+      }
+    );
+    io.observe(storyRoot);
   };
 
   /* sekcja 3 — DJ; wejście przy scrollu w ~1s (nie walczy z sensory) */
@@ -791,8 +813,8 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.08 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.92
+            e.intersectionRatio >= 0.28 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.7
         );
         if (!hit) return;
         djRoot.classList.add("is-on");
@@ -801,7 +823,10 @@
         window.setTimeout(() => startDjWords(false), 80);
         io.disconnect();
       },
-      { threshold: [0, 0.05, 0.08, 0.15, 0.25], rootMargin: "0px 0px -4% 0px" }
+      {
+        threshold: [0, 0.2, 0.28, 0.4, 0.55],
+        rootMargin: "-12% 0px -18% 0px",
+      }
     );
     io.observe(djRoot);
   };
@@ -918,8 +943,8 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.22 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.82
+            e.intersectionRatio >= 0.3 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.7
         );
         if (!hit) return;
         jokeRevealed = true;
@@ -928,7 +953,10 @@
         openJokeShots(false);
         io.disconnect();
       },
-      { threshold: [0, 0.15, 0.22, 0.35], rootMargin: "0px 0px -10% 0px" }
+      {
+        threshold: [0, 0.2, 0.3, 0.45],
+        rootMargin: "-12% 0px -16% 0px",
+      }
     );
     io.observe(jokeRoot);
   };
@@ -1024,14 +1052,17 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.18 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.85
+            e.intersectionRatio >= 0.28 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.7
         );
         if (!hit) return;
         startStoryEntrance(false);
         io.disconnect();
       },
-      { threshold: [0, 0.12, 0.18, 0.3], rootMargin: "0px 0px -8% 0px" }
+      {
+        threshold: [0, 0.2, 0.28, 0.4, 0.55],
+        rootMargin: "-14% 0px -16% 0px",
+      }
     );
     io.observe(storyRoot);
   };

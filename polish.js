@@ -130,7 +130,12 @@
       if (!section) return true;
       const r = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      return r.top < vh * 0.78 && r.bottom > vh * 0.18 && r.height > 0;
+      /* section must truly own the viewport — no early bleed from neighbors */
+      return (
+        r.top < vh * 0.58 &&
+        r.bottom > vh * 0.42 &&
+        r.height > 0
+      );
     };
 
     const tryFlash = () => {
@@ -156,14 +161,17 @@
           (ents) => {
             if (
               !ents.some(
-                (e) => e.isIntersecting && e.intersectionRatio >= 0.2
+                (e) => e.isIntersecting && e.intersectionRatio >= 0.3
               )
             )
               return;
             tryFlash();
             if (frame.dataset.flashed === "1") dio.disconnect();
           },
-          { threshold: [0, 0.2, 0.35], rootMargin: "0px 0px -10% 0px" }
+          {
+            threshold: [0, 0.25, 0.3, 0.45],
+            rootMargin: "-12% 0px -14% 0px",
+          }
         );
         dio.observe(section);
       }
@@ -231,29 +239,22 @@
   });
 
   /*
-    Mail-only digit scramble → MUST settle to adelajda@zohomail.eu (~15s).
-    Clock-based (not rAF-only) so background throttle cannot stick digits.
+    Mail-only digit scramble → ALWAYS settle to adelajda@zohomail.eu.
+    Never leave stuck digits (clock + interval + visibility failsafes).
   */
   const footRoot = document.querySelector(".site-foot");
   const mailLink = document.querySelector(".foot-mail");
   const scrambleEl = document.querySelector(".foot-mail-scramble");
   if (footRoot && mailLink && scrambleEl) {
+    const FINAL =
+      mailLink.getAttribute("data-mail") || MAIL || "adelajda@zohomail.eu";
     const chars = "0123456789";
     const SCRAMBLE_MS = 15000;
     let done = false;
     let started = false;
     let settleTimer = 0;
     let tickTimer = 0;
-
-    const idleDigits = () => {
-      let s = "";
-      for (let i = 0; i < MAIL.length; i++) {
-        const c = MAIL[i];
-        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
-      }
-      scrambleEl.textContent = s;
-    };
-    idleDigits();
+    let watchdog = 0;
 
     const settle = () => {
       if (done) return;
@@ -266,36 +267,49 @@
         window.clearInterval(tickTimer);
         tickTimer = 0;
       }
-      scrambleEl.textContent = MAIL;
+      if (watchdog) {
+        window.clearInterval(watchdog);
+        watchdog = 0;
+      }
+      scrambleEl.textContent = FINAL;
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
-      mailLink.setAttribute("href", `mailto:${MAIL}`);
+      mailLink.setAttribute("href", `mailto:${FINAL}`);
       mailLink.classList.remove("is-scrambling");
     };
+
+    const idleDigits = () => {
+      if (done) return;
+      let s = "";
+      for (let i = 0; i < FINAL.length; i++) {
+        const c = FINAL[i];
+        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
+      }
+      scrambleEl.textContent = s;
+    };
+    idleDigits();
 
     const run = () => {
       if (done || started) return;
       started = true;
       mailLink.classList.add("is-scrambling");
-      /* hard guarantee — always settle even if ticks stall */
-      settleTimer = window.setTimeout(settle, SCRAMBLE_MS + 80);
+      /* hard deadline — stuck digits forbidden */
+      settleTimer = window.setTimeout(settle, SCRAMBLE_MS + 50);
       if (reduce) {
         settle();
         return;
       }
-      const target = MAIL;
-      const len = target.length;
+      const len = FINAL.length;
       const t0 = performance.now();
       const paint = () => {
         if (done) return;
         const elapsed = performance.now() - t0;
         const progress = Math.min(1, elapsed / SCRAMBLE_MS);
-        /* progressive reveal over 15s */
         const revealed = Math.floor(progress * (len + 2));
         let out = "";
         for (let i = 0; i < len; i++) {
-          if (i < revealed || target[i] === "@" || target[i] === ".") {
-            out += target[i];
+          if (i < revealed || FINAL[i] === "@" || FINAL[i] === ".") {
+            out += FINAL[i];
           } else {
             out += chars[(Math.random() * 10) | 0];
           }
@@ -305,28 +319,44 @@
       };
       paint();
       tickTimer = window.setInterval(paint, 50);
+      /* watchdog: if text still digit-only past deadline, force settle */
+      watchdog = window.setInterval(() => {
+        if (done) return;
+        if (performance.now() - t0 >= SCRAMBLE_MS) settle();
+      }, 400);
     };
 
     const fio = new IntersectionObserver(
       (ents) => {
         const hit = ents.find(
-          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
+          (e) => e.isIntersecting && e.intersectionRatio >= 0.2
         );
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.12, 0.25, 0.4],
-        rootMargin: "0px 0px -6% 0px",
+        threshold: [0, 0.2, 0.35, 0.5],
+        rootMargin: "-8% 0px -10% 0px",
       }
     );
     fio.observe(footRoot);
-    /* failsafe: if IO never fires, still settle to real mail */
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && started) settle();
+    });
+    window.addEventListener(
+      "pagehide",
+      () => {
+        if (started) settle();
+      },
+      { once: true }
+    );
+    /* absolute failsafe — never stuck digits on the live page */
     window.setTimeout(() => {
       if (!started) run();
-      if (!done) settle();
-    }, SCRAMBLE_MS + 12000);
+      settle();
+    }, SCRAMBLE_MS + 2500);
   }
 
   /* Matt-pupa ticks — decorate meta marks if empty-ish */
