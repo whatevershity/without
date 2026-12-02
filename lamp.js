@@ -493,12 +493,20 @@
   let storyGlitchDone = false;
   let storyReadArmed = false;
   let storySenseArmTimer = 0;
+  let storyLeaveTimer = 0;
   /* 5s na czytanie od wejścia w sekcję story (05 chromatic) */
   const STORY_READ_MS = 5000;
+  /* near big photos — still fire, don't wait full read if already deep */
+  const STORY_PHOTO_ARM_MS = 900;
 
   const clearStorySenseArm = () => {
     if (storySenseArmTimer) window.clearTimeout(storySenseArmTimer);
     storySenseArmTimer = 0;
+  };
+
+  const clearStoryLeave = () => {
+    if (storyLeaveTimer) window.clearTimeout(storyLeaveTimer);
+    storyLeaveTimer = 0;
   };
 
   const scheduleNextSensoryBurst = () => {
@@ -511,8 +519,10 @@
     }, SENSORY_GAP_MS);
   };
 
-  const armSensoryOnEnter = () => {
-    if (storyReadArmed || storySmearStarted) return;
+  const armSensoryOnEnter = (delayMs = STORY_READ_MS) => {
+    if (storySmearStarted) return;
+    /* already armed with a pending timer — keep it (don't reset / flicker) */
+    if (storyReadArmed && storySenseArmTimer) return;
     storyReadArmed = true;
     clearStorySenseArm();
     storySenseArmTimer = window.setTimeout(() => {
@@ -520,7 +530,7 @@
       if (inStorySection && !storySmearStarted) playSensoryBurst();
       /* if left before fire, allow re-arm on next enter */
       if (!storySmearStarted) storyReadArmed = false;
-    }, STORY_READ_MS);
+    }, delayMs);
   };
 
   /*
@@ -565,6 +575,7 @@
   const leaveStorySection = () => {
     clearSensoryCycleTimers();
     clearStorySenseArm();
+    clearStoryLeave();
     /* if chromatic never fired, allow re-arm next enter */
     if (!storySmearStarted) storyReadArmed = false;
     if (storyRoot) {
@@ -574,8 +585,9 @@
   };
 
   /*
-    sensory/chromatic 05: ONLY when 05 is truly the focused section.
-    Tight IO — do not arm from 04 / peek / leftover bottom of tall story.
+    sensory/chromatic 05: ALWAYS fire when 05 owns the viewport
+    (incl. near big photos). Tall-section safe (visible-px, not ratio).
+    Still gated vs 04 bleed. Look/duration untouched.
   */
   const bindStorySectionSense = () => {
     if (!storyRoot || storyScrollBound) return;
@@ -583,54 +595,83 @@
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
 
-    const sectionTrulyInView = (rect, ratio) => {
+    const shotsRoot = storyRoot.querySelector(".story-shots");
+
+    /* visible coverage — ratio fails on tall 05 near photos */
+    const visiblePx = (rect) => {
       const vh = window.innerHeight || 1;
-      /* must cross mid-viewport; top not still below fold; enough visible */
-      return (
-        ratio >= 0.28 &&
-        rect.top < vh * 0.52 &&
-        rect.bottom > vh * 0.48 &&
-        rect.top < vh * 0.72
-      );
+      return Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
     };
 
-    const applyIn = (nowIn) => {
-      if (nowIn === inStorySection) {
-        if (nowIn && !reduce && !storySmearStarted && !storyReadArmed) {
-          armSensoryOnEnter();
+    const sectionOwnsView = (rect) => {
+      const vh = window.innerHeight || 1;
+      const vis = visiblePx(rect);
+      /* enough of viewport filled by 05; top not still a bottom-edge peek */
+      return vis >= vh * 0.38 && rect.top < vh * 0.62;
+    };
+
+    /* near big photos — ensure chromatic arms even if section top is far above */
+    const photoAreaInView = () => {
+      if (!shotsRoot) return false;
+      const r = shotsRoot.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const vis = visiblePx(r);
+      return vis >= Math.min(160, vh * 0.22) && r.top < vh * 0.85;
+    };
+
+    const applyIn = (nowIn, fromPhotos) => {
+      if (nowIn) {
+        clearStoryLeave();
+        if (!inStorySection) {
+          inStorySection = true;
+          if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
+            scheduleNextSensoryBurst();
+          }
+        }
+        /* always ensure first burst gets armed while she's in 05 */
+        if (!storySmearStarted) {
+          armSensoryOnEnter(fromPhotos ? STORY_PHOTO_ARM_MS : STORY_READ_MS);
         }
         return;
       }
-      inStorySection = nowIn;
-      if (!inStorySection) {
+
+      /* hysteresis — don't cancel arm on brief IO flicker */
+      if (!inStorySection) return;
+      clearStoryLeave();
+      storyLeaveTimer = window.setTimeout(() => {
+        storyLeaveTimer = 0;
+        /* re-check — still out? */
+        const r = storyRoot.getBoundingClientRect();
+        if (sectionOwnsView(r) || photoAreaInView()) return;
+        inStorySection = false;
         leaveStorySection();
-        return;
-      }
-      if (!reduce) armSensoryOnEnter();
-      if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
-        scheduleNextSensoryBurst();
-      }
+      }, 420);
     };
 
-    if (reduce) return;
+    const syncSense = () => {
+      const r = storyRoot.getBoundingClientRect();
+      const photos = photoAreaInView();
+      const nowIn = sectionOwnsView(r) || photos;
+      applyIn(nowIn, photos);
+    };
 
     const io = new IntersectionObserver(
-      (ents) => {
-        const e = ents[0];
-        if (!e) return;
-        const nowIn =
-          e.isIntersecting &&
-          sectionTrulyInView(e.boundingClientRect, e.intersectionRatio);
-        applyIn(nowIn);
-      },
+      () => syncSense(),
       {
-        threshold: [0, 0.15, 0.28, 0.4, 0.55, 0.7],
-        /* shrink root so peek from 04 / edges does not count */
-        rootMargin: "-18% 0px -20% 0px",
+        /* dense thresholds — tall section needs many steps */
+        threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.65, 0.8, 1],
+        /* mild inset — blocks 04 bleed, still catches photo zone */
+        rootMargin: "-10% 0px -12% 0px",
       }
     );
     io.observe(storyRoot);
+    if (shotsRoot) io.observe(shotsRoot);
+
+    window.addEventListener("scroll", syncSense, { passive: true });
+    window.addEventListener("resize", syncSense);
+    syncSense();
   };
 
   /* sekcja 3 — DJ; wejście przy scrollu w ~1s (nie walczy z sensory) */
