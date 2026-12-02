@@ -75,12 +75,12 @@
     Walk arm delay stays STORY_READ_MS (later) — do not shorten.
   */
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
-  const SMEAR_MS_LITE = 5200; /* phone — short soft chromatic */
+  const SMEAR_MS_LITE = 4200; /* phone — short readable chromatic hit */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
-  const SMEAR_HOLD_MS_LITE = 1600;
+  const SMEAR_HOLD_MS_LITE = 900;
   const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
-  const SMEAR_VISUAL_TAIL_MS_LITE = 2400;
+  const SMEAR_VISUAL_TAIL_MS_LITE = 1800;
 
   const isCompactViewport = () =>
     typeof window.matchMedia === "function" &&

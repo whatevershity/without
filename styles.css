@@ -3805,94 +3805,121 @@ body::after {
 }
 
 /* ============================================================
-   Responsive — phone (simpler layout OK). Beats grid.js inline
-   place styles with !important. Do not touch locked flap rules.
+   Responsive — phone REAL fit (bigger type, photo reflow, FX
+   tuned — not just scaled desktop). Beats grid.js inline place
+   with !important. Do not touch locked flap rules.
    ============================================================ */
 @media (max-width: 640px) {
   :root {
-    --side: 16px;
+    --side: 14px;
     --gutter: 8px;
-    --tile-w: 0.88em;
-    --tile-h: 0.94em;
-    --status-stagger: 180ms;
+    --tile-w: 1.05em;
+    --tile-h: 1.1em;
+    --status-stagger: 160ms;
   }
 
   .hero {
     overflow: hidden;
+    /* allow hero content to breathe; phone reads taller */
+    min-height: 100svh;
+    height: auto;
   }
 
   .page-without .hero {
     overflow: hidden;
+    min-height: 100svh;
+    height: auto;
   }
 
-  /* tytuł + opcje — full width, simpler */
+  .hero-grid {
+    min-height: 100svh;
+    padding-bottom: 1.25rem;
+  }
+
+  /* tytuł + opcje — full width */
   .hero-grid > .hero-stack.place {
     grid-column: 1 / -1 !important;
     grid-row: 2 / span 3 !important;
-    padding-inline: 0.15rem;
+    padding-inline: 0.1rem;
   }
 
+  /* BIGGER type — phone readability first */
   .line {
     white-space: normal;
-    word-spacing: 0.45em;
-    font-size: clamp(13px, 3.6vw, 15px);
+    word-spacing: 0.4em;
+    font-size: clamp(17px, 4.6vw, 20px);
+    line-height: 1.35;
   }
 
   .without-link {
-    font-size: clamp(12px, 3.4vw, 14px);
+    font-size: clamp(16px, 4.3vw, 18px);
   }
 
   .status-meta {
-    margin-top: 1.35rem;
-    gap: 7px;
+    margin-top: 1.5rem;
+    gap: 10px;
   }
 
   .status-label,
   .status-answer {
-    font-size: 9px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
   }
 
-  /* lamp — smaller, top-leftish */
+  .status-answer {
+    --status-value-w: calc(11ch + 0.6em);
+  }
+
+  /* lamp — readable tap target, calm sway */
   .hero-grid > .lamp-switch.place {
-    grid-column: 1 / span 2 !important;
+    grid-column: 1 / span 3 !important;
     grid-row: 1 / span 2 !important;
-    width: 44px;
+    width: 56px;
     justify-self: start;
   }
 
   .lamp-switch,
   .lamp-face,
   .lamp-switch .lamp {
-    width: 44px;
+    width: 56px;
   }
 
   @keyframes lamp-call {
     0%,
     100% {
-      transform: rotate(6deg);
+      transform: rotate(4deg);
       filter: brightness(1);
     }
     50% {
-      transform: rotate(-7deg);
-      filter: brightness(1.18);
+      transform: rotate(-5deg);
+      filter: brightness(1.12);
     }
   }
 
-  /* adelka photo + apology — denser overlap, fit hero */
+  /* adelka + apology — stack: photo full-bleed, text over lower half */
   .hero-grid > .apology-photo.place {
-    grid-column: 4 / -1 !important;
+    grid-column: 1 / -1 !important;
     grid-row: 5 / span 4 !important;
+    width: min(100%, 22rem);
+    justify-self: end;
+    margin-right: 0;
   }
 
   .hero-grid > .apology.place {
-    grid-column: 1 / span 8 !important;
+    grid-column: 1 / span 10 !important;
     grid-row: 5 / span 3 !important;
-    padding-top: calc(var(--hero-h) / var(--rows) / 3);
+    padding-top: 0.75rem;
+    z-index: 5;
   }
 
   .apology-lines {
-    max-width: 16ch;
-    font-size: 0.58rem;
+    max-width: 22ch;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  .apology-photo-cap {
+    font-size: 0.72rem;
   }
 
   .hero-grid > .ok-so.place {
@@ -3901,36 +3928,81 @@ body::after {
     justify-self: center;
   }
 
+  .ok-so-line {
+    font-size: 0.9rem;
+  }
+
   .lit-shout-stack {
-    top: 42%;
-    right: 1rem;
-    left: 1rem;
+    top: 38%;
+    right: 0.75rem;
+    left: 0.75rem;
     width: auto;
     text-align: center;
   }
 
   .lit-shout-hey,
   .lit-shout-rest {
-    font-size: clamp(0.95rem, 5vw, 1.25rem);
+    font-size: clamp(1.2rem, 6.2vw, 1.55rem);
+    line-height: 1.15;
   }
 
-  /* cheaper light flood on small GPUs */
+  /* light flood — soft vignette pulse, not heavy blur wash */
+  .light-flood {
+    inset: -8%;
+    transform: scale(0.35);
+  }
+
+  .page-without.is-lit .light-flood {
+    transform: scale(1.05);
+  }
+
   .light-flood-halo {
-    filter: blur(22px);
+    filter: blur(18px);
+    opacity: 0.85;
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(255 255 255 / 0.18) 40%,
+      transparent 68%
+    );
   }
 
   .light-flood-core {
-    filter: blur(8px);
+    filter: blur(6px);
+    background: radial-gradient(
+      circle at 50% 42%,
+      #fff 0%,
+      rgb(255 255 255 / 0.85) 22%,
+      rgb(255 255 255 / 0.35) 48%,
+      transparent 66%
+    );
   }
 
-  /* story / sections already flex at 768 — tighten padding */
+  /* —— section copy: bigger —— */
   .story-prose,
   .dj-prose,
   .joke-strip,
   .film-prose,
   .site-foot {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .story-prose-inner p,
+  .dj-prose-inner > p,
+  .joke-strip-copy,
+  .joke-strip-copy p,
+  .film-caption,
+  .film-caption-body p {
+    font-size: clamp(0.82rem, 3.8vw, 0.95rem) !important;
+    line-height: 1.58;
+  }
+
+  .story-meta,
+  .dj-meta,
+  .joke-strip-num,
+  .film-meta-num {
+    font-size: 0.78rem;
   }
 
   .story-ticks,
@@ -3938,20 +4010,110 @@ body::after {
     display: none;
   }
 
-  /* soft sensory smear on phone — see .is-smear-lite + lite keyframes */
+  /* —— photo REFLOW: vertical stack, not absolute collage —— */
+  .story-shots,
+  .joke-shots {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-height: 0 !important;
+    width: 100%;
+    margin-top: 0.5rem;
+    pointer-events: auto;
+  }
+
+  .story-shot,
+  .joke-shot,
+  .story-some,
+  .story-sun,
+  .story-elephant,
+  .joke-some,
+  .joke-sun,
+  .joke-elephant {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0;
+    transform: none;
+  }
+
+  .story-some .story-shot-frame,
+  .joke-some .joke-shot-frame {
+    aspect-ratio: 3 / 4;
+    max-height: 58vh;
+  }
+
+  .story-sun .story-shot-frame,
+  .joke-sun .joke-shot-frame {
+    aspect-ratio: 16 / 9;
+    max-height: 42vh;
+  }
+
+  .story-elephant .story-shot-frame,
+  .joke-elephant .joke-shot-frame {
+    aspect-ratio: 1 / 1;
+    max-width: min(78vw, 18rem);
+    margin-inline: auto;
+  }
+
+  /* dj photo — in-flow under copy, full width */
+  .dj-photo {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 1rem 0 0;
+    order: 4;
+  }
+
+  .dj-prose {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* phone FX — short chromatic “hit”, readable, not desktop scaled */
   .story-prose.is-smearing.is-smear-lite .story-prose-inner {
-    animation: story-sensory-smear-lite 5.2s ease-out 1 forwards;
+    animation: story-sensory-smear-phone 4.2s cubic-bezier(0.2, 0.1, 0.2, 1) 1
+      forwards;
   }
 
   .story-prose.is-smearing.is-smear-lite.is-smear-out .story-prose-inner {
     text-shadow:
-      -1.2px 0 rgb(255 40 120 / 0.28),
-      1.2px 0 rgb(0 210 230 / 0.28);
+      -1px 0 rgb(255 40 120 / 0.22),
+      1px 0 rgb(0 210 230 / 0.22);
   }
 
   .story-prose.is-smearing.is-smear-lite.is-smear-out.is-smear-gone
     .story-prose-inner {
-    transition: text-shadow 2.4s ease;
+    transition: text-shadow 1.8s ease;
+  }
+
+  /* ghost entrances: less blur, shorter settle on phone */
+  .story-shot.is-open,
+  .joke-shot.is-open {
+    animation-duration: 0.38s;
+  }
+
+  .story-shot,
+  .joke-shot {
+    filter: blur(3px);
+  }
+
+  .story-shot.is-open.is-settled,
+  .joke-shot.is-open.is-settled {
+    filter: none;
+  }
+
+  .foot-studio,
+  .foot-mail,
+  .kei-block {
+    font-size: 0.85rem;
   }
 }
 
@@ -3968,23 +4130,52 @@ body::after {
   }
 }
 
+/* phone-native chromatic — short jolts, stay readable */
+@keyframes story-sensory-smear-phone {
+  0% {
+    text-shadow: none;
+    letter-spacing: 0.03em;
+  }
+  12% {
+    text-shadow:
+      -2px 0 rgb(255 40 120 / 0.8),
+      2px 0 rgb(0 220 240 / 0.8);
+  }
+  28% {
+    text-shadow:
+      3px 0 rgb(255 20 100 / 0.85),
+      -2px 0 rgb(0 210 230 / 0.85);
+  }
+  48% {
+    text-shadow:
+      -1px 0 rgb(255 40 120 / 0.55),
+      2px 0 rgb(0 210 230 / 0.55);
+  }
+  72% {
+    text-shadow:
+      1.5px 0 rgb(255 30 110 / 0.4),
+      -1.5px 0 rgb(0 210 230 / 0.4);
+  }
+  100% {
+    text-shadow:
+      -1px 0 rgb(255 40 120 / 0.22),
+      1px 0 rgb(0 210 230 / 0.22);
+  }
+}
+
+/* keep lite name as alias for older class timing paths */
 @keyframes story-sensory-smear-lite {
   0% {
     text-shadow: none;
   }
-  20% {
+  25% {
     text-shadow:
       -2px 0 rgb(255 40 120 / 0.7),
       2px 0 rgb(0 220 240 / 0.7);
   }
-  55% {
-    text-shadow:
-      3px 0 rgb(255 20 100 / 0.75),
-      -3px 0 rgb(0 210 230 / 0.75);
-  }
   100% {
     text-shadow:
-      -1.5px 0 rgb(255 40 120 / 0.35),
-      1.5px 0 rgb(0 210 230 / 0.35);
+      -1px 0 rgb(255 40 120 / 0.28),
+      1px 0 rgb(0 210 230 / 0.28);
   }
 }
