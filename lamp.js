@@ -71,12 +71,13 @@
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
-    05: LONGER chromatic; tear LOOPS at original pace through ALL walk
-    steps until last footstep (incl. soft walk fade). Never freeze mid.
+    05: pre-loop chromatic look (8s keyframes). Soft walk + soft visual fade.
+    Walk arm delay stays STORY_READ_MS (later) — do not shorten.
   */
-  const SMEAR_MS = 11000; /* longer full-volume walk + moving tear */
-  const WALK_FADE_MS = 1800; /* soft fade — tear keeps moving through it */
-  const SMEAR_VISUAL_TAIL_MS = 5000; /* soft chromatic leave after last step */
+  const SMEAR_MS = 8200; /* matches CSS 8s story-sensory-smear */
+  const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
+  const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
+  const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -506,10 +507,8 @@
   let storyReadArmed = false;
   let storySenseArmTimer = 0;
   let storyLeaveTimer = 0;
-  /* 5s na czytanie od wejścia w sekcję story (05 chromatic) */
+  /* 5s na czytanie od wejścia w sekcję story (05 chromatic) — LOCKED later delay */
   const STORY_READ_MS = 5000;
-  /* near big photos — still fire, don't wait full read if already deep */
-  const STORY_PHOTO_ARM_MS = 900;
 
   const clearStorySenseArm = () => {
     if (storySenseArmTimer) window.clearTimeout(storySenseArmTimer);
@@ -546,9 +545,8 @@
   };
 
   /*
-    Burst: looping tear + walk (longer) → soft walk fade (tear still moves)
-    → soft chromatic fade after last footstep → ~30s gap.
-    Never freeze mid. Never hard-cut walk.
+    Burst: pre-loop 8s chromatic + walk → soft walk fade → soft residual
+    → soft visual fade (never cut) → ~30s gap.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
@@ -560,18 +558,17 @@
     sensoryGapTimer = 0;
     smearTailTimer = 0;
     walkCutTimer = 0;
-    storyRoot.classList.remove("is-smearing", "is-smear-gone");
+    storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     void storyRoot.offsetWidth;
-    /* snappy looping tear + walk together */
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
 
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      /* soft-fade walk; tear KEEP looping through last footsteps */
       stopWalkFade(WALK_FADE_MS);
+      /* soft residual after smear (not a mid-burst freeze) */
+      if (storyRoot) storyRoot.classList.add("is-smear-out");
       smearTailTimer = window.setTimeout(() => {
-        /* only NOW soft-fade chromatic — after last footstep */
         if (storyRoot) {
           void storyRoot.offsetWidth;
           storyRoot.classList.add("is-smear-gone");
@@ -579,11 +576,15 @@
         smearTailTimer = window.setTimeout(() => {
           smearTailTimer = 0;
           if (storyRoot) {
-            storyRoot.classList.remove("is-smearing", "is-smear-gone");
+            storyRoot.classList.remove(
+              "is-smearing",
+              "is-smear-out",
+              "is-smear-gone"
+            );
           }
           scheduleNextSensoryBurst();
         }, SMEAR_VISUAL_TAIL_MS);
-      }, WALK_FADE_MS);
+      }, WALK_FADE_MS + SMEAR_HOLD_MS);
     }, SMEAR_MS);
   };
 
@@ -593,11 +594,21 @@
     clearStoryLeave();
     /* if chromatic never fired, allow re-arm next enter */
     if (!storySmearStarted) storyReadArmed = false;
-    if (storyRoot) {
-      storyRoot.classList.remove("is-smearing", "is-smear-gone");
-    }
-    /* ALWAYS fade — never hard-cut walk */
+    /* ALWAYS soft-fade walk + visual — never cut */
     stopWalkFade(Math.min(900, WALK_FADE_MS));
+    if (storyRoot && storyRoot.classList.contains("is-smearing")) {
+      storyRoot.classList.add("is-smear-out", "is-smear-gone");
+      smearTailTimer = window.setTimeout(() => {
+        smearTailTimer = 0;
+        if (storyRoot) {
+          storyRoot.classList.remove(
+            "is-smearing",
+            "is-smear-out",
+            "is-smear-gone"
+          );
+        }
+      }, 900);
+    }
   };
 
   /*
@@ -646,9 +657,9 @@
             scheduleNextSensoryBurst();
           }
         }
-        /* always ensure first burst gets armed while she's in 05 */
+        /* always later read delay — never shorten near photos */
         if (!storySmearStarted) {
-          armSensoryOnEnter(fromPhotos ? STORY_PHOTO_ARM_MS : STORY_READ_MS);
+          armSensoryOnEnter(STORY_READ_MS);
         }
         return;
       }

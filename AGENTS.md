@@ -110,7 +110,7 @@ Frozen surface (without):
 - Markup/CSS: `.story-prose`, `.story-prose-inner`, `.story-shot*` / `some`·`sun`·`elephant`, word-hit (`.story-prose .w` / `story-word-hit`)
 - JS in `lamp.js`: story wrap/entrance, `STORY_ENTER_MS`, `openStoryShots`, sensory (`WALK_VOL` / `SMEAR_MS` / `SENSORY_GAP_MS` / `playSensoryBurst` / walk loop-during-burst / CSS `story-sensory-smear`)
 - Assets: `some.png` / `sun.png` / `elephant.png` / `sound/dull-walking.mp3` (sensory walk)
-- Cadence lock: **burst (longer walk ~11s + snappy looping tear through ALL steps → soft walk fade ~1.8s with tear still moving → soft chromatic leave ~5s → ~30s quiet → burst)** — never freeze mid; leave fades walk (never hard-cut)
+- Cadence lock: **~5s read delay (locked — do not shorten near photos) → ~8s pre-loop chromatic + walk → soft walk fade → soft residual → soft visual fade (~4.5s) → ~30s quiet → burst** — never hard-cut walk or chromatic
 
 ## Story prose (only **without**, below hero) — reference
 

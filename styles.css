@@ -1580,67 +1580,83 @@ body::after {
 }
 
 /*
-  Sensory glitch — ORIGINAL look/pace, LOOPING so tear never dies mid-walk.
-  Snappy ~2.8s cycle (same fringe colors). Soft fade ONLY via is-smear-gone.
+  Sensory glitch — pre-loop chromatic (8s cubic-bezier). Soft fade out only.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 2.8s cubic-bezier(0.22, 0.08, 0.18, 1) infinite;
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
-/* soft chromatic leave — only after last footstep; never mid-burst freeze */
-.story-prose.is-smearing.is-smear-gone .story-prose-inner {
-  animation: none !important;
-  text-shadow: none !important;
-  transition: text-shadow 5s ease !important;
+/* soft residual after smear ends — quiet hold, not a kitschy loop */
+.story-prose.is-smearing.is-smear-out .story-prose-inner {
+  animation: none;
+  text-shadow:
+    -2.2px 0 rgb(255 40 120 / 0.32),
+    2.2px 0 rgb(0 210 230 / 0.32);
+  transition: text-shadow 0s;
 }
 
-/* loop the strong original flips — do NOT ease to none while walking */
+/* soft FADE out — never hard cut */
+.story-prose.is-smearing.is-smear-out.is-smear-gone .story-prose-inner {
+  text-shadow: none;
+  transition: text-shadow 4.5s ease;
+}
+
 @keyframes story-sensory-smear {
   0% {
+    text-shadow: none;
+  }
+  8% {
     text-shadow:
       -3px 0 rgb(255 40 120 / 0.85),
       3px 0 rgb(0 220 240 / 0.85),
       0 1px rgb(255 230 40 / 0.35);
   }
-  16% {
+  18% {
     text-shadow:
       5px 0 rgb(255 20 100 / 0.92),
       -6px 0 rgb(0 210 230 / 0.92),
       2px 1px rgb(80 255 120 / 0.45),
       -2px 0 rgb(255 140 40 / 0.35);
   }
-  33% {
+  30% {
     text-shadow:
       -8px 0 rgb(255 30 110 / 0.95),
       9px 0 rgb(0 230 255 / 0.95),
       0 -2px rgb(255 220 50 / 0.45),
       4px 1px rgb(120 80 255 / 0.4);
   }
-  50% {
+  42% {
     text-shadow:
       7px 0 rgb(255 40 120 / 0.88),
       -8px 0 rgb(0 210 230 / 0.88),
       -3px 2px rgb(80 255 100 / 0.4),
       3px -1px rgb(255 120 40 / 0.4);
   }
-  66% {
+  55% {
     text-shadow:
       -5px 0 rgb(255 50 130 / 0.7),
       6px 0 rgb(40 220 255 / 0.7),
       0 2px rgb(255 230 60 / 0.32),
       3px 0 rgb(180 60 255 / 0.28);
   }
-  83% {
+  68% {
     text-shadow:
-      5px 0 rgb(255 20 100 / 0.88),
-      -6px 0 rgb(0 210 230 / 0.88),
-      2px 1px rgb(80 255 120 / 0.35);
+      4px 0 rgb(255 40 120 / 0.48),
+      -4px 0 rgb(0 210 230 / 0.48),
+      1px 1px rgb(90 255 120 / 0.22);
+  }
+  80% {
+    text-shadow:
+      -2.5px 0 rgb(255 40 120 / 0.28),
+      2.5px 0 rgb(0 210 230 / 0.28);
+  }
+  90% {
+    text-shadow:
+      -1.2px 0 rgb(255 40 120 / 0.12),
+      1.2px 0 rgb(0 210 230 / 0.12);
   }
   100% {
-    text-shadow:
-      -3px 0 rgb(255 40 120 / 0.85),
-      3px 0 rgb(0 220 240 / 0.85),
-      0 1px rgb(255 230 40 / 0.35);
+    text-shadow: none;
   }
 }
 
