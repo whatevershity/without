@@ -6,7 +6,7 @@
     { key: "violet", css: "#b48cff" },
     { key: "sky", css: "#9ec9ff" },
   ];
-  const MAIL = "whateve.studio";
+  const MAIL = "adelajda@zohomail.eu";
   const reduce =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
