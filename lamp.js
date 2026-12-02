@@ -70,10 +70,12 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  const SMEAR_MS = 12500; /* longer 05 chromatic visual — look unchanged */
+  /* active shake/tear LOCKED with walk (~8s) — look/keyframes unchanged */
+  const SMEAR_MS = 8200;
   const WALK_FADE_MS = 1400; /* fade walk out — never hard-cut */
-  /* soft fade after burst — longer residual return */
-  const SMEAR_VISUAL_TAIL_MS = 6500;
+  /* visual OUTLASTS walk: hold residual chromatic after walk fades */
+  const SMEAR_HOLD_MS = 4000; /* +3–5s chromatic after walk */
+  const SMEAR_VISUAL_TAIL_MS = 5000; /* then soft fade to clear */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -549,26 +551,28 @@
     walkCutTimer = 0;
     storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     void storyRoot.offsetWidth;
+    /* shake/tear + walk together */
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      /* fade walk — never hard-cut */
+      /* walk fades first — visual stays (hold residual) */
       stopWalkFade(WALK_FADE_MS);
-      /* slower text/visual return; +~3s after walk fades */
       storyRoot.classList.add("is-smear-out");
-      void storyRoot.offsetWidth;
-      storyRoot.classList.add("is-smear-gone");
-      const visualHold = WALK_FADE_MS + SMEAR_VISUAL_TAIL_MS;
+      /* chromatic OUTLASTS walk by ~3–5s, then soft fade */
       smearTailTimer = window.setTimeout(() => {
-        smearTailTimer = 0;
-        storyRoot.classList.remove(
-          "is-smearing",
-          "is-smear-out",
-          "is-smear-gone"
-        );
-        scheduleNextSensoryBurst();
-      }, visualHold);
+        void storyRoot.offsetWidth;
+        storyRoot.classList.add("is-smear-gone");
+        smearTailTimer = window.setTimeout(() => {
+          smearTailTimer = 0;
+          storyRoot.classList.remove(
+            "is-smearing",
+            "is-smear-out",
+            "is-smear-gone"
+          );
+          scheduleNextSensoryBurst();
+        }, SMEAR_VISUAL_TAIL_MS);
+      }, WALK_FADE_MS + SMEAR_HOLD_MS);
     }, SMEAR_MS);
   };
 
