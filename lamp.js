@@ -648,7 +648,7 @@
       return vis >= Math.min(160, vh * 0.22) && r.top < vh * 0.85;
     };
 
-    const applyIn = (nowIn, fromPhotos) => {
+    const applyIn = (nowIn) => {
       if (nowIn) {
         clearStoryLeave();
         if (!inStorySection) {
@@ -681,7 +681,7 @@
       const r = storyRoot.getBoundingClientRect();
       const photos = photoAreaInView();
       const nowIn = sectionOwnsView(r) || photos;
-      applyIn(nowIn, photos);
+      applyIn(nowIn);
     };
 
     const io = new IntersectionObserver(
