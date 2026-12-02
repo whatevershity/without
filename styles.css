@@ -3896,13 +3896,14 @@ body::after {
     }
   }
 
-  /* adelka + apology — stack: photo full-bleed, text over lower half */
+  /* adelka + apology — photo aligned with L/R margins */
   .hero-grid > .apology-photo.place {
     grid-column: 1 / -1 !important;
     grid-row: 5 / span 4 !important;
-    width: min(100%, 22rem);
-    justify-self: end;
-    margin-right: 0;
+    width: auto;
+    justify-self: stretch;
+    margin-left: 1.15rem;
+    margin-right: 1.15rem;
   }
 
   .hero-grid > .apology.place {
