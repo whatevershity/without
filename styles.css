@@ -3658,7 +3658,9 @@ body::after {
   transform: rotate(10deg);
 }
 
-/* 5) Footer — Attanasio scramble → mail */
+/* 5) Footer — Attanasio scramble → mail
+   Asymmetric on purpose: left contact sits higher under a short hairline;
+   skills hairline + text sit lower on the right — do not level. */
 .site-foot {
   position: relative;
   z-index: 2;
@@ -3671,6 +3673,18 @@ body::after {
   column-gap: var(--gutter);
   row-gap: 1.75rem;
   border-top: 0;
+  align-items: start;
+}
+
+/* left-only top hairline (not mirrored on skills) */
+.site-foot::before {
+  content: "";
+  grid-column: 1 / span 6;
+  width: min(100%, 22rem);
+  height: 1px;
+  background: rgb(245 245 245 / 0.28);
+  transform: rotate(-0.4deg);
+  margin: 0 0 0.85rem;
 }
 
 .foot-mail-block {
@@ -3680,15 +3694,6 @@ body::after {
   align-items: flex-start;
   gap: 0;
   min-width: 0;
-}
-
-.foot-mail-block .foot-contact-hair {
-  width: min(100%, 22rem);
-  margin: 0 0 1.15rem;
-}
-
-.foot-mail-block .foot-studio {
-  margin-top: 0.15rem;
 }
 
 .foot-studio {
@@ -3754,10 +3759,11 @@ body::after {
   transform: translateX(0);
 }
 
+/* skills hairline + text lower than contact — intentional asymmetry */
 .site-foot .kei-block {
   grid-column: 7 / span 5;
   margin: 0;
-  padding-top: 0.15rem;
+  padding-top: 2.75rem;
 }
 
 @media (max-width: 768px) {
