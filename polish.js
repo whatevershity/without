@@ -6,7 +6,7 @@
     { key: "violet", css: "#b48cff" },
     { key: "sky", css: "#9ec9ff" },
   ];
-  const MAIL = "adelka.costam@gmail.com";
+  const MAIL = "whateve.studio";
   const reduce =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -161,14 +161,14 @@
       const target = MAIL;
       const len = target.length;
       let step = 0;
-      /* longer Attanasio scramble — ~3.5s at 60fps */
-      const total = 210;
+      /* long Attanasio scramble — ~9s at 60fps (niech sobie długo trwa) */
+      const total = 540;
       const tick = () => {
         if (done) return;
         step += 1;
         let out = "";
         for (let i = 0; i < len; i++) {
-          const revealAt = 48 + i * 5.2;
+          const revealAt = 120 + i * 22;
           if (step >= revealAt) out += target[i];
           else if (target[i] === "@" || target[i] === ".") out += target[i];
           else out += chars[(Math.random() * 10) | 0];
@@ -180,22 +180,23 @@
       requestAnimationFrame(tick);
     };
 
+    /* start late — foot must be well into view, not a mid-scroll peek */
     const fio = new IntersectionObserver(
       (ents) => {
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.28 &&
-            e.boundingClientRect.top < window.innerHeight * 0.92
+            e.intersectionRatio >= 0.62 &&
+            e.boundingClientRect.top < window.innerHeight * 0.72 &&
+            e.boundingClientRect.bottom > window.innerHeight * 0.35
         );
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.15, 0.28, 0.4, 0.55],
-        /* require foot to come into view — not a peek at page load */
-        rootMargin: "0px 0px -8% 0px",
+        threshold: [0, 0.35, 0.5, 0.62, 0.75, 0.9],
+        rootMargin: "0px 0px -22% 0px",
       }
     );
     fio.observe(footRoot);
