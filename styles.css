@@ -3313,6 +3313,22 @@ body::after {
   max-width: 36ch;
 }
 
+.kei-skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 36ch;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.58rem, 0.85vw, 0.7rem);
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: rgb(245 245 245 / 0.48);
+}
+
+.kei-skills li {
+  margin: 0;
+}
+
 /* 7) matt-pupa tick/stroke marks */
 .pupa-ticks {
   display: inline-flex;
