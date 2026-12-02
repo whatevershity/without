@@ -2790,36 +2790,67 @@ body::after {
 }
 
 /*
-  Copy enters EXACTLY like .joke-shot — same ghost stagger / settle.
-  (No soft residual blur on the block; motion matches photos.)
+  Shared section entrance — same ghost strip/stagger as section “one”.
+  Used by joke copy, story meta/paras, dj meta/body/photo.
 */
-.joke-strip-copy > * {
+.joke-strip-copy > *,
+.story-prose .story-meta,
+.story-prose-inner > p,
+.dj-prose > .dj-meta,
+.dj-prose > .dj-prose-inner,
+.dj-prose > .dj-photo {
   opacity: 0;
   filter: blur(8px);
   transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(0.96);
   will-change: transform, opacity, filter;
 }
 
-.joke-strip-copy > *:nth-child(1) {
+.joke-strip-copy > *:nth-child(1),
+.story-prose .story-meta,
+.dj-prose > .dj-meta {
   --gx: 1.2rem;
   --gy: 0.8rem;
 }
 
-.joke-strip-copy > *:nth-child(2) {
+.joke-strip-copy > *:nth-child(2),
+.story-prose-inner > p:nth-child(1),
+.dj-prose > .dj-prose-inner {
   --gx: -1.4rem;
   --gy: 1rem;
 }
 
-.joke-strip-copy > *:nth-child(3) {
+.joke-strip-copy > *:nth-child(3),
+.story-prose-inner > p:nth-child(2),
+.dj-prose > .dj-photo {
   --gx: 1.6rem;
   --gy: 1.2rem;
 }
 
-.joke-strip-copy > *.is-open {
+.story-prose-inner > p:nth-child(3) {
+  --gx: -1.2rem;
+  --gy: 0.9rem;
+}
+
+.story-prose-inner > p:nth-child(4) {
+  --gx: 1.4rem;
+  --gy: 1.1rem;
+}
+
+.joke-strip-copy > *.is-open,
+.story-prose .story-meta.is-open,
+.story-prose-inner > p.is-open,
+.dj-prose > .dj-meta.is-open,
+.dj-prose > .dj-prose-inner.is-open,
+.dj-prose > .dj-photo.is-open {
   animation: story-shot-ghost 0.55s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
 }
 
-.joke-strip-copy > *.is-open.is-settled {
+.joke-strip-copy > *.is-open.is-settled,
+.story-prose .story-meta.is-open.is-settled,
+.story-prose-inner > p.is-open.is-settled,
+.dj-prose > .dj-meta.is-open.is-settled,
+.dj-prose > .dj-prose-inner.is-open.is-settled,
+.dj-prose > .dj-photo.is-open.is-settled {
   opacity: 1;
   filter: none;
   transform: none;
@@ -2909,7 +2940,12 @@ body::after {
 
   .joke-shot,
   .joke-shot-ghost,
-  .joke-strip-copy > * {
+  .joke-strip-copy > *,
+  .story-prose .story-meta,
+  .story-prose-inner > p,
+  .dj-prose > .dj-meta,
+  .dj-prose > .dj-prose-inner,
+  .dj-prose > .dj-photo {
     animation: none !important;
     transition: none !important;
     filter: none !important;

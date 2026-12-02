@@ -379,32 +379,13 @@
     );
   };
 
-  /* story shots — lekkie duchowe wejście (sensory smear/dźwięk nietknięte) */
+  /* shared section entrance — same ghost strip/stagger as section “one” */
   const STORY_SHOT_STAGGER_MS = 90;
+  const GHOST_SETTLE_MS = 680;
 
-  const openStoryShots = (instant = false) => {
-    storyShots.forEach((shot, index) => {
-      if (instant) {
-        shot.classList.add("is-open", "is-settled");
-        return;
-      }
-      shot.classList.remove("is-open", "is-settled");
-      void shot.offsetWidth;
-      window.setTimeout(() => {
-        shot.classList.add("is-open");
-        window.setTimeout(() => {
-          shot.classList.add("is-settled");
-        }, 680);
-      }, index * STORY_SHOT_STAGGER_MS);
-    });
-  };
-
-  /* sec “one” mirrored shots — separate from locked sec2 story shots */
-  const jokeCopyBits = () =>
-    jokeRoot ? [...jokeRoot.querySelectorAll(".joke-strip-copy > *")] : [];
-
-  const openJokeBits = (bits, instant = false) => {
+  const openGhostStagger = (bits, instant = false) => {
     bits.forEach((el, index) => {
+      if (!el) return;
       if (instant) {
         el.classList.add("is-open", "is-settled");
         return;
@@ -415,15 +396,38 @@
         el.classList.add("is-open");
         window.setTimeout(() => {
           el.classList.add("is-settled");
-        }, 680);
+        }, GHOST_SETTLE_MS);
       }, index * STORY_SHOT_STAGGER_MS);
     });
   };
 
+  const openStoryShots = (instant = false) => {
+    openGhostStagger(storyShots, instant);
+  };
+
+  const storyEnterBits = () => {
+    if (!storyRoot) return [];
+    const meta = storyRoot.querySelector(".story-meta");
+    const paras = [...storyRoot.querySelectorAll(".story-prose-inner > p")];
+    return [meta, ...paras].filter(Boolean);
+  };
+
+  const djEnterBits = () => {
+    if (!djRoot) return [];
+    return [
+      djRoot.querySelector(".dj-meta"),
+      djRoot.querySelector(".dj-prose-inner"),
+      djRoot.querySelector(".dj-photo"),
+    ].filter(Boolean);
+  };
+
+  /* sec “one” mirrored shots + copy — same shared stagger */
+  const jokeCopyBits = () =>
+    jokeRoot ? [...jokeRoot.querySelectorAll(".joke-strip-copy > *")] : [];
+
   const openJokeShots = (instant = false) => {
-    openJokeBits(jokeShots, instant);
-    /* copy uses EXACT same strip/stagger as photos here */
-    openJokeBits(jokeCopyBits(), instant);
+    openGhostStagger(jokeShots, instant);
+    openGhostStagger(jokeCopyBits(), instant);
   };
 
   const hideApology = () => {
@@ -843,6 +847,8 @@
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* section-one ghost stagger for meta / body / photo — typewriter untouched */
+    openGhostStagger(djEnterBits(), instant || reduce);
     startDjOverlap(instant || reduce);
     if (instant || reduce) {
       words.forEach((w) => {
@@ -1061,16 +1067,20 @@
     if (!storyRoot || storyWordsArmed) return;
     storyWordsArmed = true;
     const words = [...storyRoot.querySelectorAll(".w")];
+    const bits = storyEnterBits();
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    /* words stay readable inside ghosting blocks — same as section one */
+    words.forEach((w) => {
+      w.classList.add("is-on");
+      w.style.opacity = "";
+    });
+    openGhostStagger(bits, instant || reduce);
+    openStoryShots(instant || reduce);
+
     if (instant || reduce) {
-      words.forEach((w) => {
-        w.classList.add("is-on");
-        w.style.opacity = "";
-      });
-      openStoryShots(true);
       if (storyRoot.querySelector(".story-glitch-line")) {
         storyGlitchDone = true;
         storyRoot.querySelector(".story-glitch-line").classList.add("is-glitch");
@@ -1078,12 +1088,8 @@
       return;
     }
 
-    words.forEach((w) => {
-      w.classList.remove("is-on");
-      w.style.opacity = "0";
-    });
-    openStoryShots(false);
-    const storyEnd = revealWordsWindow(words, STORY_ENTER_MS, 0);
+    const ghostEnd =
+      Math.max(0, bits.length - 1) * STORY_SHOT_STAGGER_MS + GHOST_SETTLE_MS;
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -1095,7 +1101,7 @@
             .querySelector(".story-glitch-line")
             .classList.add("is-glitch");
         }
-      }, storyEnd + 120)
+      }, ghostEnd + 120)
     );
   };
 
