@@ -86,7 +86,17 @@
     typeof window.matchMedia === "function" &&
     window.matchMedia("(max-width: 640px)").matches;
 
-  /* mobile without: NO sound — visual FX only (sway CSS, flash, HEY, smear) */
+  const SENSORY_GAP_MS = 30000;
+  const dullWalkFx = new Audio("../sound/dull-walking.mp3");
+  dullWalkFx.preload = "auto";
+  dullWalkFx.loop = true;
+  dullWalkFx.volume = WALK_VOL;
+  dullWalkFx.playbackRate = 1.38;
+  try {
+    dullWalkFx.preservesPitch = false;
+  } catch (_) {}
+
+  /* mobile without: NO sound — visual FX only (must run AFTER all Audio consts) */
   const muteAllMobileAudio = () => {
     if (!isCompactViewport()) return;
     [sway, clickFx, heyFx, dullWalkFx].forEach((a) => {
@@ -105,15 +115,7 @@
   };
   muteAllMobileAudio();
   window.addEventListener("resize", muteAllMobileAudio, { passive: true });
-  const SENSORY_GAP_MS = 30000;
-  const dullWalkFx = new Audio("../sound/dull-walking.mp3");
-  dullWalkFx.preload = "auto";
-  dullWalkFx.loop = true;
-  dullWalkFx.volume = WALK_VOL;
-  dullWalkFx.playbackRate = 1.38;
-  try {
-    dullWalkFx.preservesPitch = false;
-  } catch (_) {}
+
   let walkActive = false;
   let walkFadeTimer = 0;
   let sensoryGapTimer = 0;
@@ -1455,8 +1457,8 @@
     openApologyPhoto(true);
     revealOkSo(0, true);
     apologySettled = true;
-    /* story + later sections unlock for scroll (ghost entrances + silent smear) */
-    revealStory(false);
+    /* open fully like with — story + later sections ready to scroll */
+    revealStory(true);
   } else {
     lit = isLitHash();
     btn.setAttribute("aria-pressed", lit ? "true" : "false");

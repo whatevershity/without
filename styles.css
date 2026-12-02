@@ -3829,20 +3829,19 @@ body::after {
 
   .hero {
     overflow: hidden;
-    /* allow hero content to breathe; phone reads taller */
-    min-height: 100svh;
-    height: auto;
+    height: var(--hero-h);
+    min-height: var(--hero-h);
   }
 
   .page-without .hero {
     overflow: hidden;
-    min-height: 100svh;
-    height: auto;
+    height: var(--hero-h);
+    min-height: var(--hero-h);
   }
 
   .hero-grid {
-    min-height: 100svh;
-    padding-bottom: 1.25rem;
+    min-height: var(--hero-h);
+    height: 100%;
   }
 
   /* tytuł + opcje — full width */
@@ -3890,18 +3889,18 @@ body::after {
     visibility: hidden !important;
   }
 
-  /* adelka + Ok so visible in hero like with */
-  .page-without .hero-grid > .apology-photo.place {
+  /* adelka + Ok so — only when opened (avoid empty black frame veil) */
+  .page-without .hero-grid > .ok-so.is-on {
     opacity: 1;
     visibility: visible;
   }
 
-  .page-without .hero-grid > .ok-so.place {
+  .page-without .hero-grid > .apology-photo.is-open {
     opacity: 1;
     visibility: visible;
   }
 
-  /* adelka + apology — photo aligned with L/R margins */
+  /* adelka photo — aligned with L/R margins; no empty black slab */
   .hero-grid > .apology-photo.place {
     grid-column: 1 / -1 !important;
     grid-row: 5 / span 4 !important;
@@ -3909,6 +3908,16 @@ body::after {
     justify-self: stretch;
     margin-left: 1.15rem;
     margin-right: 1.15rem;
+  }
+
+  .page-without .apology-photo:not(.is-open) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .page-without .apology-photo-frame {
+    background: transparent;
   }
 
   .hero-grid > .apology.place {
