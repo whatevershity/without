@@ -3231,14 +3231,15 @@ body::after {
 .photo-rgb-ch {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  /* screen = additive ERROR fringes on dark photos */
+  /* always “on” opacity — toggle via visibility (opacity was stuck 0 in some engines) */
+  opacity: 1 !important;
+  visibility: hidden;
   mix-blend-mode: screen;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 0.5s ease,
+    visibility 0s linear 0.5s,
     transform 0.65s cubic-bezier(0.22, 0.7, 0.2, 1);
-  will-change: transform, opacity;
+  will-change: transform;
   /* filter set inline in polish.js (Safari breaks CSS-var hue-rotate) */
 }
 
@@ -3248,17 +3249,35 @@ body::after {
 .has-photo-rgb.is-rgb-hover .photo-rgb-a,
 .has-photo-rgb.is-rgb-hover .photo-rgb-b {
   animation: none;
-  opacity: 1;
+  visibility: visible;
+  transition:
+    visibility 0s linear 0s,
+    transform 0.65s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
 .has-photo-rgb:hover .photo-rgb-a,
 .has-photo-rgb.is-rgb-hover .photo-rgb-a {
-  transform: translate3d(var(--rgb-ax, 18px), var(--rgb-ay, 6px), 0);
+  transform: translate3d(var(--rgb-ax, 18px), var(--rgb-ay, 6px), 0) !important;
 }
 
 .has-photo-rgb:hover .photo-rgb-b,
 .has-photo-rgb.is-rgb-hover .photo-rgb-b {
-  transform: translate3d(var(--rgb-bx, -18px), var(--rgb-by, -5px), 0);
+  transform: translate3d(var(--rgb-bx, -18px), var(--rgb-by, -5px), 0) !important;
+}
+
+/* fallback chromatic on the real photo — always visible if layers fail */
+.has-photo-rgb:hover > img,
+.has-photo-rgb.is-rgb-hover > img,
+.has-photo-rgb:hover .story-shot-src,
+.has-photo-rgb.is-rgb-hover .story-shot-src,
+.has-photo-rgb:hover .joke-shot-src,
+.has-photo-rgb.is-rgb-hover .joke-shot-src,
+.has-photo-rgb:hover .dj-photo-src,
+.has-photo-rgb.is-rgb-hover .dj-photo-src {
+  filter: contrast(1.05) saturate(1.05)
+    drop-shadow(14px 0 0 rgb(255 0 200 / 0.85))
+    drop-shadow(-14px 0 0 rgb(0 230 255 / 0.85)) !important;
+  transition: filter 0.45s ease;
 }
 
 /* one-shot entrance pulse — same soft ease, then settles */
@@ -3272,30 +3291,30 @@ body::after {
 
 @keyframes rgb-split-pulse-a {
   0% {
-    opacity: 0;
+    visibility: hidden;
     transform: translate3d(0, 0, 0);
   }
   28% {
-    opacity: 0.95;
+    visibility: visible;
     transform: translate3d(var(--rgb-ax, 11px), var(--rgb-ay, 4px), 0);
   }
   100% {
-    opacity: 0;
+    visibility: hidden;
     transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes rgb-split-pulse-b {
   0% {
-    opacity: 0;
+    visibility: hidden;
     transform: translate3d(0, 0, 0);
   }
   28% {
-    opacity: 0.95;
+    visibility: visible;
     transform: translate3d(var(--rgb-bx, -11px), var(--rgb-by, -3px), 0);
   }
   100% {
-    opacity: 0;
+    visibility: hidden;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -3562,7 +3581,7 @@ body::after {
   .has-photo-rgb.is-rgb-pulse .photo-rgb-a,
   .has-photo-rgb.is-rgb-pulse .photo-rgb-b {
     animation: none;
-    opacity: 0;
+    visibility: hidden;
     transform: none;
   }
 }

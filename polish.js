@@ -174,10 +174,9 @@
     const showRgb = () => {
       frame.classList.remove("is-rgb-pulse");
       frame.classList.add("is-rgb-hover");
-      /* !important — CSS animations were winning over normal inline opacity */
       layers.forEach((ch, idx) => {
         ch.style.animation = "none";
-        ch.style.setProperty("opacity", "1", "important");
+        ch.style.setProperty("visibility", "visible", "important");
         ch.style.setProperty(
           "transform",
           idx === 0
@@ -191,7 +190,7 @@
       frame.classList.remove("is-rgb-hover");
       layers.forEach((ch) => {
         ch.style.animation = "none";
-        ch.style.setProperty("opacity", "0", "important");
+        ch.style.setProperty("visibility", "hidden", "important");
         ch.style.setProperty("transform", "translate3d(0, 0, 0)", "important");
       });
     };
