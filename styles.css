@@ -3676,10 +3676,10 @@ body::after {
   align-items: start;
 }
 
-/* left-only top hairline (not mirrored on skills) */
+/* left-only top hairline (full grid row, short visual width — not mirrored) */
 .site-foot::before {
   content: "";
-  grid-column: 1 / span 6;
+  grid-column: 1 / -1;
   width: min(100%, 22rem);
   height: 1px;
   background: rgb(245 245 245 / 0.28);
