@@ -98,7 +98,7 @@ Exact same crossfade as the old sound yes/no: two stacked **wybór** answers, op
   - Split-flap tiles are near-square (`~1em × 1.05em`), not tall/vertical
   - No „u r here” cue (removed) — orientation is the tytuł link itself
   - Hover/focus on tytuł link plays `sound/flaps.mp3` (falling klapki) via `flap-sound.js` — do not edit locked `splitflap.js` for this; slight hover lag can be browser audio unlock (first gesture unlocks)
-  - Flap SFX source: Freesound **CC0** — ngruber “Split Flap Display” [#261244](https://freesound.org/people/ngruber/sounds/261244/) (trimmed / quieter gain in `flap-sound.js`)
+  - Flap SFX source: Freesound **CC0** — ngruber “Split Flap Display” [#261244](https://freesound.org/people/ngruber/sounds/261244/) (louder trim; stop on mouseleave in `flap-sound.js`)
 
 ## Story prose — sekcja 2 — FINAL LOCK (do not touch)
 

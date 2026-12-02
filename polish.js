@@ -170,9 +170,25 @@
       tryFlash();
     }
 
+    const isLarge =
+      frame.classList.contains("dj-photo-frame") ||
+      !!(host && host.matches(".story-sun, .story-elephant, .joke-sun, .joke-elephant, .dj-photo"));
+    if (isLarge) frame.classList.add("is-rgb-large");
+
+    const arrow = document.createElement("span");
+    arrow.className = "photo-hover-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    frame.appendChild(arrow);
+
     const layers = [...stack.querySelectorAll(".photo-rgb-ch")];
+    let leaveTimer = 0;
     const showRgb = () => {
-      frame.classList.remove("is-rgb-pulse");
+      if (leaveTimer) {
+        window.clearTimeout(leaveTimer);
+        leaveTimer = 0;
+      }
+      frame.classList.remove("is-rgb-pulse", "is-rgb-leaving");
       frame.classList.add("is-rgb-hover");
       layers.forEach((ch, idx) => {
         ch.style.animation = "none";
@@ -187,14 +203,22 @@
       });
     };
     const hideRgb = () => {
+      /* soft fade-out — large photos linger longer */
+      frame.classList.add("is-rgb-leaving");
       frame.classList.remove("is-rgb-hover");
       layers.forEach((ch) => {
         ch.style.animation = "none";
-        ch.style.setProperty("visibility", "hidden", "important");
         ch.style.setProperty("transform", "translate3d(0, 0, 0)", "important");
       });
+      const ms = isLarge ? 1100 : 560;
+      leaveTimer = window.setTimeout(() => {
+        leaveTimer = 0;
+        frame.classList.remove("is-rgb-leaving");
+        layers.forEach((ch) => {
+          ch.style.setProperty("visibility", "hidden", "important");
+        });
+      }, ms);
     };
-    /* frame + host — pointer-events on parents can eat frame-only hover */
     frame.addEventListener("pointerenter", showRgb);
     frame.addEventListener("pointerleave", hideRgb);
     if (host && host !== frame) {
@@ -203,77 +227,116 @@
     }
   });
 
-  /* Attanasio number scramble → mail — when footer enters viewport */
-  const scrambleEl = document.querySelector(".foot-mail-scramble");
-  const mailLink = document.querySelector(".foot-mail");
+  /*
+    Entire footer: number-scramble → settle (studio, contact, skills, marks, mail).
+    Mail resolves to adelajda@zohomail.eu — clearly spinning / visible.
+  */
   const footRoot = document.querySelector(".site-foot");
-  if (scrambleEl && mailLink && footRoot) {
+  const mailLink = document.querySelector(".foot-mail");
+  const scrambleEl = document.querySelector(".foot-mail-scramble");
+  if (footRoot && mailLink && scrambleEl) {
     const chars = "0123456789";
     let done = false;
     let started = false;
 
-    const idleDigits = () => {
-      let s = "";
-      for (let i = 0; i < MAIL.length; i++) {
-        const c = MAIL[i];
-        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
-      }
-      scrambleEl.textContent = s;
+    const targets = [];
+    const pushTarget = (el, finalText, opts = {}) => {
+      if (!el) return;
+      const final = finalText != null ? String(finalText) : el.textContent.trim();
+      if (!final) return;
+      targets.push({
+        el,
+        final,
+        keep: opts.keep || /[@./\s]/,
+        mail: !!opts.mail,
+      });
     };
-    idleDigits();
+
+    pushTarget(document.querySelector(".foot-studio"), "WHATEVE.STUDIO");
+    pushTarget(document.querySelector(".foot-contact-label"), "contact");
+    pushTarget(document.querySelector(".kei-block > .kei-label"), "skills");
+    document.querySelectorAll(".site-foot .kei-hair-mark").forEach((el) => {
+      pushTarget(el, el.textContent.trim() || "/////");
+    });
+    document.querySelectorAll(".kei-skills li").forEach((el) => {
+      pushTarget(el, el.textContent.trim());
+    });
+    pushTarget(scrambleEl, MAIL, { mail: true, keep: /[@.]/ });
+
+    const digitize = (text, keepRe) => {
+      let s = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        s += keepRe.test(c) ? c : chars[(Math.random() * 10) | 0];
+      }
+      return s;
+    };
+
+    targets.forEach((t) => {
+      t.el.textContent = digitize(t.final, t.keep);
+      t.el.classList.add("foot-scramble-target");
+    });
+    footRoot.classList.add("is-foot-idle");
 
     const settle = () => {
       if (done) return;
       done = true;
-      scrambleEl.textContent = MAIL;
+      targets.forEach((t) => {
+        t.el.textContent = t.final;
+        t.el.classList.add("is-settled");
+      });
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
       mailLink.setAttribute("href", `mailto:${MAIL}`);
+      footRoot.classList.remove("is-foot-scrambling");
+      footRoot.classList.add("is-foot-settled");
     };
 
     const run = () => {
       if (done || started) return;
       started = true;
+      footRoot.classList.add("is-foot-scrambling");
+      footRoot.classList.remove("is-foot-idle");
       mailLink.classList.add("is-scrambling");
       if (reduce) {
         settle();
         return;
       }
-      const target = MAIL;
-      const len = target.length;
       let step = 0;
-      /* ~4.5s scramble then settle to adelajda@zohomail.eu */
-      const total = 270;
+      /* ~5.5s clear spin → settle (visible digit race) */
+      const total = 330;
       const tick = () => {
         if (done) return;
         step += 1;
-        let out = "";
-        for (let i = 0; i < len; i++) {
-          const revealAt = 40 + i * 11;
-          if (step >= revealAt) out += target[i];
-          else if (target[i] === "@" || target[i] === ".") out += target[i];
-          else out += chars[(Math.random() * 10) | 0];
-        }
-        scrambleEl.textContent = out;
+        targets.forEach((t) => {
+          const len = t.final.length;
+          let out = "";
+          for (let i = 0; i < len; i++) {
+            const revealAt = 50 + i * 12;
+            if (step >= revealAt) out += t.final[i];
+            else if (t.keep.test(t.final[i])) out += t.final[i];
+            else out += chars[(Math.random() * 10) | 0];
+          }
+          t.el.textContent = out;
+        });
         if (step >= total) settle();
         else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
 
-    /* reliable start when footer is actually in view (prior over-strict IO never fired) */
     const fio = new IntersectionObserver(
       (ents) => {
         const hit = ents.find(
-          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
+          (e) => e.isIntersecting && e.intersectionRatio >= 0.1
         );
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.12, 0.2, 0.35, 0.5],
-        rootMargin: "0px 0px -6% 0px",
+        threshold: [0, 0.1, 0.2, 0.35],
+        rootMargin: "0px 0px -5% 0px",
       }
     );
     fio.observe(footRoot);

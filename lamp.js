@@ -70,7 +70,8 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  const SMEAR_MS = 8200;
+  const SMEAR_MS = 8200; /* ~8s burst — structure locked */
+  const SMEAR_VISUAL_TAIL_MS = 1600; /* walk ends first, then slow visual fade */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -84,6 +85,7 @@
   let walkFadeTimer = 0;
   let sensoryGapTimer = 0;
   let smearEndTimer = 0;
+  let smearTailTimer = 0;
   let inStorySection = false;
 
   const clearWalkFade = () => {
@@ -94,8 +96,10 @@
   const clearSensoryCycleTimers = () => {
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
+    if (smearTailTimer) window.clearTimeout(smearTailTimer);
     sensoryGapTimer = 0;
     smearEndTimer = 0;
+    smearTailTimer = 0;
   };
 
   const fadeWalkTo = (target, ms = 800) => {
@@ -481,30 +485,46 @@
   };
 
   /*
-    Burst cadence (AGENTS): smear+walk razem → SMEAR_MS → cisza ~30s → znowu,
-    póki w sekcji. Walk loop TYLKO w trakcie burstu (nie continuous).
+    Burst cadence (AGENTS): ~8s burst / ~30s gap — structure locked.
+    Walk ends first at SMEAR_MS → THEN slow visual fade (visual may outlast audio).
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
+    if (smearTailTimer) window.clearTimeout(smearTailTimer);
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     sensoryGapTimer = 0;
-    storyRoot.classList.remove("is-smearing");
+    smearTailTimer = 0;
+    storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      storyRoot.classList.remove("is-smearing");
+      /* audio off first */
       stopWalkFade();
-      scheduleNextSensoryBurst();
+      /* then slow visual fade — no snap */
+      storyRoot.classList.add("is-smear-out");
+      void storyRoot.offsetWidth;
+      storyRoot.classList.add("is-smear-gone");
+      smearTailTimer = window.setTimeout(() => {
+        smearTailTimer = 0;
+        storyRoot.classList.remove(
+          "is-smearing",
+          "is-smear-out",
+          "is-smear-gone"
+        );
+        scheduleNextSensoryBurst();
+      }, SMEAR_VISUAL_TAIL_MS);
     }, SMEAR_MS);
   };
 
   const leaveStorySection = () => {
     clearSensoryCycleTimers();
-    if (storyRoot) storyRoot.classList.remove("is-smearing");
+    if (storyRoot) {
+      storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
+    }
     stopWalkFade();
   };
 
@@ -717,8 +737,8 @@
   };
 
   /*
-    Gate ONLY when sec3 enters viewport — do not change typewriter look/timing/layers.
-    Armed by revealDj; starts on IntersectionObserver (not page-load / mousemove peek).
+    Gate WHEN 04 enters — typewriter look/timing/layers LOCKED.
+    Earlier, softer IO so opacity glide starts with scroll (no choppy jump).
   */
   const bindDjEntrance = () => {
     if (!djRoot || djRoot.dataset.bound === "1") return;
@@ -739,16 +759,17 @@
         const hit = ents.find(
           (e) =>
             e.isIntersecting &&
-            e.intersectionRatio >= 0.28 &&
-            e.boundingClientRect.top < (window.innerHeight || 1) * 0.78
+            e.intersectionRatio >= 0.08 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.92
         );
         if (!hit) return;
         djRoot.classList.add("is-on");
         djRoot.setAttribute("aria-hidden", "false");
-        startDjWords(false);
+        /* tiny delay so opacity transition begins before typewriter layers */
+        window.setTimeout(() => startDjWords(false), 80);
         io.disconnect();
       },
-      { threshold: [0, 0.2, 0.28, 0.4, 0.55], rootMargin: "0px 0px -12% 0px" }
+      { threshold: [0, 0.05, 0.08, 0.15, 0.25], rootMargin: "0px 0px -4% 0px" }
     );
     io.observe(djRoot);
   };

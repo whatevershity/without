@@ -15,15 +15,18 @@
   /*
     Web Audio buffer = snappy (bez lag HTMLAudio seek).
     Nie ruszamy locked splitflap.js — tylko dźwięk.
+    CC0: ngruber “Split Flap Display” Freesound #261244 (louder trim).
   */
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null;
   let buffer = null;
   let loading = null;
-  /* quieter CC0 split-flap (ngruber Freesound #261244) — sync slight delay */
-  const FALLBACK_VOL = 0.38;
-  const RATE = 1.02;
-  const START_DELAY_MS = 28;
+  let activeSrc = null;
+  let activeGain = null;
+  let playTimer = 0;
+  const FALLBACK_VOL = 0.78; /* louder klap-klap */
+  const RATE = 1.0;
+  const START_DELAY_MS = 18;
 
   const ensureCtx = () => {
     if (!AC) return null;
@@ -49,7 +52,6 @@
     return loading;
   };
 
-  /* start decode ASAP */
   loadBuffer();
 
   const unlock = () => {
@@ -67,7 +69,6 @@
     });
   });
 
-  /* HTMLAudio fallback if Web Audio unavailable */
   const htmlFlaps = new Audio(flapsUrl);
   htmlFlaps.preload = "auto";
   htmlFlaps.volume = FALLBACK_VOL;
@@ -76,18 +77,45 @@
     htmlFlaps.preservesPitch = true;
   } catch (_) {}
 
+  const stopFlaps = () => {
+    if (playTimer) {
+      window.clearTimeout(playTimer);
+      playTimer = 0;
+    }
+    if (activeSrc) {
+      try {
+        if (activeGain) {
+          const t = ctx ? ctx.currentTime : 0;
+          activeGain.gain.cancelScheduledValues(t);
+          activeGain.gain.setValueAtTime(activeGain.gain.value, t);
+          activeGain.gain.linearRampToValueAtTime(0.0001, t + 0.04);
+        }
+        activeSrc.stop(ctx ? ctx.currentTime + 0.05 : 0);
+      } catch (_) {}
+      activeSrc = null;
+      activeGain = null;
+    }
+    try {
+      htmlFlaps.pause();
+      htmlFlaps.currentTime = 0;
+    } catch (_) {}
+  };
+
   const playHtml = () => {
     try {
       htmlFlaps.pause();
       htmlFlaps.currentTime = 0;
     } catch (_) {}
+    htmlFlaps.volume = FALLBACK_VOL;
     const p = htmlFlaps.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
   };
 
   const playFlaps = () => {
+    stopFlaps();
     unlock().then(() => {
-      window.setTimeout(() => {
+      playTimer = window.setTimeout(() => {
+        playTimer = 0;
         const c = ensureCtx();
         if (c && buffer) {
           try {
@@ -98,6 +126,14 @@
             gain.gain.value = FALLBACK_VOL;
             src.connect(gain);
             gain.connect(c.destination);
+            activeSrc = src;
+            activeGain = gain;
+            src.onended = () => {
+              if (activeSrc === src) {
+                activeSrc = null;
+                activeGain = null;
+              }
+            };
             src.start(0);
             return;
           } catch (_) {}
@@ -114,5 +150,7 @@
   targets.forEach((el) => {
     el.addEventListener("mouseenter", playFlaps);
     el.addEventListener("focusin", playFlaps);
+    el.addEventListener("mouseleave", stopFlaps);
+    el.addEventListener("focusout", stopFlaps);
   });
 })();
