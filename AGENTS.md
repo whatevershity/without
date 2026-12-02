@@ -4,6 +4,17 @@ Run the local server yourself and open the preview in the browser available to t
 
 When the user gives durable prototype-specific design feedback, preferences, or decisions, record them here.
 
+## Ref-inspired polish — add alongside (do not rewrite)
+
+**2026-12-02 — Adelka:** future polish drawn from reference pages must **only add alongside** existing custom effects/sounds. Do **not** break, retune, or rewrite:
+
+- sec2 sensory + walk (`story-sensory-smear`, walk loop / `WALK_VOL` / burst cadence)
+- sec3 typewriter overprint auto-settle
+- locked flaps / split-flap link mechanism
+- lamp audio + sway / click motion
+
+Touch those **only** if Adelka **explicitly** asks. Still discussing refs — no polish until she green-lights a concrete change.
+
 ## Site variants — with / without
 
 Two versions of the site, like a language switch (`pl` / `en`):
