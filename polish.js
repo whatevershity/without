@@ -83,30 +83,56 @@
       frame.classList.add("is-flashing");
     };
 
-    if (host && host.classList.contains("is-open")) fireEntrance();
-    else if (host) {
+    /*
+      Flash only after the photo’s section is actually entered.
+      Do not fire on early is-on peek — wait for IO + open/on together.
+    */
+    const section =
+      host &&
+      host.closest(".story-prose, .dj-prose, .joke-strip, .film-prose");
+
+    const sectionInView = () => {
+      if (!section) return true;
+      const r = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      return r.top < vh * 0.78 && r.bottom > vh * 0.18 && r.height > 0;
+    };
+
+    const tryFlash = () => {
+      if (!host) return;
+      const open =
+        host.classList.contains("is-open") ||
+        host.classList.contains("is-on") ||
+        (host.classList.contains("dj-photo") &&
+          section &&
+          section.classList.contains("is-on"));
+      if (open && sectionInView()) fireEntrance();
+    };
+
+    if (host) {
       const mo = new MutationObserver(() => {
-        if (host.classList.contains("is-open") || host.classList.contains("is-on")) {
-          fireEntrance();
-          mo.disconnect();
-        }
+        tryFlash();
+        if (frame.dataset.flashed === "1") mo.disconnect();
       });
       mo.observe(host, { attributes: true, attributeFilter: ["class"] });
-      /* dj photo has no is-open — flash when section on / in view */
-      if (host.classList.contains("dj-photo")) {
-        const sec = host.closest(".dj-prose");
-        if (sec) {
-          const dio = new IntersectionObserver(
-            (ents) => {
-              if (!ents.some((e) => e.isIntersecting)) return;
-              if (sec.classList.contains("is-on")) fireEntrance();
-              dio.disconnect();
-            },
-            { threshold: 0.2 }
-          );
-          dio.observe(host);
-        }
+      if (section) {
+        mo.observe(section, { attributes: true, attributeFilter: ["class"] });
+        const dio = new IntersectionObserver(
+          (ents) => {
+            if (
+              !ents.some(
+                (e) => e.isIntersecting && e.intersectionRatio >= 0.2
+              )
+            )
+              return;
+            tryFlash();
+            if (frame.dataset.flashed === "1") dio.disconnect();
+          },
+          { threshold: [0, 0.2, 0.35], rootMargin: "0px 0px -10% 0px" }
+        );
+        dio.observe(section);
       }
+      tryFlash();
     }
 
     frame.addEventListener("pointerenter", () => {

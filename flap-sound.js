@@ -20,8 +20,10 @@
   let ctx = null;
   let buffer = null;
   let loading = null;
-  const FALLBACK_VOL = 0.72;
-  const RATE = 1.06;
+  /* quieter CC0 split-flap (ngruber Freesound #261244) — sync slight delay */
+  const FALLBACK_VOL = 0.38;
+  const RATE = 1.02;
+  const START_DELAY_MS = 28;
 
   const ensureCtx = () => {
     if (!AC) return null;
@@ -85,21 +87,23 @@
 
   const playFlaps = () => {
     unlock().then(() => {
-      const c = ensureCtx();
-      if (c && buffer) {
-        try {
-          const src = c.createBufferSource();
-          src.buffer = buffer;
-          src.playbackRate.value = RATE;
-          const gain = c.createGain();
-          gain.gain.value = FALLBACK_VOL;
-          src.connect(gain);
-          gain.connect(c.destination);
-          src.start(0);
-          return;
-        } catch (_) {}
-      }
-      playHtml();
+      window.setTimeout(() => {
+        const c = ensureCtx();
+        if (c && buffer) {
+          try {
+            const src = c.createBufferSource();
+            src.buffer = buffer;
+            src.playbackRate.value = RATE;
+            const gain = c.createGain();
+            gain.gain.value = FALLBACK_VOL;
+            src.connect(gain);
+            gain.connect(c.destination);
+            src.start(0);
+            return;
+          } catch (_) {}
+        }
+        playHtml();
+      }, START_DELAY_MS);
     });
   };
 

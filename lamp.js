@@ -4,7 +4,7 @@
 
   const isLitHash = () => location.hash === "#lit";
 
-  const SWAY_VOL_MAX = 0.45;
+  const SWAY_VOL_MAX = 0.34; /* quieter lamp sway — timing untouched */
   /* hero apology nadal czytelne; dalej strona ~1s ze scrollem */
   const WORD_MS = 155;
   const APOLOGY_WORD_MS = 52;
@@ -21,11 +21,11 @@
 
   const clickFx = new Audio("../sound/lamp-switch.mp3");
   clickFx.preload = "auto";
-  clickFx.volume = 0.7;
+  clickFx.volume = 0.52; /* quieter lamp click */
 
   const heyFx = new Audio("../sound/hey.mp3");
   heyFx.preload = "auto";
-  heyFx.volume = 0.85;
+  heyFx.volume = 0.72; /* quieter hey */
   heyFx.playbackRate = 0.72;
   try {
     heyFx.preservesPitch = false;
@@ -69,7 +69,7 @@
 
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
-  const WALK_VOL = 1; /* louder tupanie — timing/loop unchanged */
+  const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   const SMEAR_MS = 8200;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
@@ -127,26 +127,26 @@
     filmVid.muted = walkActive;
   };
 
-  /* zapętla póki w story; fade tylko przy wyjściu z sekcji */
+  /* hard-restart with visual burst so footsteps hit with smear */
   const startWalkLoop = () => {
     clearWalkFade();
     walkActive = true;
     syncFilmDuck();
     dullWalkFx.loop = true;
     dullWalkFx.volume = WALK_VOL;
-    if (dullWalkFx.paused) {
-      try {
-        dullWalkFx.currentTime = 0;
-      } catch (_) {}
-      const p = dullWalkFx.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
-    }
+    try {
+      dullWalkFx.pause();
+      dullWalkFx.currentTime = 0;
+    } catch (_) {}
+    const p = dullWalkFx.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   };
 
   const stopWalkFade = () => {
     if (!walkActive && dullWalkFx.paused) return;
     walkActive = true;
-    fadeWalkTo(0, 900);
+    /* short fade so cut aligns with smear end (~8s), not a long hang */
+    fadeWalkTo(0, 280);
   };
 
   const FINAL_REST = ["TURN OFF", "THE LIGHT!", "IT'S TOO LOUD!"];
@@ -711,33 +711,49 @@
     revealWordsWindow(words, PAGE_ENTER_MS, 0);
   };
 
+  /*
+    Gate ONLY when sec3 enters viewport — do not change typewriter look/timing/layers.
+    Armed by revealDj; starts on IntersectionObserver (not page-load / mousemove peek).
+  */
   const bindDjEntrance = () => {
     if (!djRoot || djRoot.dataset.bound === "1") return;
     djRoot.dataset.bound = "1";
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      djRoot.classList.add("is-on");
+      djRoot.setAttribute("aria-hidden", "false");
+      startDjWords(true);
+      return;
+    }
 
-    const tryStart = () => {
-      if (djWordsArmed || !djRevealed) return;
-      const rect = djRoot.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const inView = rect.top < vh * 0.9 && rect.bottom > vh * 0.08;
-      if (inView || reduce) startDjWords(reduce);
-    };
-
-    window.addEventListener("scroll", tryStart, { passive: true });
-    window.addEventListener("mousemove", tryStart, { passive: true });
-    window.addEventListener("resize", tryStart);
-    tryStart();
+    const io = new IntersectionObserver(
+      (ents) => {
+        if (djWordsArmed || !djRevealed) return;
+        const hit = ents.find(
+          (e) =>
+            e.isIntersecting &&
+            e.intersectionRatio >= 0.28 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.78
+        );
+        if (!hit) return;
+        djRoot.classList.add("is-on");
+        djRoot.setAttribute("aria-hidden", "false");
+        startDjWords(false);
+        io.disconnect();
+      },
+      { threshold: [0, 0.2, 0.28, 0.4, 0.55], rootMargin: "0px 0px -12% 0px" }
+    );
+    io.observe(djRoot);
   };
 
   const revealDj = (instant = false) => {
     if (!djRoot || djRevealed) return;
-    djRevealed = true;
-    djRoot.classList.add("is-on");
-    djRoot.setAttribute("aria-hidden", "false");
+    djRevealed = true; /* armed — wait for section enter */
     if (instant) {
+      djRoot.classList.add("is-on");
+      djRoot.setAttribute("aria-hidden", "false");
       startDjWords(true);
       return;
     }
@@ -824,27 +840,39 @@
     sync();
   };
 
-  /* sec “one” joke strip — fade when near viewport; no sec2 sensory touch */
+  /* sec “one” — start only when section enters viewport; no sec2 sensory touch */
   const bindJokeEntrance = () => {
     if (!jokeRoot || jokeBound) return;
     jokeBound = true;
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tryShow = () => {
-      if (jokeRevealed) return;
-      const rect = jokeRoot.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      if (rect.top < vh * 0.92 && rect.bottom > 0) {
+    if (reduce) {
+      jokeRevealed = true;
+      jokeRoot.classList.add("is-on");
+      jokeRoot.setAttribute("aria-hidden", "false");
+      openJokeShots(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (ents) => {
+        if (jokeRevealed) return;
+        const hit = ents.find(
+          (e) =>
+            e.isIntersecting &&
+            e.intersectionRatio >= 0.22 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.82
+        );
+        if (!hit) return;
         jokeRevealed = true;
         jokeRoot.classList.add("is-on");
         jokeRoot.setAttribute("aria-hidden", "false");
-        openJokeShots(reduce);
-      }
-    };
-    window.addEventListener("scroll", tryShow, { passive: true });
-    window.addEventListener("resize", tryShow);
-    tryShow();
+        openJokeShots(false);
+        io.disconnect();
+      },
+      { threshold: [0, 0.15, 0.22, 0.35], rootMargin: "0px 0px -10% 0px" }
+    );
+    io.observe(jokeRoot);
   };
 
   const revealJoke = (instant = false) => {
@@ -920,25 +948,34 @@
     );
   };
 
+  /* Gate WHEN story words/shots start — effect timing/look unchanged */
   const bindStoryEntrance = () => {
     if (!storyRoot || storyRoot.dataset.enterBound === "1") return;
     storyRoot.dataset.enterBound = "1";
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      startStoryEntrance(true);
+      return;
+    }
 
-    const tryStart = () => {
-      if (storyWordsArmed) return;
-      const rect = storyRoot.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const inView = rect.top < vh * 0.92 && rect.bottom > vh * 0.06;
-      if (inView || reduce) startStoryEntrance(reduce);
-    };
-
-    window.addEventListener("scroll", tryStart, { passive: true });
-    window.addEventListener("mousemove", tryStart, { passive: true });
-    window.addEventListener("resize", tryStart);
-    tryStart();
+    const io = new IntersectionObserver(
+      (ents) => {
+        if (storyWordsArmed) return;
+        const hit = ents.find(
+          (e) =>
+            e.isIntersecting &&
+            e.intersectionRatio >= 0.18 &&
+            e.boundingClientRect.top < (window.innerHeight || 1) * 0.85
+        );
+        if (!hit) return;
+        startStoryEntrance(false);
+        io.disconnect();
+      },
+      { threshold: [0, 0.12, 0.18, 0.3], rootMargin: "0px 0px -8% 0px" }
+    );
+    io.observe(storyRoot);
   };
 
   /* sec2: odblokuj z Ok so, litery/zdjęcia przy scrollu ~1s; sensory osobno */
