@@ -38,17 +38,50 @@ body {
   font-family: "PT Mono", "Courier New", Courier, monospace;
 }
 
+/* paper grain — rougher / more tactile (chropowatość), still quiet */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.46;
   mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.14 0 0 0 0.72 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 180px 180px;
+  background-size: 140px 140px;
+}
+
+/*
+  Full-page quiet dotted guides (ref page-grid-grain):
+  szarobiałe hairlines — vertical + horizontal, low opacity on #1a1a1a.
+*/
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    /* vertical dotted column guides */
+    radial-gradient(
+      circle,
+      rgb(245 245 245 / 0.2) 0.45px,
+      transparent 0.55px
+    ),
+    /* horizontal dotted row guides */
+    radial-gradient(
+      circle,
+      rgb(245 245 245 / 0.15) 0.4px,
+      transparent 0.5px
+    );
+  background-size:
+    calc((100vw - 2 * var(--side)) / var(--cols) + var(--gutter)) 6px,
+    6px 64px;
+  background-position:
+    var(--side) 0,
+    0 0;
+  background-repeat: repeat;
 }
 
 .page {
@@ -681,8 +714,12 @@ body::before {
 }
 
 .page-without.is-lit::before {
-  /* lekki grain na ciemnych brzegach (naturalniej) */
-  opacity: 0.14;
+  /* grain stays tactile on lit, slightly quieter at edges */
+  opacity: 0.28;
+}
+
+.page-without.is-lit::after {
+  opacity: 0.55;
 }
 
 .light-flood {
