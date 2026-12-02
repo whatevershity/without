@@ -3818,6 +3818,15 @@ body::after {
     --status-stagger: 160ms;
   }
 
+  /*
+    Hairline bug fix: mobile aliases body::after dotted row guides
+    into thick horizontal bars through story text. Soft grain
+    (body::before) stays. Guides off on phone.
+  */
+  body::after {
+    display: none;
+  }
+
   .hero {
     overflow: hidden;
     /* allow hero content to breathe; phone reads taller */
@@ -4098,21 +4107,25 @@ body::after {
     flex-direction: column;
   }
 
-  /* phone FX — short chromatic “hit”, readable, not desktop scaled */
+  /* phone FX — longer chromatic + blur (silent; no walk) */
   .story-prose.is-smearing.is-smear-lite .story-prose-inner {
-    animation: story-sensory-smear-phone 4.2s cubic-bezier(0.2, 0.1, 0.2, 1) 1
+    animation: story-sensory-smear-phone 14s cubic-bezier(0.22, 0.08, 0.18, 1) 1
       forwards;
   }
 
   .story-prose.is-smearing.is-smear-lite.is-smear-out .story-prose-inner {
     text-shadow:
-      -1px 0 rgb(255 40 120 / 0.22),
-      1px 0 rgb(0 210 230 / 0.22);
+      -1.4px 0 rgb(255 40 120 / 0.28),
+      1.4px 0 rgb(0 210 230 / 0.28);
+    filter: blur(0.35px);
   }
 
   .story-prose.is-smearing.is-smear-lite.is-smear-out.is-smear-gone
     .story-prose-inner {
-    transition: text-shadow 1.8s ease;
+    filter: none;
+    transition:
+      text-shadow 3.2s ease,
+      filter 3.2s ease;
   }
 
   /* ghost entrances: less blur, shorter settle on phone */
@@ -4151,36 +4164,48 @@ body::after {
   }
 }
 
-/* phone-native chromatic — short jolts, stay readable */
+/* phone-native: longer chromatic + soft blur (readable, no walk sync) */
 @keyframes story-sensory-smear-phone {
   0% {
     text-shadow: none;
-    letter-spacing: 0.03em;
+    filter: blur(0);
   }
-  12% {
+  8% {
     text-shadow:
-      -2px 0 rgb(255 40 120 / 0.8),
-      2px 0 rgb(0 220 240 / 0.8);
+      -2.5px 0 rgb(255 40 120 / 0.82),
+      2.5px 0 rgb(0 220 240 / 0.82);
+    filter: blur(0.6px);
   }
-  28% {
+  22% {
     text-shadow:
-      3px 0 rgb(255 20 100 / 0.85),
-      -2px 0 rgb(0 210 230 / 0.85);
+      4px 0 rgb(255 20 100 / 0.9),
+      -4px 0 rgb(0 210 230 / 0.9),
+      0 1px rgb(255 230 40 / 0.28);
+    filter: blur(1.1px);
   }
-  48% {
+  40% {
     text-shadow:
-      -1px 0 rgb(255 40 120 / 0.55),
-      2px 0 rgb(0 210 230 / 0.55);
+      -3px 0 rgb(255 40 120 / 0.75),
+      3.5px 0 rgb(0 210 230 / 0.75);
+    filter: blur(0.7px);
   }
-  72% {
+  58% {
     text-shadow:
-      1.5px 0 rgb(255 30 110 / 0.4),
-      -1.5px 0 rgb(0 210 230 / 0.4);
+      2.5px 0 rgb(255 30 110 / 0.65),
+      -2.5px 0 rgb(0 210 230 / 0.65);
+    filter: blur(0.9px);
+  }
+  78% {
+    text-shadow:
+      -1.8px 0 rgb(255 40 120 / 0.45),
+      1.8px 0 rgb(0 210 230 / 0.45);
+    filter: blur(0.4px);
   }
   100% {
     text-shadow:
-      -1px 0 rgb(255 40 120 / 0.22),
-      1px 0 rgb(0 210 230 / 0.22);
+      -1.2px 0 rgb(255 40 120 / 0.28),
+      1.2px 0 rgb(0 210 230 / 0.28);
+    filter: blur(0.2px);
   }
 }
 

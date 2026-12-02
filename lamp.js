@@ -75,16 +75,36 @@
     Walk arm delay stays STORY_READ_MS (later) — do not shorten.
   */
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
-  const SMEAR_MS_LITE = 4200; /* phone — short readable chromatic hit */
+  const SMEAR_MS_LITE = 14000; /* phone — longer chromatic+blur, silent */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
-  const SMEAR_HOLD_MS_LITE = 900;
+  const SMEAR_HOLD_MS_LITE = 2800;
   const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
-  const SMEAR_VISUAL_TAIL_MS_LITE = 1800;
+  const SMEAR_VISUAL_TAIL_MS_LITE = 3200;
 
   const isCompactViewport = () =>
     typeof window.matchMedia === "function" &&
     window.matchMedia("(max-width: 640px)").matches;
+
+  /* mobile without: NO sound — visual FX only (sway CSS, flash, HEY, smear) */
+  const muteAllMobileAudio = () => {
+    if (!isCompactViewport()) return;
+    [sway, clickFx, heyFx, dullWalkFx].forEach((a) => {
+      try {
+        a.muted = true;
+        a.volume = 0;
+        a.pause();
+      } catch (_) {}
+    });
+    if (filmVid) {
+      try {
+        filmVid.muted = true;
+        filmVid.volume = 0;
+      } catch (_) {}
+    }
+  };
+  muteAllMobileAudio();
+  window.addEventListener("resize", muteAllMobileAudio, { passive: true });
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -219,6 +239,7 @@
       .join("");
 
   const playHey = () => {
+    if (isCompactViewport()) return; /* mobile: HEY visual only */
     heyFx.currentTime = 0;
     heyFx.playbackRate = 0.72;
     const p = heyFx.play();
@@ -289,6 +310,7 @@
   };
 
   const playClickOnly = () => {
+    if (isCompactViewport()) return; /* mobile: mute all mp3 */
     clickFx.currentTime = 0;
     const p = clickFx.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
@@ -582,11 +604,12 @@
     void storyRoot.offsetWidth;
     if (lite) storyRoot.classList.add("is-smear-lite");
     storyRoot.classList.add("is-smearing");
-    startWalkLoop();
+    /* phone: chromatic/blur only — no walk audio */
+    if (!lite) startWalkLoop();
 
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      stopWalkFade(WALK_FADE_MS);
+      if (!lite) stopWalkFade(WALK_FADE_MS);
       /* soft residual after smear (not a mid-burst freeze) */
       if (storyRoot) storyRoot.classList.add("is-smear-out");
       smearTailTimer = window.setTimeout(() => {
@@ -606,7 +629,7 @@
           }
           scheduleNextSensoryBurst();
         }, tailMs);
-      }, WALK_FADE_MS + holdMs);
+      }, (lite ? 0 : WALK_FADE_MS) + holdMs);
     }, smearMs);
   };
 
@@ -1317,7 +1340,8 @@
   const fadeRange = () => Math.max(window.innerHeight * 0.9, 420);
 
   const updateSwayDistance = () => {
-    if (lit) {
+    /* mobile: mute sway audio; CSS lamp-call sway stays */
+    if (isCompactViewport() || lit) {
       sway.volume = 0;
       return;
     }
@@ -1357,6 +1381,10 @@
   };
 
   const tryPlaySway = () => {
+    if (isCompactViewport()) {
+      unlocked = true;
+      return; /* mobile: no sway mp3 */
+    }
     updateSwayDistance();
     const p = sway.play();
     if (p && typeof p.then === "function") {
@@ -1367,6 +1395,11 @@
   };
 
   const unlock = () => {
+    if (isCompactViewport()) {
+      unlocked = true;
+      muteAllMobileAudio();
+      return;
+    }
     if (unlocked && !sway.paused) return;
     tryPlaySway();
   };
