@@ -3224,12 +3224,13 @@ body::after {
   background: var(--flash, var(--flash-violet));
   mix-blend-mode: soft-light;
   opacity: 0;
-  transform: scale(1.02);
-  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--flash, var(--flash-violet)) 35%, transparent);
+  transform: scale(1);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--flash, var(--flash-violet)) 18%, transparent);
 }
 
 .has-photo-flash.is-flashing .photo-flash {
-  animation: photo-flash-burst 0.7s cubic-bezier(0.15, 0.8, 0.2, 1) forwards;
+  /* soft wash — no snap on/off */
+  animation: photo-flash-burst 1.55s cubic-bezier(0.33, 0.08, 0.25, 1) forwards;
 }
 
 .photo-hover-arrow {
@@ -3247,30 +3248,30 @@ body::after {
   opacity: 0;
   transform: translate3d(-0.35rem, 0.15rem, 0);
   transition:
-    opacity 0.28s ease,
-    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.55s ease,
+    transform 0.6s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
 .has-photo-flash.is-hover-flash .photo-hover-arrow {
-  opacity: 0.95;
+  opacity: 0.88;
   transform: translate3d(0, 0, 0);
 }
 
 @keyframes photo-flash-burst {
   0% {
     opacity: 0;
-    transform: scale(1.06);
   }
-  12% {
-    opacity: 1;
-    transform: scale(1);
+  28% {
+    opacity: 0.42;
   }
-  55% {
-    opacity: 0.55;
+  48% {
+    opacity: 0.5; /* peak — quieter than before */
+  }
+  72% {
+    opacity: 0.28;
   }
   100% {
     opacity: 0;
-    transform: scale(1);
   }
 }
 
