@@ -37,7 +37,7 @@
   height: 156px;
 }
 
-/* right-side → — bigger, points RIGHT; same curve/size; higher */
+/* right-side hover — vertical body, curve bent left, tip → ; higher */
 .page-with .with-arrow-up {
   align-self: start;
   justify-self: end;
@@ -50,10 +50,8 @@
 }
 
 .page-with .with-arrow-up svg {
-  width: 78px;
+  width: 90px;
   height: 156px;
-  transform: rotate(90deg) scaleX(-1);
-  transform-origin: center center;
 }
 
 .page-with .hero:has(.without-link:hover) .with-arrow-up,
