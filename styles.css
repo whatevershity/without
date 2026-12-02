@@ -3288,15 +3288,43 @@ body::after {
   color: rgb(245 245 245 / 0.48);
 }
 
-.kei-hair {
+.kei-hair-row {
+  position: relative;
   display: block;
   width: min(100%, 17.5rem);
-  height: 1px;
   margin: 0 0 0.95rem;
-  background: rgb(245 245 245 / 0.38);
   transform: rotate(-0.55deg) translateX(2px);
   transform-origin: left center;
+}
+
+.kei-hair {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  background: rgb(245 245 245 / 0.38);
   box-shadow: 0.5px 0 0 rgb(245 245 245 / 0.15);
+}
+
+/* few marks at RIGHT END of hairline, slightly above (ref skills-line-end-marks) */
+.kei-hair-marks {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  display: flex;
+  gap: 0.55rem;
+  margin-bottom: 0.2rem;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: rgb(245 245 245 / 0.32);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.kei-hair-mark {
+  display: inline-block;
 }
 
 .kei-label {
@@ -3327,20 +3355,6 @@ body::after {
 
 .kei-skills li {
   margin: 0;
-}
-
-.kei-skill-mark {
-  display: inline-block;
-  margin-left: 0.65em;
-  font-size: 0.88em;
-  letter-spacing: 0.1em;
-  color: rgb(245 245 245 / 0.26);
-  text-transform: none;
-  vertical-align: baseline;
-}
-
-.kei-skill-mark.is-lift {
-  transform: translateY(-0.35em);
 }
 
 /* 7) matt-pupa tick/stroke marks */
