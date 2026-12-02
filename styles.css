@@ -3879,14 +3879,26 @@ body::after {
     --status-value-w: calc(11ch + 0.6em);
   }
 
-  /* mobile without: no lamp (skip overload path) */
+  /* mobile without: no lamp gate — open like with */
   .page-without .lamp-switch,
   .page-without .hero-grid > .lamp-switch.place,
   .page-without .lit-shout,
-  .page-without .light-flood {
+  .page-without .light-flood,
+  .page-without .hero-grid > .apology {
     display: none !important;
     pointer-events: none !important;
     visibility: hidden !important;
+  }
+
+  /* adelka + Ok so visible in hero like with */
+  .page-without .hero-grid > .apology-photo.place {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .page-without .hero-grid > .ok-so.place {
+    opacity: 1;
+    visibility: visible;
   }
 
   /* adelka + apology — photo aligned with L/R margins */

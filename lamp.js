@@ -1429,7 +1429,7 @@
     setLit(isLitHash());
   });
 
-  /* mobile without: hide lamp path — jump to apology/story, silent FX */
+  /* mobile without: no lamp gate — open like with (adelka + Ok so + scrollable story) */
   if (isCompactViewport()) {
     try {
       if (location.hash === "#lit") {
@@ -1441,7 +1441,22 @@
     btn.setAttribute("aria-pressed", "false");
     btn.classList.remove("is-on");
     muteAllMobileAudio();
-    showApologyInstant();
+    lockLamp();
+    /* skip apology paragraph / shout — same hero as with */
+    if (apologyRoot) {
+      apologyRoot.classList.remove("is-on");
+      apologyRoot.setAttribute("aria-hidden", "true");
+    }
+    if (apologyLines) apologyLines.innerHTML = "";
+    if (shoutRoot) {
+      shoutRoot.classList.remove("is-settled", "is-exiting");
+      shoutRoot.setAttribute("aria-hidden", "true");
+    }
+    openApologyPhoto(true);
+    revealOkSo(0, true);
+    apologySettled = true;
+    /* story + later sections unlock for scroll (ghost entrances + silent smear) */
+    revealStory(false);
   } else {
     lit = isLitHash();
     btn.setAttribute("aria-pressed", lit ? "true" : "false");
