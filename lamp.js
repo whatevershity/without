@@ -70,10 +70,10 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  const SMEAR_MS = 8200; /* ~8s burst animation — structure locked */
+  const SMEAR_MS = 12500; /* longer 05 chromatic visual — look unchanged */
   const WALK_FADE_MS = 1400; /* fade walk out — never hard-cut */
-  /* ~3s more visual after walk fades + slower text return */
-  const SMEAR_VISUAL_TAIL_MS = 4500;
+  /* soft fade after burst — longer residual return */
+  const SMEAR_VISUAL_TAIL_MS = 6500;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";

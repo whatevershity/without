@@ -1582,19 +1582,19 @@ body::after {
 /*
   Sensory glitch — chromatic color smear on letters only (magenta/cyan),
   NO left-right rocking. Intensity fades out (no hard cut).
-  Duration stays 8s (matches SMEAR_MS / walk burst — timing untouched).
+  Longer visual (~12.5s) + soft fade after — look/keyframes unchanged.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  animation: story-sensory-smear 12.5s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
-/* after walk fades — slower text/visual return (no snap) */
+/* after burst — longer soft text/visual return (no snap) */
 .story-prose.is-smearing.is-smear-out .story-prose-inner {
   animation: none;
   text-shadow:
     -1.6px 0 rgb(255 40 120 / 0.22),
     1.6px 0 rgb(0 210 230 / 0.22);
-  transition: text-shadow 4.2s ease;
+  transition: text-shadow 6.5s ease;
 }
 
 .story-prose.is-smearing.is-smear-out.is-smear-gone .story-prose-inner {
