@@ -1651,18 +1651,25 @@ body::after {
       -4px 0 rgb(0 210 230 / 0.48),
       1px 1px rgb(90 255 120 / 0.22);
   }
+  /* stay with walk steps — do NOT die before audio; soft fade via is-smear-gone */
   80% {
     text-shadow:
-      -2.5px 0 rgb(255 40 120 / 0.28),
-      2.5px 0 rgb(0 210 230 / 0.28);
+      -4px 0 rgb(255 40 120 / 0.55),
+      4px 0 rgb(0 210 230 / 0.55),
+      1px 1px rgb(90 255 120 / 0.22);
   }
   90% {
     text-shadow:
-      -1.2px 0 rgb(255 40 120 / 0.12),
-      1.2px 0 rgb(0 210 230 / 0.12);
+      -5px 0 rgb(255 50 130 / 0.65),
+      6px 0 rgb(40 220 255 / 0.65),
+      0 2px rgb(255 230 60 / 0.28);
   }
   100% {
-    text-shadow: none;
+    text-shadow:
+      -5px 0 rgb(255 50 130 / 0.7),
+      6px 0 rgb(40 220 255 / 0.7),
+      0 2px rgb(255 230 60 / 0.32),
+      3px 0 rgb(180 60 255 / 0.28);
   }
 }
 

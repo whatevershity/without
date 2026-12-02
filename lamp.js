@@ -71,15 +71,16 @@
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
-    05 chromatic total ~18s (OBVIOUSLY longer):
-    ~8.2s shake+walk synced → walk fades → strong residual hold → soft fade.
-    Keyframe LOOK/colors unchanged.
+    05: tear LOCKED with walk steps (no quiet gap at end of keyframes).
+    Lock strong residual BEFORE animation dies (~4 beats), walk FADE only
+    (never hard-cut), then soft visual fade. Entrance IO untouched.
   */
-  const SMEAR_MS = 8200;
-  const WALK_FADE_MS = 1400;
-  const SMEAR_HOLD_MS = 5500; /* residual AFTER walk fade finishes */
+  const SMEAR_MS = 8200; /* walk + tear together */
+  /* lock residual before keyframe quiet zone (~65% of 8s) */
+  const SMEAR_LOCK_MS = 5200;
+  const WALK_FADE_MS = 2400; /* fade ~4 heavy steps — never cut */
+  const SMEAR_HOLD_MS = 4500; /* residual after walk fade done */
   const SMEAR_VISUAL_TAIL_MS = 4200; /* soft fade to clear */
-  /* 8.2 + 1.4 + 5.5 + 4.2 ≈ 19.3s wall; visible chromatic ~18s */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -540,8 +541,8 @@
   };
 
   /*
-    Burst cadence (AGENTS): ~8s smear / ~30s gap — structure locked.
-    Walk FADES at end (no hard-cut). Visual lingers ~3s+ after walk fades.
+    Burst: tear with every walk step → walk FADE → residual → soft fade.
+    Never hard-cut walk. Never let visual die while steps still play.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
@@ -558,22 +559,34 @@
     /* shake/tear + walk together */
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
+
+    /* before keyframe quiet zone: lock strong residual — covers last steps */
+    walkCutTimer = window.setTimeout(() => {
+      walkCutTimer = 0;
+      if (!storyRoot || !storyRoot.classList.contains("is-smearing")) return;
+      storyRoot.classList.add("is-smear-out");
+    }, SMEAR_LOCK_MS);
+
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      /* walk fades first — visual stays (hold residual) */
+      /* FADE walk only — never cut */
       stopWalkFade(WALK_FADE_MS);
-      storyRoot.classList.add("is-smear-out");
-      /* chromatic OUTLASTS walk by ~3–5s, then soft fade */
+      if (storyRoot) storyRoot.classList.add("is-smear-out");
+      /* hold residual after fade, then soft visual fade */
       smearTailTimer = window.setTimeout(() => {
-        void storyRoot.offsetWidth;
-        storyRoot.classList.add("is-smear-gone");
+        if (storyRoot) {
+          void storyRoot.offsetWidth;
+          storyRoot.classList.add("is-smear-gone");
+        }
         smearTailTimer = window.setTimeout(() => {
           smearTailTimer = 0;
-          storyRoot.classList.remove(
-            "is-smearing",
-            "is-smear-out",
-            "is-smear-gone"
-          );
+          if (storyRoot) {
+            storyRoot.classList.remove(
+              "is-smearing",
+              "is-smear-out",
+              "is-smear-gone"
+            );
+          }
           scheduleNextSensoryBurst();
         }, SMEAR_VISUAL_TAIL_MS);
       }, WALK_FADE_MS + SMEAR_HOLD_MS);
@@ -589,7 +602,8 @@
     if (storyRoot) {
       storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     }
-    stopWalkHard();
+    /* ALWAYS fade — never hard-cut walk */
+    stopWalkFade(Math.min(900, WALK_FADE_MS));
   };
 
   /*
