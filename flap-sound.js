@@ -15,7 +15,8 @@
   /*
     Web Audio buffer = snappy (bez lag HTMLAudio seek).
     Nie ruszamy locked splitflap.js — tylko dźwięk.
-    CC0: ngruber “Split Flap Display” Freesound #261244 (louder trim).
+    Short klap-klap (~0.23s) — not the long flap loop.
+    CC0: ngruber “Split Flap Display” Freesound #261244 (onset trim).
   */
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null;
@@ -24,9 +25,11 @@
   let activeSrc = null;
   let activeGain = null;
   let playTimer = 0;
-  const FALLBACK_VOL = 0.78; /* louder klap-klap */
+  const FALLBACK_VOL = 0.82;
   const RATE = 1.0;
-  const START_DELAY_MS = 18;
+  /* hard cap even if asset grows — single quick klap-klap */
+  const MAX_PLAY_S = 0.28;
+  const START_DELAY_MS = 12;
 
   const ensureCtx = () => {
     if (!AC) return null;
@@ -88,9 +91,9 @@
           const t = ctx ? ctx.currentTime : 0;
           activeGain.gain.cancelScheduledValues(t);
           activeGain.gain.setValueAtTime(activeGain.gain.value, t);
-          activeGain.gain.linearRampToValueAtTime(0.0001, t + 0.04);
+          activeGain.gain.linearRampToValueAtTime(0.0001, t + 0.03);
         }
-        activeSrc.stop(ctx ? ctx.currentTime + 0.05 : 0);
+        activeSrc.stop(ctx ? ctx.currentTime + 0.04 : 0);
       } catch (_) {}
       activeSrc = null;
       activeGain = null;
@@ -109,6 +112,13 @@
     htmlFlaps.volume = FALLBACK_VOL;
     const p = htmlFlaps.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
+    /* stop after short klap-klap — never let long tail play */
+    window.setTimeout(() => {
+      try {
+        htmlFlaps.pause();
+        htmlFlaps.currentTime = 0;
+      } catch (_) {}
+    }, Math.round(MAX_PLAY_S * 1000));
   };
 
   const playFlaps = () => {
@@ -134,7 +144,8 @@
                 activeGain = null;
               }
             };
-            src.start(0);
+            const dur = Math.min(MAX_PLAY_S, buffer.duration || MAX_PLAY_S);
+            src.start(0, 0, dur);
             return;
           } catch (_) {}
         }

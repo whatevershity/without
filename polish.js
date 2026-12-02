@@ -205,7 +205,7 @@
       frame.classList.add("is-rgb-hover");
     };
     const hideRgb = () => {
-      /* soft fade-out — CSS opacity + transform; large photos linger longer */
+      /* soft return-to-self — large cat/photos linger longer */
       frame.classList.add("is-rgb-leaving");
       frame.classList.remove("is-rgb-hover");
       layers.forEach((ch) => {
@@ -213,7 +213,7 @@
         ch.style.removeProperty("opacity");
         ch.style.setProperty("transform", "translate3d(0, 0, 0)", "important");
       });
-      const ms = isLarge ? 1100 : 560;
+      const ms = isLarge ? 2700 : 560;
       leaveTimer = window.setTimeout(() => {
         leaveTimer = 0;
         frame.classList.remove("is-rgb-leaving");
@@ -231,8 +231,8 @@
   });
 
   /*
-    Entire footer: number-scramble → settle (studio, contact, skills, marks, mail).
-    Mail resolves to adelajda@zohomail.eu — clearly spinning / visible.
+    Mail-only digit scramble → adelajda@zohomail.eu (~15s).
+    Rest of footer keeps delicate fonts — no whole-footer scramble.
   */
   const footRoot = document.querySelector(".site-foot");
   const mailLink = document.querySelector(".foot-mail");
@@ -242,86 +242,50 @@
     let done = false;
     let started = false;
 
-    const targets = [];
-    const pushTarget = (el, finalText, opts = {}) => {
-      if (!el) return;
-      const final = finalText != null ? String(finalText) : el.textContent.trim();
-      if (!final) return;
-      targets.push({
-        el,
-        final,
-        keep: opts.keep || /[@./\s]/,
-        mail: !!opts.mail,
-      });
-    };
-
-    pushTarget(document.querySelector(".foot-studio"), "WHATEVE.STUDIO");
-    pushTarget(document.querySelector(".foot-contact-label"), "contact");
-    pushTarget(document.querySelector(".kei-block > .kei-label"), "skills");
-    document.querySelectorAll(".site-foot .kei-hair-mark").forEach((el) => {
-      pushTarget(el, el.textContent.trim() || "/////");
-    });
-    document.querySelectorAll(".kei-skills li").forEach((el) => {
-      pushTarget(el, el.textContent.trim());
-    });
-    pushTarget(scrambleEl, MAIL, { mail: true, keep: /[@.]/ });
-
-    const digitize = (text, keepRe) => {
+    const idleDigits = () => {
       let s = "";
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        s += keepRe.test(c) ? c : chars[(Math.random() * 10) | 0];
+      for (let i = 0; i < MAIL.length; i++) {
+        const c = MAIL[i];
+        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
       }
-      return s;
+      scrambleEl.textContent = s;
     };
-
-    targets.forEach((t) => {
-      t.el.textContent = digitize(t.final, t.keep);
-      t.el.classList.add("foot-scramble-target");
-    });
-    footRoot.classList.add("is-foot-idle");
+    idleDigits();
 
     const settle = () => {
       if (done) return;
       done = true;
-      targets.forEach((t) => {
-        t.el.textContent = t.final;
-        t.el.classList.add("is-settled");
-      });
+      scrambleEl.textContent = MAIL;
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
       mailLink.setAttribute("href", `mailto:${MAIL}`);
-      footRoot.classList.remove("is-foot-scrambling");
-      footRoot.classList.add("is-foot-settled");
+      mailLink.classList.remove("is-scrambling");
     };
 
     const run = () => {
       if (done || started) return;
       started = true;
-      footRoot.classList.add("is-foot-scrambling");
-      footRoot.classList.remove("is-foot-idle");
       mailLink.classList.add("is-scrambling");
       if (reduce) {
         settle();
         return;
       }
+      const target = MAIL;
+      const len = target.length;
       let step = 0;
-      /* ~5.5s clear spin → settle (visible digit race) */
-      const total = 330;
+      /* ~15s Attanasio scramble at ~60fps */
+      const total = 900;
       const tick = () => {
         if (done) return;
         step += 1;
-        targets.forEach((t) => {
-          const len = t.final.length;
-          let out = "";
-          for (let i = 0; i < len; i++) {
-            const revealAt = 50 + i * 12;
-            if (step >= revealAt) out += t.final[i];
-            else if (t.keep.test(t.final[i])) out += t.final[i];
-            else out += chars[(Math.random() * 10) | 0];
-          }
-          t.el.textContent = out;
-        });
+        let out = "";
+        for (let i = 0; i < len; i++) {
+          const revealAt = 200 + i * 28;
+          if (step >= revealAt) out += target[i];
+          else if (target[i] === "@" || target[i] === ".") out += target[i];
+          else out += chars[(Math.random() * 10) | 0];
+        }
+        scrambleEl.textContent = out;
         if (step >= total) settle();
         else requestAnimationFrame(tick);
       };
@@ -330,16 +294,17 @@
 
     const fio = new IntersectionObserver(
       (ents) => {
-        const hit = ents.find(
-          (e) => e.isIntersecting && e.intersectionRatio >= 0.1
-        );
+        const hit = ents.find((e) => {
+          if (!e.isIntersecting || e.intersectionRatio < 0.35) return false;
+          return e.boundingClientRect.top < window.innerHeight * 0.6;
+        });
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.1, 0.2, 0.35],
-        rootMargin: "0px 0px -5% 0px",
+        threshold: [0, 0.25, 0.35, 0.5, 0.65],
+        rootMargin: "0px 0px -12% 0px",
       }
     );
     fio.observe(footRoot);

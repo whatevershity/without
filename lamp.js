@@ -70,10 +70,10 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  const SMEAR_MS = 8200; /* ~8s visual burst — structure locked */
-  /* hard-cut walk early (≤ visual); prefer cut sound over breaking smear look */
-  const WALK_CUT_MS = 5200;
-  const SMEAR_VISUAL_TAIL_MS = 1600;
+  const SMEAR_MS = 8200; /* ~8s burst animation — structure locked */
+  const WALK_FADE_MS = 1400; /* fade walk out — never hard-cut */
+  /* ~3s more visual after walk fades + slower text return */
+  const SMEAR_VISUAL_TAIL_MS = 4500;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -151,8 +151,16 @@
     if (p && typeof p.catch === "function") p.catch(() => {});
   };
 
-  /* hard stop with visual end — no audio after smear (~8s burst unchanged) */
-  const stopWalkFade = () => {
+  /* soft fade out (leave-section uses short fade); never hard-cut mid-burst */
+  const stopWalkFade = (ms = WALK_FADE_MS) => {
+    if (!walkActive && dullWalkFx.paused) {
+      clearWalkFade();
+      return;
+    }
+    fadeWalkTo(0, Math.max(120, ms));
+  };
+
+  const stopWalkHard = () => {
     clearWalkFade();
     try {
       dullWalkFx.pause();
@@ -498,8 +506,8 @@
   };
 
   /*
-    Burst cadence (AGENTS): ~8s visual / ~30s gap — structure locked.
-    Walk hard-cuts early (WALK_CUT_MS) so audio ≤ visual; smear CSS untouched.
+    Burst cadence (AGENTS): ~8s smear / ~30s gap — structure locked.
+    Walk FADES at end (no hard-cut). Visual lingers ~3s+ after walk fades.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
@@ -515,18 +523,15 @@
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
-    /* cut walk early — do not outlast visual */
-    walkCutTimer = window.setTimeout(() => {
-      walkCutTimer = 0;
-      stopWalkFade();
-    }, WALK_CUT_MS);
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      stopWalkFade();
-      /* soft residual fade after 8s animation (no snap) */
+      /* fade walk — never hard-cut */
+      stopWalkFade(WALK_FADE_MS);
+      /* slower text/visual return; +~3s after walk fades */
       storyRoot.classList.add("is-smear-out");
       void storyRoot.offsetWidth;
       storyRoot.classList.add("is-smear-gone");
+      const visualHold = WALK_FADE_MS + SMEAR_VISUAL_TAIL_MS;
       smearTailTimer = window.setTimeout(() => {
         smearTailTimer = 0;
         storyRoot.classList.remove(
@@ -535,7 +540,7 @@
           "is-smear-gone"
         );
         scheduleNextSensoryBurst();
-      }, SMEAR_VISUAL_TAIL_MS);
+      }, visualHold);
     }, SMEAR_MS);
   };
 
@@ -544,7 +549,7 @@
     if (storyRoot) {
       storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     }
-    stopWalkFade();
+    stopWalkHard();
   };
 
   /* sensory: 5s od wejścia w sekcję (osobno od wejścia liter) */
