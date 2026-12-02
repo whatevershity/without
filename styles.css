@@ -1582,25 +1582,29 @@ body::after {
 /*
   Sensory glitch — chromatic color smear on letters only (magenta/cyan),
   NO left-right rocking. Keyframe LOOK/colors locked.
-  ~8s shake WITH walk → hold residual (outlasts walk) → soft fade.
+  ~8s shake WITH walk → OBVIOUS residual hold (outlasts walk) → soft fade.
+  Total visual ~15–18s+. cache: chrom18
 */
 .story-prose.is-smearing .story-prose-inner {
   animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
 }
 
-/* after walk fades — hold residual chromatic (outlasts walk) */
+/* after walk fades — STRONG residual (same palette; must stay clearly visible) */
 .story-prose.is-smearing.is-smear-out .story-prose-inner {
-  animation: none;
+  animation: none !important;
+  filter: none;
   text-shadow:
-    -2.2px 0 rgb(255 40 120 / 0.32),
-    2.2px 0 rgb(0 210 230 / 0.32);
-  transition: text-shadow 0s;
+    -5px 0 rgb(255 50 130 / 0.7),
+    6px 0 rgb(40 220 255 / 0.7),
+    0 2px rgb(255 230 60 / 0.32),
+    3px 0 rgb(180 60 255 / 0.28) !important;
+  transition: text-shadow 0s !important;
 }
 
-/* then soft fade to clear — no snap */
+/* then soft fade to clear over several seconds — no snap */
 .story-prose.is-smearing.is-smear-out.is-smear-gone .story-prose-inner {
-  text-shadow: none;
-  transition: text-shadow 5s ease;
+  text-shadow: none !important;
+  transition: text-shadow 4.2s ease !important;
 }
 
 @keyframes story-sensory-smear {

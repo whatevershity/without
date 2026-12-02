@@ -70,12 +70,16 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  /* active shake/tear LOCKED with walk (~8s) — look/keyframes unchanged */
+  /*
+    05 chromatic total ~18s (OBVIOUSLY longer):
+    ~8.2s shake+walk synced → walk fades → strong residual hold → soft fade.
+    Keyframe LOOK/colors unchanged.
+  */
   const SMEAR_MS = 8200;
-  const WALK_FADE_MS = 1400; /* fade walk out — never hard-cut */
-  /* visual OUTLASTS walk: hold residual chromatic after walk fades */
-  const SMEAR_HOLD_MS = 4000; /* +3–5s chromatic after walk */
-  const SMEAR_VISUAL_TAIL_MS = 5000; /* then soft fade to clear */
+  const WALK_FADE_MS = 1400;
+  const SMEAR_HOLD_MS = 5500; /* residual AFTER walk fade finishes */
+  const SMEAR_VISUAL_TAIL_MS = 4200; /* soft fade to clear */
+  /* 8.2 + 1.4 + 5.5 + 4.2 ≈ 19.3s wall; visible chromatic ~18s */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
