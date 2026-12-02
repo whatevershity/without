@@ -3815,7 +3815,7 @@ body::after {
     --gutter: 8px;
     --tile-w: 1.05em;
     --tile-h: 1.1em;
-    --status-stagger: 160ms;
+    --status-stagger: 90ms;
   }
 
   /*
@@ -4112,36 +4112,55 @@ body::after {
     flex-direction: column;
   }
 
-  /* phone FX — longer chromatic + blur (silent; no walk) */
+  /*
+    phone FX — faster, louder chromatic on the walking paragraphs
+    (not only the wrapper; ghost layers can mute parent text-shadow).
+    Silent; no walk audio.
+  */
   .story-prose.is-smearing.is-smear-lite .story-prose-inner {
-    animation: story-sensory-smear-phone 14s cubic-bezier(0.22, 0.08, 0.18, 1) 1
-      forwards;
+    animation: none;
   }
 
-  .story-prose.is-smearing.is-smear-lite.is-smear-out .story-prose-inner {
+  .story-prose.is-smearing.is-smear-lite .story-prose-inner > p {
+    animation: story-sensory-smear-phone 6.2s cubic-bezier(0.18, 0.06, 0.2, 1) 1
+      forwards;
+    will-change: text-shadow, filter, transform;
+  }
+
+  .story-prose.is-smearing.is-smear-lite.is-smear-out .story-prose-inner > p {
+    animation: none;
     text-shadow:
-      -1.4px 0 rgb(255 40 120 / 0.28),
-      1.4px 0 rgb(0 210 230 / 0.28);
-    filter: blur(0.35px);
+      -2px 0 rgb(255 40 120 / 0.34),
+      2px 0 rgb(0 210 230 / 0.34);
+    filter: blur(0.3px);
+    transform: none;
   }
 
   .story-prose.is-smearing.is-smear-lite.is-smear-out.is-smear-gone
-    .story-prose-inner {
+    .story-prose-inner > p {
+    text-shadow: none;
     filter: none;
+    transform: none;
     transition:
-      text-shadow 3.2s ease,
-      filter 3.2s ease;
+      text-shadow 1.4s ease,
+      filter 1.4s ease;
   }
 
-  /* ghost entrances: less blur, shorter settle on phone */
+  /* ghost entrances: snappier settle on phone */
   .story-shot.is-open,
-  .joke-shot.is-open {
-    animation-duration: 0.38s;
+  .joke-shot.is-open,
+  .joke-strip-copy > *.is-open,
+  .story-prose .story-meta.is-open,
+  .story-prose-inner > p.is-open,
+  .dj-prose > .dj-meta.is-open,
+  .dj-prose > .dj-prose-inner.is-open,
+  .dj-prose > .dj-photo.is-open {
+    animation-duration: 0.28s;
   }
 
   .story-shot,
   .joke-shot {
-    filter: blur(3px);
+    filter: blur(2px);
   }
 
   .story-shot.is-open.is-settled,
@@ -4190,48 +4209,58 @@ body::after {
   }
 }
 
-/* phone-native: longer chromatic + soft blur (readable, no walk sync) */
+/* phone-native: faster chromatic — hard hit early, readable, no walk sync */
 @keyframes story-sensory-smear-phone {
   0% {
     text-shadow: none;
     filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
-  8% {
+  5% {
     text-shadow:
-      -2.5px 0 rgb(255 40 120 / 0.82),
-      2.5px 0 rgb(0 220 240 / 0.82);
-    filter: blur(0.6px);
+      -5px 0 rgb(255 40 120 / 0.95),
+      5px 0 rgb(0 220 240 / 0.95),
+      0 1px rgb(255 230 40 / 0.4);
+    filter: blur(0.85px);
+    transform: translate3d(-1px, 0, 0);
   }
-  22% {
+  14% {
     text-shadow:
-      4px 0 rgb(255 20 100 / 0.9),
-      -4px 0 rgb(0 210 230 / 0.9),
-      0 1px rgb(255 230 40 / 0.28);
-    filter: blur(1.1px);
+      8px 0 rgb(255 20 100 / 0.98),
+      -9px 0 rgb(0 210 230 / 0.98),
+      2px 1px rgb(80 255 120 / 0.42),
+      -2px 0 rgb(255 140 40 / 0.35);
+    filter: blur(1.35px);
+    transform: translate3d(1px, 0.5px, 0);
   }
-  40% {
+  28% {
     text-shadow:
-      -3px 0 rgb(255 40 120 / 0.75),
-      3.5px 0 rgb(0 210 230 / 0.75);
+      -7px 0 rgb(255 30 110 / 0.92),
+      8px 0 rgb(0 230 255 / 0.92),
+      0 -2px rgb(255 220 50 / 0.38);
+    filter: blur(1px);
+    transform: translate3d(-1px, 0, 0);
+  }
+  46% {
+    text-shadow:
+      5px 0 rgb(255 40 120 / 0.78),
+      -6px 0 rgb(0 210 230 / 0.78);
     filter: blur(0.7px);
+    transform: translate3d(0.5px, 0, 0);
   }
-  58% {
+  68% {
     text-shadow:
-      2.5px 0 rgb(255 30 110 / 0.65),
-      -2.5px 0 rgb(0 210 230 / 0.65);
-    filter: blur(0.9px);
-  }
-  78% {
-    text-shadow:
-      -1.8px 0 rgb(255 40 120 / 0.45),
-      1.8px 0 rgb(0 210 230 / 0.45);
-    filter: blur(0.4px);
+      -3.5px 0 rgb(255 40 120 / 0.55),
+      3.5px 0 rgb(0 210 230 / 0.55);
+    filter: blur(0.45px);
+    transform: translate3d(0, 0, 0);
   }
   100% {
     text-shadow:
-      -1.2px 0 rgb(255 40 120 / 0.28),
-      1.2px 0 rgb(0 210 230 / 0.28);
+      -1.6px 0 rgb(255 40 120 / 0.3),
+      1.6px 0 rgb(0 210 230 / 0.3);
     filter: blur(0.2px);
+    transform: translate3d(0, 0, 0);
   }
 }
 

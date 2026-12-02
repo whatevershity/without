@@ -72,21 +72,22 @@
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
     05: pre-loop chromatic look (8s keyframes ×2 ≈ 16s). Soft walk + soft visual fade.
-    Walk arm delay stays STORY_READ_MS (later) — do not shorten.
+    Desktop arm delay stays STORY_READ_MS (later). Phone: sooner + faster silent smear.
   */
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
-  const SMEAR_MS_LITE = 14000; /* phone — longer chromatic+blur, silent */
+  const SMEAR_MS_LITE = 6200; /* phone — punchy chromatic+blur, silent, faster */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
-  const SMEAR_HOLD_MS_LITE = 2800;
+  const SMEAR_HOLD_MS_LITE = 900;
   const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
-  const SMEAR_VISUAL_TAIL_MS_LITE = 3200;
+  const SMEAR_VISUAL_TAIL_MS_LITE = 1400;
 
   const isCompactViewport = () =>
     typeof window.matchMedia === "function" &&
     window.matchMedia("(max-width: 640px)").matches;
 
   const SENSORY_GAP_MS = 30000;
+  const SENSORY_GAP_MS_PHONE = 11000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
   dullWalkFx.loop = true;
@@ -412,9 +413,17 @@
 
   /* shared section entrance — same ghost strip/stagger as section “one” */
   const STORY_SHOT_STAGGER_MS = 90;
+  const STORY_SHOT_STAGGER_MS_PHONE = 36;
   const GHOST_SETTLE_MS = 680;
+  const GHOST_SETTLE_MS_PHONE = 280;
 
   const openGhostStagger = (bits, instant = false) => {
+    const stagger = isCompactViewport()
+      ? STORY_SHOT_STAGGER_MS_PHONE
+      : STORY_SHOT_STAGGER_MS;
+    const settle = isCompactViewport()
+      ? GHOST_SETTLE_MS_PHONE
+      : GHOST_SETTLE_MS;
     bits.forEach((el, index) => {
       if (!el) return;
       if (instant) {
@@ -427,8 +436,8 @@
         el.classList.add("is-open");
         window.setTimeout(() => {
           el.classList.add("is-settled");
-        }, GHOST_SETTLE_MS);
-      }, index * STORY_SHOT_STAGGER_MS);
+        }, settle);
+      }, index * stagger);
     });
   };
 
@@ -542,8 +551,9 @@
   let storyReadArmed = false;
   let storySenseArmTimer = 0;
   let storyLeaveTimer = 0;
-  /* 5s na czytanie od wejścia w sekcję story (05 chromatic) — LOCKED later delay */
+  /* 5s na czytanie (desktop). Phone: fire much sooner so smear is actually seen. */
   const STORY_READ_MS = 5000;
+  const STORY_READ_MS_PHONE = 1100;
 
   const clearStorySenseArm = () => {
     if (storySenseArmTimer) window.clearTimeout(storySenseArmTimer);
@@ -559,10 +569,11 @@
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     sensoryGapTimer = 0;
     if (!inStorySection) return;
+    const gap = isCompactViewport() ? SENSORY_GAP_MS_PHONE : SENSORY_GAP_MS;
     sensoryGapTimer = window.setTimeout(() => {
       sensoryGapTimer = 0;
       if (inStorySection) playSensoryBurst();
-    }, SENSORY_GAP_MS);
+    }, gap);
   };
 
   const armSensoryOnEnter = (delayMs = STORY_READ_MS) => {
@@ -660,9 +671,9 @@
   };
 
   /*
-    sensory/chromatic 05: ALWAYS fire when 05 owns the viewport
-    (incl. near big photos). Tall-section safe (visible-px, not ratio).
-    Still gated vs 04 bleed. Look/duration untouched.
+    sensory/chromatic 05: fire when walking text is on screen.
+    Desktop also arms near big photos (side-by-side). Phone stacks
+    photos UNDER text — never arm from photos alone or smear is invisible.
   */
   const bindStorySectionSense = () => {
     if (!storyRoot || storyScrollBound) return;
@@ -673,6 +684,7 @@
     if (reduce) return;
 
     const shotsRoot = storyRoot.querySelector(".story-shots");
+    const proseInner = storyRoot.querySelector(".story-prose-inner");
 
     /* visible coverage — ratio fails on tall 05 near photos */
     const visiblePx = (rect) => {
@@ -680,16 +692,30 @@
       return Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
     };
 
+    /* phone: chromatic only while sec05 walking copy is actually readable */
+    const textInView = () => {
+      if (!proseInner) return false;
+      const r = proseInner.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const vis = visiblePx(r);
+      return (
+        vis >= Math.min(100, vh * 0.16) &&
+        r.top < vh * 0.82 &&
+        r.bottom > vh * 0.14
+      );
+    };
+
     const sectionOwnsView = (rect) => {
+      if (isCompactViewport()) return textInView();
       const vh = window.innerHeight || 1;
       const vis = visiblePx(rect);
       /* enough of viewport filled by 05; top not still a bottom-edge peek */
       return vis >= vh * 0.38 && rect.top < vh * 0.62;
     };
 
-    /* near big photos — ensure chromatic arms even if section top is far above */
+    /* near big photos — desktop only (side-by-side keeps text visible) */
     const photoAreaInView = () => {
-      if (!shotsRoot) return false;
+      if (isCompactViewport() || !shotsRoot) return false;
       const r = shotsRoot.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const vis = visiblePx(r);
@@ -705,9 +731,11 @@
             scheduleNextSensoryBurst();
           }
         }
-        /* always later read delay — never shorten near photos */
         if (!storySmearStarted) {
-          armSensoryOnEnter(STORY_READ_MS);
+          const readMs = isCompactViewport()
+            ? STORY_READ_MS_PHONE
+            : STORY_READ_MS;
+          armSensoryOnEnter(readMs);
         }
         return;
       }
@@ -722,7 +750,7 @@
         if (sectionOwnsView(r) || photoAreaInView()) return;
         inStorySection = false;
         leaveStorySection();
-      }, 420);
+      }, isCompactViewport() ? 220 : 420);
     };
 
     const syncSense = () => {
@@ -737,12 +765,15 @@
       {
         /* dense thresholds — tall section needs many steps */
         threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.65, 0.8, 1],
-        /* mild inset — blocks 04 bleed, still catches photo zone */
-        rootMargin: "-10% 0px -12% 0px",
+        /* phone: little inset so walking text arms early; desktop keeps anti-bleed */
+        rootMargin: isCompactViewport()
+          ? "-4% 0px -6% 0px"
+          : "-10% 0px -12% 0px",
       }
     );
     io.observe(storyRoot);
-    if (shotsRoot) io.observe(shotsRoot);
+    if (proseInner) io.observe(proseInner);
+    if (shotsRoot && !isCompactViewport()) io.observe(shotsRoot);
 
     window.addEventListener("scroll", syncSense, { passive: true });
     window.addEventListener("resize", syncSense);
@@ -1132,8 +1163,13 @@
       return;
     }
 
-    const ghostEnd =
-      Math.max(0, bits.length - 1) * STORY_SHOT_STAGGER_MS + GHOST_SETTLE_MS;
+    const stagger = isCompactViewport()
+      ? STORY_SHOT_STAGGER_MS_PHONE
+      : STORY_SHOT_STAGGER_MS;
+    const settle = isCompactViewport()
+      ? GHOST_SETTLE_MS_PHONE
+      : GHOST_SETTLE_MS;
+    const ghostEnd = Math.max(0, bits.length - 1) * stagger + settle;
     wordTimers.push(
       window.setTimeout(() => {
         if (
@@ -1145,7 +1181,7 @@
             .querySelector(".story-glitch-line")
             .classList.add("is-glitch");
         }
-      }, ghostEnd + 120)
+      }, ghostEnd + (isCompactViewport() ? 40 : 120))
     );
   };
 
