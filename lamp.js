@@ -71,15 +71,11 @@
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
-    05: tear/shake MOVES through ALL walk steps + residual — never freeze.
-    Soft fade walk; soft fade visual ONLY at end. Entrance untouched.
+    05: ORIGINAL 8s smear pace + keyframes (no residual/out locks).
+    Soft walk fade only. Entrance untouched.
   */
-  const SMEAR_MS = 8200; /* walk + moving tear together */
-  const WALK_FADE_MS = 2400; /* fade walk — never cut */
-  const SMEAR_HOLD_MS = 4500; /* keep moving tear after walk fades */
-  const SMEAR_VISUAL_TAIL_MS = 4200; /* soft fade to clear — only freeze here */
-  /* CSS anim must cover walk+fade+hold (no mid-burst is-smear-out freeze) */
-  const SMEAR_ACTIVE_MS = SMEAR_MS + WALK_FADE_MS + SMEAR_HOLD_MS;
+  const SMEAR_MS = 8200; /* matches CSS 8s story-sensory-smear */
+  const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -540,8 +536,8 @@
   };
 
   /*
-    Burst: moving tear through walk + residual → soft fade ONLY at end.
-    Never freeze mid-burst. Never hard-cut walk.
+    Burst: original 8s smear + walk → soft walk fade → clear → ~30s gap.
+    No is-smear-out / residual locks. Never hard-cut walk.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
@@ -553,32 +549,21 @@
     sensoryGapTimer = 0;
     smearTailTimer = 0;
     walkCutTimer = 0;
-    storyRoot.classList.remove("is-smearing", "is-smear-gone");
+    storyRoot.classList.remove("is-smearing");
     void storyRoot.offsetWidth;
-    /* shake/tear + walk — keep anim running (no static lock) */
+    /* original pace smear + walk together */
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
-
-    /* soft-fade walk; tear KEEPS moving through residual */
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
       stopWalkFade(WALK_FADE_MS);
-    }, SMEAR_MS);
-
-    /* soft fade visual ONLY after full active tear window */
-    smearTailTimer = window.setTimeout(() => {
-      if (storyRoot) {
-        void storyRoot.offsetWidth;
-        storyRoot.classList.add("is-smear-gone");
-      }
+      /* keyframes already ease to none — drop class after fade settles */
       smearTailTimer = window.setTimeout(() => {
         smearTailTimer = 0;
-        if (storyRoot) {
-          storyRoot.classList.remove("is-smearing", "is-smear-gone");
-        }
+        if (storyRoot) storyRoot.classList.remove("is-smearing");
         scheduleNextSensoryBurst();
-      }, SMEAR_VISUAL_TAIL_MS);
-    }, SMEAR_ACTIVE_MS);
+      }, WALK_FADE_MS + 200);
+    }, SMEAR_MS);
   };
 
   const leaveStorySection = () => {
@@ -588,7 +573,7 @@
     /* if chromatic never fired, allow re-arm next enter */
     if (!storySmearStarted) storyReadArmed = false;
     if (storyRoot) {
-      storyRoot.classList.remove("is-smearing", "is-smear-gone");
+      storyRoot.classList.remove("is-smearing");
     }
     /* ALWAYS fade — never hard-cut walk */
     stopWalkFade(Math.min(900, WALK_FADE_MS));
