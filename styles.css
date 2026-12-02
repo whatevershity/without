@@ -3441,16 +3441,6 @@ body::after {
   border-top: 0;
 }
 
-.site-foot::before {
-  content: "";
-  grid-column: 1 / -1;
-  width: min(100%, 22rem);
-  height: 1px;
-  background: rgb(245 245 245 / 0.28);
-  transform: rotate(-0.4deg);
-  margin-bottom: 0.25rem;
-}
-
 .foot-mail-block {
   grid-column: 1 / span 6;
   display: flex;
@@ -3458,6 +3448,15 @@ body::after {
   align-items: flex-start;
   gap: 0;
   min-width: 0;
+}
+
+.foot-mail-block .foot-contact-hair {
+  width: min(100%, 22rem);
+  margin: 0 0 1.15rem;
+}
+
+.foot-mail-block .foot-studio {
+  margin-top: 0.15rem;
 }
 
 .foot-studio {
