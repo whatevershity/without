@@ -2772,8 +2772,44 @@ body::after {
   letter-spacing: 0.03em;
   text-transform: lowercase;
   color: rgb(245 245 245 / 0.58);
-  filter: blur(0.35px);
   text-align: left;
+}
+
+/*
+  Copy enters EXACTLY like .joke-shot — same ghost stagger / settle.
+  (No soft residual blur on the block; motion matches photos.)
+*/
+.joke-strip-copy > * {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(var(--gx, 0), var(--gy, 0), 0) scale(0.96);
+  will-change: transform, opacity, filter;
+}
+
+.joke-strip-copy > *:nth-child(1) {
+  --gx: 1.2rem;
+  --gy: 0.8rem;
+}
+
+.joke-strip-copy > *:nth-child(2) {
+  --gx: -1.4rem;
+  --gy: 1rem;
+}
+
+.joke-strip-copy > *:nth-child(3) {
+  --gx: 1.6rem;
+  --gy: 1.2rem;
+}
+
+.joke-strip-copy > *.is-open {
+  animation: story-shot-ghost 0.55s cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
+}
+
+.joke-strip-copy > *.is-open.is-settled {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
 }
 
 .joke-strip-copy p {
@@ -2857,12 +2893,9 @@ body::after {
     transition: none;
   }
 
-  .joke-strip-copy {
-    filter: none;
-  }
-
   .joke-shot,
-  .joke-shot-ghost {
+  .joke-shot-ghost,
+  .joke-strip-copy > * {
     animation: none !important;
     transition: none !important;
     filter: none !important;

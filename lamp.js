@@ -398,21 +398,30 @@
   };
 
   /* sec “one” mirrored shots — separate from locked sec2 story shots */
-  const openJokeShots = (instant = false) => {
-    jokeShots.forEach((shot, index) => {
+  const jokeCopyBits = () =>
+    jokeRoot ? [...jokeRoot.querySelectorAll(".joke-strip-copy > *")] : [];
+
+  const openJokeBits = (bits, instant = false) => {
+    bits.forEach((el, index) => {
       if (instant) {
-        shot.classList.add("is-open", "is-settled");
+        el.classList.add("is-open", "is-settled");
         return;
       }
-      shot.classList.remove("is-open", "is-settled");
-      void shot.offsetWidth;
+      el.classList.remove("is-open", "is-settled");
+      void el.offsetWidth;
       window.setTimeout(() => {
-        shot.classList.add("is-open");
+        el.classList.add("is-open");
         window.setTimeout(() => {
-          shot.classList.add("is-settled");
+          el.classList.add("is-settled");
         }, 680);
       }, index * STORY_SHOT_STAGGER_MS);
     });
+  };
+
+  const openJokeShots = (instant = false) => {
+    openJokeBits(jokeShots, instant);
+    /* copy uses EXACT same strip/stagger as photos here */
+    openJokeBits(jokeCopyBits(), instant);
   };
 
   const hideApology = () => {
