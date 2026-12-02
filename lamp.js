@@ -71,10 +71,10 @@
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
   /*
-    05: pre-loop chromatic look (8s keyframes). Soft walk + soft visual fade.
+    05: pre-loop chromatic look (8s keyframes ×2 ≈ 16s). Soft walk + soft visual fade.
     Walk arm delay stays STORY_READ_MS (later) — do not shorten.
   */
-  const SMEAR_MS = 8200; /* matches CSS 8s story-sensory-smear */
+  const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
   const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
   const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */

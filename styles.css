@@ -1580,10 +1580,11 @@ body::after {
 }
 
 /*
-  Sensory glitch — pre-loop chromatic (8s cubic-bezier). Soft fade out only.
+  Sensory glitch — pre-loop chromatic (8s cubic-bezier ×2 ≈ 16s). Soft fade out only.
+  Same look/pace — only duration doubled.
 */
 .story-prose.is-smearing .story-prose-inner {
-  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) forwards;
+  animation: story-sensory-smear 8s cubic-bezier(0.22, 0.08, 0.18, 1) 2 forwards;
 }
 
 /* soft residual after smear ends — quiet hold, not a kitschy loop */
