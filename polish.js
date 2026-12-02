@@ -69,15 +69,8 @@
     ...document.querySelectorAll(".dj-photo-frame"),
   ];
 
-  const skipPhotoRgb =
-    (window.matchMedia &&
-      (window.matchMedia("(max-width: 640px)").matches ||
-        (window.matchMedia("(hover: none)").matches &&
-          window.matchMedia("(pointer: coarse)").matches))) ||
-    false;
-
+  /* mobile keeps RGB layers — CSS makes them static (no hover jank) */
   frames.forEach((frame, i) => {
-    if (skipPhotoRgb) return;
     if (frame.dataset.rgbReady === "1") return;
     frame.dataset.rgbReady = "1";
     const srcImg = frame.querySelector("img");

@@ -1429,10 +1429,25 @@
     setLit(isLitHash());
   });
 
-  lit = isLitHash();
-  btn.setAttribute("aria-pressed", lit ? "true" : "false");
-  btn.classList.toggle("is-on", lit);
-  document.body.classList.toggle("is-lit", lit);
-  updateSwayDistance();
-  if (lit) startShout();
+  /* mobile without: hide lamp path — jump to apology/story, silent FX */
+  if (isCompactViewport()) {
+    try {
+      if (location.hash === "#lit") {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    } catch (_) {}
+    lit = false;
+    document.body.classList.remove("is-lit");
+    btn.setAttribute("aria-pressed", "false");
+    btn.classList.remove("is-on");
+    muteAllMobileAudio();
+    showApologyInstant();
+  } else {
+    lit = isLitHash();
+    btn.setAttribute("aria-pressed", lit ? "true" : "false");
+    btn.classList.toggle("is-on", lit);
+    document.body.classList.toggle("is-lit", lit);
+    updateSwayDistance();
+    if (lit) startShout();
+  }
 })();

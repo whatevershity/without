@@ -3879,30 +3879,14 @@ body::after {
     --status-value-w: calc(11ch + 0.6em);
   }
 
-  /* lamp — readable tap target, calm sway */
-  .hero-grid > .lamp-switch.place {
-    grid-column: 1 / span 3 !important;
-    grid-row: 1 / span 2 !important;
-    width: 56px;
-    justify-self: start;
-  }
-
-  .lamp-switch,
-  .lamp-face,
-  .lamp-switch .lamp {
-    width: 56px;
-  }
-
-  @keyframes lamp-call {
-    0%,
-    100% {
-      transform: rotate(4deg);
-      filter: brightness(1);
-    }
-    50% {
-      transform: rotate(-5deg);
-      filter: brightness(1.12);
-    }
+  /* mobile without: no lamp (skip overload path) */
+  .page-without .lamp-switch,
+  .page-without .hero-grid > .lamp-switch.place,
+  .page-without .lit-shout,
+  .page-without .light-flood {
+    display: none !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
   }
 
   /* adelka + apology — photo aligned with L/R margins */
@@ -4151,16 +4135,37 @@ body::after {
   }
 }
 
-/* phone + no-hover: gate heavy photo RGB split (touch sticks / jank) */
-@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+/* phone: static RGB/grain on photos (silent weird FX — no hover needed) */
+@media (max-width: 640px) {
   .has-photo-rgb .photo-rgb {
-    display: none !important;
+    display: block !important;
   }
 
-  .has-photo-rgb.is-rgb-hover .photo-rgb-ch,
-  .has-photo-rgb.is-rgb-pulse .photo-rgb-ch {
-    opacity: 0 !important;
-    visibility: hidden !important;
+  .has-photo-rgb .photo-rgb-a,
+  .has-photo-rgb .photo-rgb-b {
+    opacity: 0.42 !important;
+    visibility: visible !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .has-photo-rgb .photo-rgb-a {
+    transform: translate3d(6px, 2px, 0) !important;
+    filter: grayscale(1) contrast(1.35) brightness(1.05) sepia(1) saturate(14)
+      brightness(1.45) hue-rotate(295deg) !important;
+  }
+
+  .has-photo-rgb .photo-rgb-b {
+    transform: translate3d(-7px, -2px, 0) !important;
+    filter: grayscale(1) contrast(1.35) brightness(1.05) sepia(1) saturate(14)
+      brightness(1.45) hue-rotate(165deg) !important;
+  }
+
+  .has-photo-rgb > img,
+  .has-photo-rgb .story-shot-src,
+  .has-photo-rgb .joke-shot-src,
+  .has-photo-rgb .dj-photo-src {
+    filter: contrast(1.06) saturate(0.92);
   }
 }
 
