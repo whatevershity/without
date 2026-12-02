@@ -15,10 +15,19 @@
   height: 104px;
 }
 
-/* rest — curved down under status / tytuł (left + lower) */
+/* rest — curved down under status / tytuł; shift left by 3 grid cols */
 .page-with .with-arrow-down {
   display: block;
   margin: 2.4rem 0 0 -1.85rem;
+  transform: translateX(
+    calc(
+      -3 *
+        (
+          (100vw - 2 * var(--side) - (var(--cols) - 1) * var(--gutter)) /
+            var(--cols) + var(--gutter)
+        )
+    )
+  );
   opacity: 0.85;
   transition: opacity 0.35s ease;
 }
