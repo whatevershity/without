@@ -46,7 +46,68 @@
   );
   document.querySelectorAll(".crox-reveal").forEach((el) => croxIO.observe(el));
 
-  /* Photo flash + hover arrow (glyphslabs / Attanasio) */
+  /*
+    Photo hover = chromatic RGB split (ERROR ref: magenta/cyan offset).
+    Dupe photo channels, soft ease — VISIBLE. Different pairs per photo.
+    Do not touch locked typewriter.
+  */
+  const RGB_PAIRS = [
+    {
+      key: "mg-cy",
+      ah: 295,
+      bh: 165,
+      ax: "14px",
+      ay: "5px",
+      bx: "-14px",
+      by: "-4px",
+    },
+    {
+      key: "rd-cy",
+      ah: 348,
+      bh: 172,
+      ax: "16px",
+      ay: "-4px",
+      bx: "-12px",
+      by: "6px",
+    },
+    {
+      key: "yl-bl",
+      ah: 42,
+      bh: 205,
+      ax: "-13px",
+      ay: "7px",
+      bx: "13px",
+      by: "-6px",
+    },
+    {
+      key: "lm-mg",
+      ah: 95,
+      bh: 312,
+      ax: "11px",
+      ay: "-9px",
+      bx: "-15px",
+      by: "5px",
+    },
+    {
+      key: "or-aq",
+      ah: 18,
+      bh: 180,
+      ax: "-15px",
+      ay: "-5px",
+      bx: "12px",
+      by: "7px",
+    },
+    {
+      key: "pk-gn",
+      ah: 320,
+      bh: 110,
+      ax: "13px",
+      ay: "8px",
+      bx: "-11px",
+      by: "-7px",
+    },
+  ];
+
   const frames = [
     ...document.querySelectorAll(".story-shot-frame"),
     ...document.querySelectorAll(".joke-shot-frame"),
@@ -54,23 +115,42 @@
   ];
 
   frames.forEach((frame, i) => {
-    if (frame.dataset.flashReady === "1") return;
-    frame.dataset.flashReady = "1";
+    if (frame.dataset.rgbReady === "1") return;
+    frame.dataset.rgbReady = "1";
+    const srcImg = frame.querySelector("img");
+    if (!srcImg) return;
+
+    const pair = RGB_PAIRS[i % RGB_PAIRS.length];
+    frame.dataset.rgb = pair.key;
+    frame.style.setProperty("--rgb-ah", String(pair.ah));
+    frame.style.setProperty("--rgb-bh", String(pair.bh));
+    frame.style.setProperty("--rgb-ax", pair.ax);
+    frame.style.setProperty("--rgb-ay", pair.ay);
+    frame.style.setProperty("--rgb-bx", pair.bx);
+    frame.style.setProperty("--rgb-by", pair.by);
+    /* keep flash vars for foot/misc accents */
     const tone = FLASH[i % FLASH.length];
     frame.dataset.flash = tone.key;
     frame.style.setProperty("--flash", tone.css);
-    frame.classList.add("has-photo-flash");
+    frame.classList.add("has-photo-rgb");
 
-    const flash = document.createElement("span");
-    flash.className = "photo-flash";
-    flash.setAttribute("aria-hidden", "true");
-    frame.appendChild(flash);
+    const stack = document.createElement("span");
+    stack.className = "photo-rgb";
+    stack.setAttribute("aria-hidden", "true");
 
-    const arrow = document.createElement("span");
-    arrow.className = "photo-hover-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "→";
-    frame.appendChild(arrow);
+    ["a", "b"].forEach((ch) => {
+      const layer = document.createElement("span");
+      layer.className = `photo-rgb-ch photo-rgb-${ch}`;
+      const clone = srcImg.cloneNode(false);
+      clone.removeAttribute("id");
+      clone.removeAttribute("class");
+      clone.className = "photo-rgb-src";
+      clone.setAttribute("alt", "");
+      clone.setAttribute("draggable", "false");
+      layer.appendChild(clone);
+      stack.appendChild(layer);
+    });
+    frame.appendChild(stack);
 
     const host =
       frame.closest(".story-shot, .joke-shot, .dj-photo") || frame.parentElement;
@@ -78,15 +158,15 @@
     const fireEntrance = () => {
       if (frame.dataset.flashed === "1" || reduce) return;
       frame.dataset.flashed = "1";
-      frame.classList.remove("is-flashing");
+      frame.classList.remove("is-rgb-pulse");
       void frame.offsetWidth;
-      frame.classList.add("is-flashing");
+      frame.classList.add("is-rgb-pulse");
+      window.setTimeout(() => {
+        frame.classList.remove("is-rgb-pulse");
+      }, 1400);
     };
 
-    /*
-      Flash only after the photo’s section is actually entered.
-      Do not fire on early is-on peek — wait for IO + open/on together.
-    */
+    /* Entrance pulse only after section enter (same gate as before) */
     const section =
       host &&
       host.closest(".story-prose, .dj-prose, .joke-strip, .film-prose");
@@ -137,13 +217,11 @@
 
     frame.addEventListener("pointerenter", () => {
       if (reduce) return;
-      frame.classList.add("is-hover-flash");
-      frame.classList.remove("is-flashing");
-      void frame.offsetWidth;
-      frame.classList.add("is-flashing");
+      frame.classList.remove("is-rgb-pulse");
+      frame.classList.add("is-rgb-hover");
     });
     frame.addEventListener("pointerleave", () => {
-      frame.classList.remove("is-hover-flash");
+      frame.classList.remove("is-rgb-hover");
     });
   });
 
