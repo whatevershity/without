@@ -3421,6 +3421,16 @@ body::after {
   min-width: 0;
 }
 
+.foot-studio {
+  display: block;
+  margin: 0 0 1.1rem;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(245 245 245 / 0.55);
+}
+
 .foot-mail-block .foot-contact-label {
   margin: 0 0 0.55rem;
 }
