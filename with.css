@@ -37,16 +37,23 @@
   height: 156px;
 }
 
-/* right-side ↑ — same size, stays in place; hidden until tytuł hover/focus */
+/* right-side → — bigger, points right, higher; hidden until tytuł hover/focus */
 .page-with .with-arrow-up {
   align-self: start;
   justify-self: end;
-  margin-top: 0.35rem;
+  margin-top: -2.75rem;
   opacity: 0;
   visibility: hidden;
   transition:
     opacity 0.4s ease,
     visibility 0s linear 0.4s;
+}
+
+.page-with .with-arrow-up svg {
+  width: 78px;
+  height: 156px;
+  transform: rotate(90deg);
+  transform-origin: center center;
 }
 
 .page-with .hero:has(.without-link:hover) .with-arrow-up,
