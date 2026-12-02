@@ -189,9 +189,10 @@
         leaveTimer = 0;
       }
       frame.classList.remove("is-rgb-pulse", "is-rgb-leaving");
-      frame.classList.add("is-rgb-hover");
+      /* visibility first (no snap on opacity — CSS eases 0→1) */
       layers.forEach((ch, idx) => {
         ch.style.animation = "none";
+        ch.style.removeProperty("opacity");
         ch.style.setProperty("visibility", "visible", "important");
         ch.style.setProperty(
           "transform",
@@ -201,13 +202,15 @@
           "important"
         );
       });
+      frame.classList.add("is-rgb-hover");
     };
     const hideRgb = () => {
-      /* soft fade-out — large photos linger longer */
+      /* soft fade-out — CSS opacity + transform; large photos linger longer */
       frame.classList.add("is-rgb-leaving");
       frame.classList.remove("is-rgb-hover");
       layers.forEach((ch) => {
         ch.style.animation = "none";
+        ch.style.removeProperty("opacity");
         ch.style.setProperty("transform", "translate3d(0, 0, 0)", "important");
       });
       const ms = isLarge ? 1100 : 560;

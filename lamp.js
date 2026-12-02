@@ -70,8 +70,10 @@
   /* głuche chodzenie: loop w trakcie burstu; między burstami cisza ~30s */
   /* punchy heavy footsteps — nie kitten-soft; cisza jest w ~30s gap */
   const WALK_VOL = 1; /* near-max; asset also boosted — timing/loop unchanged */
-  const SMEAR_MS = 8200; /* ~8s burst — structure locked */
-  const SMEAR_VISUAL_TAIL_MS = 1600; /* walk ends first, then slow visual fade */
+  const SMEAR_MS = 8200; /* ~8s visual burst — structure locked */
+  /* hard-cut walk early (≤ visual); prefer cut sound over breaking smear look */
+  const WALK_CUT_MS = 5200;
+  const SMEAR_VISUAL_TAIL_MS = 1600;
   const SENSORY_GAP_MS = 30000;
   const dullWalkFx = new Audio("../sound/dull-walking.mp3");
   dullWalkFx.preload = "auto";
@@ -86,6 +88,7 @@
   let sensoryGapTimer = 0;
   let smearEndTimer = 0;
   let smearTailTimer = 0;
+  let walkCutTimer = 0;
   let inStorySection = false;
 
   const clearWalkFade = () => {
@@ -97,9 +100,11 @@
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
     if (smearTailTimer) window.clearTimeout(smearTailTimer);
+    if (walkCutTimer) window.clearTimeout(walkCutTimer);
     sensoryGapTimer = 0;
     smearEndTimer = 0;
     smearTailTimer = 0;
+    walkCutTimer = 0;
   };
 
   const fadeWalkTo = (target, ms = 800) => {
@@ -337,8 +342,9 @@
   const openApologyPhoto = (instant = false) => {
     if (!apologyPhoto) return;
     buildApologyPhotoSlices();
+    apologyPhoto.classList.remove("is-cap-on");
     if (instant) {
-      apologyPhoto.classList.add("is-open");
+      apologyPhoto.classList.add("is-open", "is-cap-on");
       apologyPhoto.querySelectorAll(".apology-photo-slice").forEach((slice) => {
         slice.style.transition = "none";
         slice.style.clipPath = `inset(0 ${slice.style.getPropertyValue("--jx") || "0%"} 0 ${slice.style.getPropertyValue("--jy") || "0%"})`;
@@ -352,6 +358,13 @@
     });
     void apologyPhoto.offsetWidth;
     apologyPhoto.classList.add("is-open");
+    /* its me┐ only after photo strips finish — sequential, not early */
+    const capAt = apologyPhotoEnterMs() + 40;
+    wordTimers.push(
+      window.setTimeout(() => {
+        if (apologyPhoto) apologyPhoto.classList.add("is-cap-on");
+      }, capAt)
+    );
   };
 
   /* story shots — lekkie duchowe wejście (sensory smear/dźwięk nietknięte) */
@@ -485,26 +498,32 @@
   };
 
   /*
-    Burst cadence (AGENTS): ~8s burst / ~30s gap — structure locked.
-    Walk ends first at SMEAR_MS → THEN slow visual fade (visual may outlast audio).
+    Burst cadence (AGENTS): ~8s visual / ~30s gap — structure locked.
+    Walk hard-cuts early (WALK_CUT_MS) so audio ≤ visual; smear CSS untouched.
   */
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
     if (smearEndTimer) window.clearTimeout(smearEndTimer);
     if (smearTailTimer) window.clearTimeout(smearTailTimer);
+    if (walkCutTimer) window.clearTimeout(walkCutTimer);
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
     sensoryGapTimer = 0;
     smearTailTimer = 0;
+    walkCutTimer = 0;
     storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     void storyRoot.offsetWidth;
     storyRoot.classList.add("is-smearing");
     startWalkLoop();
+    /* cut walk early — do not outlast visual */
+    walkCutTimer = window.setTimeout(() => {
+      walkCutTimer = 0;
+      stopWalkFade();
+    }, WALK_CUT_MS);
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      /* audio off first */
       stopWalkFade();
-      /* then slow visual fade — no snap */
+      /* soft residual fade after 8s animation (no snap) */
       storyRoot.classList.add("is-smear-out");
       void storyRoot.offsetWidth;
       storyRoot.classList.add("is-smear-gone");

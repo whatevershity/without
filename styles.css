@@ -944,6 +944,12 @@ body::after {
   white-space: nowrap;
   pointer-events: none;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.apology-photo.is-cap-on .apology-photo-cap {
+  opacity: 1;
 }
 
 .apology-photo-slice {
@@ -3250,18 +3256,20 @@ body::after {
 .photo-rgb-ch {
   position: absolute;
   inset: 0;
-  opacity: 1 !important;
+  opacity: 0;
   visibility: hidden;
   mix-blend-mode: screen;
   transform: translate3d(0, 0, 0);
   transition:
+    opacity 0.55s ease,
     visibility 0s linear 0.55s,
     transform 0.65s cubic-bezier(0.22, 0.7, 0.2, 1);
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .has-photo-rgb.is-rgb-large .photo-rgb-ch {
   transition:
+    opacity 1.05s ease,
     visibility 0s linear 1.05s,
     transform 1.05s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
@@ -3271,8 +3279,10 @@ body::after {
 .has-photo-rgb.is-rgb-hover .photo-rgb-a,
 .has-photo-rgb.is-rgb-hover .photo-rgb-b {
   animation: none;
+  opacity: 1;
   visibility: visible;
   transition:
+    opacity 0.55s ease,
     visibility 0s linear 0s,
     transform 0.65s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
@@ -3282,6 +3292,7 @@ body::after {
 .has-photo-rgb.is-rgb-large.is-rgb-hover .photo-rgb-a,
 .has-photo-rgb.is-rgb-large.is-rgb-hover .photo-rgb-b {
   transition:
+    opacity 1.05s ease,
     visibility 0s linear 0s,
     transform 1.05s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
@@ -3296,11 +3307,13 @@ body::after {
   transform: translate3d(var(--rgb-bx, -18px), var(--rgb-by, -5px), 0) !important;
 }
 
-/* soft leave — keep layers visible while transform eases back */
+/* soft leave — opacity + transform ease out together */
 .has-photo-rgb.is-rgb-leaving .photo-rgb-a,
 .has-photo-rgb.is-rgb-leaving .photo-rgb-b {
+  opacity: 0 !important;
   visibility: visible !important;
   transition:
+    opacity 0.55s ease,
     visibility 0s linear 0.55s,
     transform 0.55s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
@@ -3308,6 +3321,7 @@ body::after {
 .has-photo-rgb.is-rgb-large.is-rgb-leaving .photo-rgb-a,
 .has-photo-rgb.is-rgb-large.is-rgb-leaving .photo-rgb-b {
   transition:
+    opacity 1.05s ease,
     visibility 0s linear 1.05s,
     transform 1.05s cubic-bezier(0.22, 0.7, 0.2, 1);
 }
@@ -3612,24 +3626,33 @@ body::after {
   border-bottom: none;
 }
 
+/* digits match settled letter metrics (PT Mono / tracking / color) — do not restyle letters */
 .foot-mail-scramble {
-  font-variant-numeric: tabular-nums;
   text-decoration: none;
   border-bottom: none;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  font-variant-numeric: normal;
 }
 
 .foot-scramble-target {
-  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  font-variant-numeric: normal;
 }
 
+.site-foot.is-foot-scrambling .foot-mail-scramble,
 .site-foot.is-foot-scrambling .foot-scramble-target {
-  color: rgb(245 245 245 / 0.88);
-  letter-spacing: 0.06em;
-}
-
-.site-foot.is-foot-scrambling .foot-mail-scramble {
-  color: #f5f5f5;
-  letter-spacing: 0.08em;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 .foot-mail.is-mail-ready .foot-mail-scramble.is-settled {
