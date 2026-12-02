@@ -18,7 +18,7 @@
 /* rest — curved down under status / tytuł (left + lower) */
 .page-with .with-arrow-down {
   display: block;
-  margin: 2.4rem 0 0 -0.35rem;
+  margin: 2.4rem 0 0 -1.85rem;
   opacity: 0.85;
   transition: opacity 0.35s ease;
 }
