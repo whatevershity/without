@@ -15,7 +15,7 @@
     <link rel="preload" as="image" href="../sun.png" />
     <link rel="preload" as="image" href="../elephant.png" />
     <link rel="preload" as="audio" href="../sound/flaps.mp3" />
-    <link rel="stylesheet" href="../styles.css?v=sec3-soft-langs-side1" />
+    <link rel="stylesheet" href="../styles.css?v=one-photos-langs-restore1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -316,34 +316,33 @@
             <!-- body-size section title — always visible -->
             <p class="dj-sec-title">.default</p>
           </div>
-        </header>
-
-        <!--
-          Languages bar — obok kolumny tekstu (nie bezpośrednio nad copy).
-          Procenty: atmosfera (CSS) / timing pętli (JS) / nazwa której nie ma (HTML).
-        -->
-        <div class="dj-langs" aria-label="Languages">
-          <div class="dj-langs-label">Languages</div>
-          <div class="dj-langs-bar" role="img" aria-hidden="true">
-            <span class="dj-langs-seg is-css" style="flex-grow: 524"></span>
-            <span class="dj-langs-seg is-js" style="flex-grow: 391"></span>
-            <span class="dj-langs-seg is-html" style="flex-grow: 85"></span>
+          <!--
+            Meta jak GitHub Languages — CSS / JS / HTML %.
+            Placement restored: with meta / above copy (not side).
+          -->
+          <div class="dj-langs" aria-label="Languages">
+            <div class="dj-langs-label">Languages</div>
+            <div class="dj-langs-bar" role="img" aria-hidden="true">
+              <span class="dj-langs-seg is-css" style="flex-grow: 524"></span>
+              <span class="dj-langs-seg is-js" style="flex-grow: 391"></span>
+              <span class="dj-langs-seg is-html" style="flex-grow: 85"></span>
+            </div>
+            <ul class="dj-langs-legend">
+              <li>
+                <span class="dj-langs-dot is-css" aria-hidden="true"></span>
+                CSS <span class="dj-langs-pct">52.4%</span>
+              </li>
+              <li>
+                <span class="dj-langs-dot is-js" aria-hidden="true"></span>
+                JavaScript <span class="dj-langs-pct">39.1%</span>
+              </li>
+              <li>
+                <span class="dj-langs-dot is-html" aria-hidden="true"></span>
+                HTML <span class="dj-langs-pct">8.5%</span>
+              </li>
+            </ul>
           </div>
-          <ul class="dj-langs-legend">
-            <li>
-              <span class="dj-langs-dot is-css" aria-hidden="true"></span>
-              CSS <span class="dj-langs-pct">52.4%</span>
-            </li>
-            <li>
-              <span class="dj-langs-dot is-js" aria-hidden="true"></span>
-              JavaScript <span class="dj-langs-pct">39.1%</span>
-            </li>
-            <li>
-              <span class="dj-langs-dot is-html" aria-hidden="true"></span>
-              HTML <span class="dj-langs-pct">8.5%</span>
-            </li>
-          </ul>
-        </div>
+        </header>
 
         <div class="dj-prose-inner">
           <p>
@@ -427,7 +426,7 @@
 
       <!--
         Section “one” — pink-elephant copy + sec2 photo stagger mirrored L↔R.
-        Same photos/captions for now. Sec2 sensory/layout untouched.
+        Photos: play / dog / school. Sec2 sensory/layout untouched.
       -->
       <section
         class="joke-strip"
@@ -440,7 +439,7 @@
               <div class="joke-shot-frame">
                 <img
                   class="joke-shot-src"
-                  src="../some.png"
+                  src="../play.png"
                   width="727"
                   height="431"
                   alt=""
@@ -450,9 +449,7 @@
               </div>
               <figcaption class="joke-shot-cap joke-shot-cap-bluelou">
                 <span class="joke-shot-plus" aria-hidden="true">+</span>
-                <span class="joke-shot-note"
-                  >Blue Lou opuszcza dom, bye bye</span
-                >
+                <span class="joke-shot-note">ukulele to mój żywioł</span>
               </figcaption>
             </figure>
 
@@ -460,7 +457,7 @@
               <div class="joke-shot-frame">
                 <img
                   class="joke-shot-src"
-                  src="../sun.png"
+                  src="../dog.png"
                   width="735"
                   height="347"
                   alt=""
@@ -468,8 +465,9 @@
                 />
                 <span class="joke-shot-ghost" aria-hidden="true"></span>
               </div>
-              <figcaption class="joke-shot-cap joke-shot-cap-strojenie">
-                <span class="joke-shot-note">STROJENIE</span>
+              <figcaption class="joke-shot-cap">
+                <span class="joke-shot-plus">+</span>
+                <span class="joke-shot-note">doggy</span>
               </figcaption>
             </figure>
 
@@ -477,7 +475,7 @@
               <div class="joke-shot-frame">
                 <img
                   class="joke-shot-src"
-                  src="../elephant.png"
+                  src="../school.png"
                   width="750"
                   height="748"
                   alt=""
@@ -487,7 +485,7 @@
               </div>
               <figcaption class="joke-shot-cap">
                 <span class="joke-shot-plus">+</span>
-                <span class="joke-shot-note">elephant┐</span>
+                <span class="joke-shot-note">since 1987</span>
               </figcaption>
             </figure>
           </div>
@@ -560,6 +558,6 @@
     <script src="../splitflap.js"></script>
     <script src="../grid.js"></script>
     <script src="../flap-sound.js?v=sec3-overlap-tilt1"></script>
-    <script src="../lamp.js?v=sec3-soft-langs-side1"></script>
+    <script src="../lamp.js?v=one-photos-langs-restore1"></script>
   </body>
 </html>

@@ -1844,24 +1844,11 @@ body::before {
   filter: blur(0.35px);
 }
 
-/* GitHub-style Languages — beside text col (not flush above copy) */
+/* GitHub-style Languages — with meta / above copy (pre-side placement) */
 .dj-langs {
-  grid-column: 6 / span 4;
-  grid-row: 2; /* same row as copy — off to the side */
-  align-self: start;
-  justify-self: start;
-  position: relative;
-  z-index: 5;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 16.5rem;
-  margin: 0.35rem 0 0 0.55rem;
-  padding: 0;
-  font-family: "PT Mono", "Courier New", Courier, monospace;
+  max-width: 22rem;
   letter-spacing: 0.04em;
   text-transform: none;
-  color: rgb(245 245 245 / 0.42);
-  pointer-events: none;
 }
 
 .dj-langs-label {
@@ -2303,17 +2290,11 @@ body::before {
   }
 
   .dj-meta,
-  .dj-langs,
   .dj-prose-inner {
     grid-column: auto;
     grid-row: auto;
     max-width: none;
     width: 100%;
-  }
-
-  .dj-langs {
-    margin: 0.35rem 0 0.75rem;
-    max-width: 18rem;
   }
 
   .dj-photo {
@@ -2579,15 +2560,15 @@ body::before {
 }
 
 .joke-sun .joke-shot-ghost {
-  background-image: url("sun.png");
+  background-image: url("dog.png");
 }
 
 .joke-some .joke-shot-ghost {
-  background-image: url("some.png");
+  background-image: url("play.png");
 }
 
 .joke-elephant .joke-shot-ghost {
-  background-image: url("elephant.png");
+  background-image: url("school.png");
 }
 
 .joke-shot.is-open .joke-shot-ghost {
