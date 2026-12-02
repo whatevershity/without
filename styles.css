@@ -3388,29 +3388,47 @@ body::after {
   margin-bottom: 0.25rem;
 }
 
-.foot-mail {
+.foot-mail-block {
   grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+}
+
+.foot-mail-block .foot-contact-label {
+  margin: 0 0 0.55rem;
+}
+
+.foot-mail {
   display: inline-block;
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  font-size: clamp(0.72rem, 1.1vw, 0.95rem);
-  letter-spacing: 0.06em;
+  font-size: clamp(0.58rem, 0.8vw, 0.7rem);
+  letter-spacing: 0.05em;
   color: rgb(245 245 245 / 0.72);
   text-decoration: none;
-  min-height: 1.4em;
+  border-bottom: none;
+  min-height: 1.2em;
   transition: color 0.25s ease;
 }
 
 .foot-mail:hover,
 .foot-mail:focus-visible {
   color: #f5f5f5;
+  text-decoration: none;
+  border-bottom: none;
 }
 
 .foot-mail-scramble {
   font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  border-bottom: none;
 }
 
 .foot-mail.is-mail-ready .foot-mail-scramble.is-settled {
-  border-bottom: 1px dotted rgb(245 245 245 / 0.35);
+  border-bottom: none;
+  text-decoration: none;
 }
 
 .foot-mail .photo-hover-arrow,
@@ -3445,7 +3463,7 @@ body::after {
     gap: 1.5rem;
   }
 
-  .foot-mail,
+  .foot-mail-block,
   .site-foot .kei-block {
     grid-column: auto;
   }

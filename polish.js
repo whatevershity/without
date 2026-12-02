@@ -161,13 +161,14 @@
       const target = MAIL;
       const len = target.length;
       let step = 0;
-      const total = 90; /* ~1.5s at 60fps — visible while foot is on screen */
+      /* longer Attanasio scramble — ~3.5s at 60fps */
+      const total = 210;
       const tick = () => {
         if (done) return;
         step += 1;
         let out = "";
         for (let i = 0; i < len; i++) {
-          const revealAt = 22 + i * 2.2;
+          const revealAt = 48 + i * 5.2;
           if (step >= revealAt) out += target[i];
           else if (target[i] === "@" || target[i] === ".") out += target[i];
           else out += chars[(Math.random() * 10) | 0];
