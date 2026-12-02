@@ -13,7 +13,9 @@ When the user gives durable prototype-specific design feedback, preferences, or 
 - locked flaps / split-flap link mechanism
 - lamp audio + sway / click motion
 
-Touch those **only** if Adelka **explicitly** asks. Still discussing refs — no polish until she green-lights a concrete change.
+Touch those **only** if Adelka **explicitly** asks.
+
+**2026-12-02 — green-lit ref polish 1–7** (Crox reveal, photo flash+arrow, kprkr breath, stronger grain, Attanasio footer scramble, kei hairline, matt-pupa ticks) on `/without/` via additive `polish.js` + CSS — still must not rewrite the locked list above.
 
 ## Site variants — with / without
 

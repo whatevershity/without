@@ -38,18 +38,20 @@ body {
   font-family: "PT Mono", "Courier New", Courier, monospace;
 }
 
-/* paper grain — rougher / more tactile (chropowatość), still quiet */
+/* paper grain — Propagande-like tactile paper (stronger, still not muddy) */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.46;
+  opacity: 0.64;
   mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0 0.14 0 0 0 0.72 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 140px 140px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.65' numOctaves='6' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.2 0 0 0 0 0.19 0 0 0 0 0.17 0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.12 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");
+  background-repeat: repeat, repeat;
+  background-size: 120px 120px, 220px 220px;
 }
 
 /*
@@ -715,7 +717,7 @@ body::after {
 
 .page-without.is-lit::before {
   /* grain stays tactile on lit, slightly quieter at edges */
-  opacity: 0.28;
+  opacity: 0.36;
 }
 
 .page-without.is-lit::after {
@@ -1200,16 +1202,17 @@ body::after {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 1.5rem var(--side) 5.5rem;
+  /* kprkr-ish breath — padding only, grid placement untouched */
+  padding: 2.25rem var(--side) 6.25rem;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-  row-gap: 1.1rem;
+  row-gap: 1.35rem;
   align-items: start;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.55s ease;
 }
 
 .story-prose.is-on {
@@ -1699,17 +1702,17 @@ body::after {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 1.5rem var(--side) 14rem; /* extra bottom air before section one */
+  padding: 2.1rem var(--side) 14.5rem; /* kprkr breath; keep bottom air before one */
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   column-gap: var(--gutter);
-  row-gap: 2.6rem; /* air between meta/langs and body */
+  row-gap: 2.85rem; /* air between meta/langs and body */
   align-items: start;
   min-height: 52rem; /* room for LARGE overlapping cat */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.55s ease;
 }
 
 .dj-prose.is-on {
@@ -2494,11 +2497,11 @@ body::after {
   width: 100%;
   margin: 0;
   /* clear gap under cat/DJ text before section one */
-  padding: 11rem var(--side) 5.5rem;
+  padding: 11.5rem var(--side) 6.25rem;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.7s ease;
 }
 
 .joke-strip.is-on {
@@ -3143,5 +3146,320 @@ body::after {
   .col-guides span::after,
   .row-guides span::after {
     display: none;
+  }
+}
+
+/* ============================================================
+   Ref polish 1–7 (Crox / Glyphs / kprkr / Propagande / Attanasio /
+   kei / matt-pupa) — ADD alongside. Do not rewrite locked effects.
+   ============================================================ */
+
+:root {
+  --flash-yellow: #f0e26a;
+  --flash-lime: #9adf8a;
+  --flash-violet: #b48cff;
+  --flash-sky: #9ec9ff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dj-meta-mark {
+  flex: 0 0 auto;
+  margin-left: 0.15rem;
+  color: rgb(245 245 245 / 0.5);
+}
+
+/* 1) Crox — section label reveal on scroll */
+.crox-reveal {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.crox-reveal .crox-ch {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    transform 0.72s cubic-bezier(0.16, 0.84, 0.22, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease;
+  transition-delay: calc(var(--ci, 0) * 55ms);
+}
+
+.crox-reveal.is-crox-in .crox-ch {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  filter: none;
+}
+
+/* 2+5) Photo flash + hover arrow */
+.story-prose.is-on .story-shot-frame,
+.joke-strip.is-on .joke-shot-frame,
+.dj-prose.is-on .dj-photo-frame {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.has-photo-flash {
+  isolation: isolate;
+}
+
+.photo-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--flash, var(--flash-violet));
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: scale(1.02);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--flash, var(--flash-violet)) 35%, transparent);
+}
+
+.has-photo-flash.is-flashing .photo-flash {
+  animation: photo-flash-burst 0.7s cubic-bezier(0.15, 0.8, 0.2, 1) forwards;
+}
+
+.photo-hover-arrow {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 6;
+  pointer-events: none;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  color: #1a1a1a;
+  background: var(--flash, var(--flash-violet));
+  opacity: 0;
+  transform: translate3d(-0.35rem, 0.15rem, 0);
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.has-photo-flash.is-hover-flash .photo-hover-arrow {
+  opacity: 0.95;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes photo-flash-burst {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* 6) kei — imperfect hairline + calm text block */
+.kei-block {
+  grid-column: 1 / -1;
+  max-width: 42ch;
+  margin: 0.5rem 0 0;
+  padding: 1.35rem 0 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.58rem, 0.85vw, 0.7rem);
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  color: rgb(245 245 245 / 0.48);
+}
+
+.kei-hair {
+  display: block;
+  width: min(100%, 17.5rem);
+  height: 1px;
+  margin: 0 0 0.95rem;
+  background: rgb(245 245 245 / 0.38);
+  transform: rotate(-0.55deg) translateX(2px);
+  transform-origin: left center;
+  box-shadow: 0.5px 0 0 rgb(245 245 245 / 0.15);
+}
+
+.kei-label {
+  display: block;
+  margin: 0 0 0.55rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(245 245 245 / 0.36);
+}
+
+.kei-copy {
+  margin: 0;
+  max-width: 36ch;
+}
+
+/* 7) matt-pupa tick/stroke marks */
+.pupa-ticks {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 1.1rem;
+  height: 0.85rem;
+  color: inherit;
+}
+
+.pupa-ticks .pupa-stroke,
+.pupa-cluster .pupa-stroke {
+  display: inline-block;
+  width: 1px;
+  background: rgb(245 245 245 / 0.55);
+  transform-origin: bottom center;
+}
+
+.pupa-ticks .pupa-stroke:nth-child(1),
+.pupa-cluster .pupa-stroke:nth-child(1) {
+  height: 55%;
+  transform: rotate(-8deg);
+}
+
+.pupa-ticks .pupa-stroke:nth-child(2),
+.pupa-cluster .pupa-stroke:nth-child(2) {
+  height: 100%;
+  transform: rotate(3deg);
+}
+
+.pupa-ticks .pupa-stroke:nth-child(3),
+.pupa-cluster .pupa-stroke:nth-child(3) {
+  height: 72%;
+  transform: rotate(-2deg);
+}
+
+.pupa-cluster {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  margin-right: 0.65rem;
+  height: 0.75rem;
+  vertical-align: middle;
+}
+
+.pupa-cluster .pupa-stroke:nth-child(4) {
+  height: 40%;
+  transform: rotate(10deg);
+}
+
+/* 5) Footer — Attanasio scramble → mail */
+.site-foot {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 4.5rem var(--side) 5.5rem;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 1.75rem;
+  border-top: 0;
+}
+
+.site-foot::before {
+  content: "";
+  grid-column: 1 / -1;
+  width: min(100%, 22rem);
+  height: 1px;
+  background: rgb(245 245 245 / 0.28);
+  transform: rotate(-0.4deg);
+  margin-bottom: 0.25rem;
+}
+
+.foot-mail {
+  grid-column: 1 / span 6;
+  display: inline-block;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.72rem, 1.1vw, 0.95rem);
+  letter-spacing: 0.06em;
+  color: rgb(245 245 245 / 0.72);
+  text-decoration: none;
+  min-height: 1.4em;
+  transition: color 0.25s ease;
+}
+
+.foot-mail:hover,
+.foot-mail:focus-visible {
+  color: #f5f5f5;
+}
+
+.foot-mail-scramble {
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-mail.is-mail-ready .foot-mail-scramble.is-settled {
+  border-bottom: 1px dotted rgb(245 245 245 / 0.35);
+}
+
+.foot-mail .photo-hover-arrow,
+.foot-nav-hint {
+  display: inline-block;
+  margin-left: 0.55rem;
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  color: var(--flash-violet);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+
+.foot-mail:hover .foot-nav-hint,
+.foot-mail:focus-visible .foot-nav-hint {
+  opacity: 0.9;
+  transform: translateX(0);
+}
+
+.site-foot .kei-block {
+  grid-column: 7 / span 5;
+  margin: 0;
+  padding-top: 0.15rem;
+}
+
+@media (max-width: 768px) {
+  .site-foot {
+    padding: 3.5rem 20px 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .foot-mail,
+  .site-foot .kei-block {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crox-reveal .crox-ch {
+    transform: none;
+    opacity: 1;
+    filter: none;
+    transition: none;
+  }
+
+  .has-photo-flash.is-flashing .photo-flash {
+    animation: none;
+    opacity: 0;
   }
 }
