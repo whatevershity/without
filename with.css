@@ -1,0 +1,55 @@
+/*
+  with page only — delicate curved arrows.
+  Rest: ↓ under tytuł. Hover/focus tytuł link: ↑ on the right.
+*/
+
+.page-with .with-arrow {
+  color: rgb(245 245 245 / 0.38);
+  pointer-events: none;
+  line-height: 0;
+}
+
+.page-with .with-arrow svg {
+  display: block;
+}
+
+/* rest — curved down under status / tytuł */
+.page-with .with-arrow-down {
+  display: block;
+  margin: 1.35rem 0 0 0.35rem;
+  opacity: 0.85;
+  transition: opacity 0.35s ease;
+}
+
+/* right-side up — hidden until tytuł link hover/focus */
+.page-with .with-arrow-up {
+  align-self: start;
+  justify-self: end;
+  margin-top: 0.35rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+
+.page-with .hero:has(.without-link:hover) .with-arrow-up,
+.page-with .hero:has(.without-link:focus-visible) .with-arrow-up {
+  opacity: 0.9;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0s;
+}
+
+.page-with .hero:has(.without-link:hover) .with-arrow-down,
+.page-with .hero:has(.without-link:focus-visible) .with-arrow-down {
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-with .with-arrow-down,
+  .page-with .with-arrow-up {
+    transition: none;
+  }
+}
