@@ -47,66 +47,21 @@
   document.querySelectorAll(".crox-reveal").forEach((el) => croxIO.observe(el));
 
   /*
-    Photo hover = chromatic RGB split (ERROR ref: magenta/cyan offset).
-    Dupe photo channels, soft ease — VISIBLE. Different pairs per photo.
-    Do not touch locked typewriter.
+    Photo hover = chromatic RGB split (ERROR ref).
+    Inline filters (no CSS-var-in-filter — Safari breaks those).
+    CSS :hover + JS class. Soft ease. Different pairs per photo.
   */
   const RGB_PAIRS = [
-    {
-      key: "mg-cy",
-      ah: 295,
-      bh: 165,
-      ax: "14px",
-      ay: "5px",
-      bx: "-14px",
-      by: "-4px",
-    },
-    {
-      key: "rd-cy",
-      ah: 348,
-      bh: 172,
-      ax: "16px",
-      ay: "-4px",
-      bx: "-12px",
-      by: "6px",
-    },
-    {
-      key: "yl-bl",
-      ah: 42,
-      bh: 205,
-      ax: "-13px",
-      ay: "7px",
-      bx: "13px",
-      by: "-6px",
-    },
-    {
-      key: "lm-mg",
-      ah: 95,
-      bh: 312,
-      ax: "11px",
-      ay: "-9px",
-      bx: "-15px",
-      by: "5px",
-    },
-    {
-      key: "or-aq",
-      ah: 18,
-      bh: 180,
-      ax: "-15px",
-      ay: "-5px",
-      bx: "12px",
-      by: "7px",
-    },
-    {
-      key: "pk-gn",
-      ah: 320,
-      bh: 110,
-      ax: "13px",
-      ay: "8px",
-      bx: "-11px",
-      by: "-7px",
-    },
+    { key: "mg-cy", ah: 295, bh: 165, ax: "18px", ay: "6px", bx: "-18px", by: "-5px" },
+    { key: "rd-cy", ah: 348, bh: 172, ax: "20px", ay: "-5px", bx: "-16px", by: "7px" },
+    { key: "yl-bl", ah: 42, bh: 205, ax: "-17px", ay: "8px", bx: "17px", by: "-7px" },
+    { key: "lm-mg", ah: 95, bh: 312, ax: "15px", ay: "-11px", bx: "-19px", by: "6px" },
+    { key: "or-aq", ah: 18, bh: 180, ax: "-19px", ay: "-6px", bx: "16px", by: "8px" },
+    { key: "pk-gn", ah: 320, bh: 110, ax: "17px", ay: "9px", bx: "-15px", by: "-8px" },
   ];
+
+  const channelFilter = (hue) =>
+    `grayscale(1) contrast(1.45) brightness(1.05) sepia(1) saturate(18) brightness(1.65) hue-rotate(${hue}deg)`;
 
   const frames = [
     ...document.querySelectorAll(".story-shot-frame"),
@@ -121,14 +76,12 @@
     if (!srcImg) return;
 
     const pair = RGB_PAIRS[i % RGB_PAIRS.length];
+    const url = srcImg.currentSrc || srcImg.getAttribute("src") || "";
     frame.dataset.rgb = pair.key;
-    frame.style.setProperty("--rgb-ah", String(pair.ah));
-    frame.style.setProperty("--rgb-bh", String(pair.bh));
     frame.style.setProperty("--rgb-ax", pair.ax);
     frame.style.setProperty("--rgb-ay", pair.ay);
     frame.style.setProperty("--rgb-bx", pair.bx);
     frame.style.setProperty("--rgb-by", pair.by);
-    /* keep flash vars for foot/misc accents */
     const tone = FLASH[i % FLASH.length];
     frame.dataset.flash = tone.key;
     frame.style.setProperty("--flash", tone.css);
@@ -138,16 +91,19 @@
     stack.className = "photo-rgb";
     stack.setAttribute("aria-hidden", "true");
 
-    ["a", "b"].forEach((ch) => {
+    [
+      ["a", pair.ah],
+      ["b", pair.bh],
+    ].forEach(([ch, hue]) => {
       const layer = document.createElement("span");
       layer.className = `photo-rgb-ch photo-rgb-${ch}`;
-      const clone = srcImg.cloneNode(false);
-      clone.removeAttribute("id");
-      clone.removeAttribute("class");
-      clone.className = "photo-rgb-src";
-      clone.setAttribute("alt", "");
-      clone.setAttribute("draggable", "false");
-      layer.appendChild(clone);
+      /* background layers — no <img> filter/CSS-var bugs */
+      layer.style.backgroundImage = `url("${url}")`;
+      layer.style.backgroundSize = "cover";
+      layer.style.backgroundRepeat = "no-repeat";
+      layer.style.backgroundPosition =
+        frame.classList.contains("dj-photo-frame") ? "32% 58%" : "center";
+      layer.style.filter = channelFilter(hue);
       stack.appendChild(layer);
     });
     frame.appendChild(stack);
@@ -166,7 +122,6 @@
       }, 1400);
     };
 
-    /* Entrance pulse only after section enter (same gate as before) */
     const section =
       host &&
       host.closest(".story-prose, .dj-prose, .joke-strip, .film-prose");
@@ -215,17 +170,21 @@
       tryFlash();
     }
 
-    frame.addEventListener("pointerenter", () => {
-      if (reduce) return;
+    const onIn = () => {
       frame.classList.remove("is-rgb-pulse");
       frame.classList.add("is-rgb-hover");
-    });
-    frame.addEventListener("pointerleave", () => {
-      frame.classList.remove("is-rgb-hover");
-    });
+    };
+    const onOut = () => frame.classList.remove("is-rgb-hover");
+    /* frame + host — pointer-events on parents can eat frame-only hover */
+    frame.addEventListener("pointerenter", onIn);
+    frame.addEventListener("pointerleave", onOut);
+    if (host && host !== frame) {
+      host.addEventListener("pointerenter", onIn);
+      host.addEventListener("pointerleave", onOut);
+    }
   });
 
-  /* Attanasio number scramble → mail — ONLY when footer enters viewport */
+  /* Attanasio number scramble → mail — when footer enters viewport */
   const scrambleEl = document.querySelector(".foot-mail-scramble");
   const mailLink = document.querySelector(".foot-mail");
   const footRoot = document.querySelector(".site-foot");
@@ -234,7 +193,6 @@
     let done = false;
     let started = false;
 
-    /* resting digits until IO fires — not the real mail */
     const idleDigits = () => {
       let s = "";
       for (let i = 0; i < MAIL.length; i++) {
@@ -265,14 +223,14 @@
       const target = MAIL;
       const len = target.length;
       let step = 0;
-      /* long Attanasio scramble — ~9s at 60fps (niech sobie długo trwa) */
-      const total = 540;
+      /* ~4.5s scramble then settle to adelajda@zohomail.eu */
+      const total = 270;
       const tick = () => {
         if (done) return;
         step += 1;
         let out = "";
         for (let i = 0; i < len; i++) {
-          const revealAt = 120 + i * 22;
+          const revealAt = 40 + i * 11;
           if (step >= revealAt) out += target[i];
           else if (target[i] === "@" || target[i] === ".") out += target[i];
           else out += chars[(Math.random() * 10) | 0];
@@ -284,22 +242,19 @@
       requestAnimationFrame(tick);
     };
 
-    /* start late — foot well into view (not a mid-scroll peek ~0.5s early) */
+    /* reliable start when footer is actually in view (prior over-strict IO never fired) */
     const fio = new IntersectionObserver(
       (ents) => {
-        const hit = ents.find((e) => {
-          if (!e.isIntersecting || e.intersectionRatio < 0.45) return false;
-          const top = e.boundingClientRect.top;
-          /* foot top should sit in upper-mid viewport — past a mere edge peek */
-          return top < window.innerHeight * 0.55;
-        });
+        const hit = ents.find(
+          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
+        );
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.25, 0.4, 0.45, 0.6, 0.75],
-        rootMargin: "0px 0px -18% 0px",
+        threshold: [0, 0.12, 0.2, 0.35, 0.5],
+        rootMargin: "0px 0px -6% 0px",
       }
     );
     fio.observe(footRoot);
