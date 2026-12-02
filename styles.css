@@ -2012,43 +2012,36 @@ body::before {
 }
 
 /*
-  Sec3 — soft blur + light overlap (1 ghost), not a thick pile.
-  Keep some rotation; denser multi-sentence soft look.
+  Sec3 — typewriter overprint (ref typewriter-overlap-ref).
+  Dense stacked light-ink copies on #1a1a1a → slow settle to clean column.
+  No click-dismiss.
 */
 .dj-overlap-stack {
   position: absolute;
-  left: -0.45rem;
-  right: -0.55rem;
-  top: -1.6rem;
+  left: -0.35rem;
+  right: -0.45rem;
+  top: -0.35rem;
   bottom: auto;
   height: 100%;
   pointer-events: none;
   z-index: 2;
   overflow: visible;
-  opacity: 1;
-  transition: opacity 1.4s ease;
-  transform-origin: 40% 20%;
-}
-
-.dj-prose.is-overlap-fading .dj-overlap-stack {
-  opacity: 0;
-}
-
-.dj-prose.is-overlapping.is-overlap-armed {
-  cursor: pointer;
 }
 
 .dj-overlap-layer {
   position: absolute;
   inset: 0;
   font-family: "PT Mono", "Courier New", Courier, monospace;
-  color: rgb(210 210 210 / 0.78);
-  opacity: 0.7;
-  filter: none; /* crisp ghost — readable text-on-text, not plama */
-  transform: translate3d(0.75rem, -0.55rem, 0) rotate(1.55deg);
-  transform-origin: 28% 10%;
-  mix-blend-mode: normal;
+  color: rgb(245 245 245 / 0.92);
+  opacity: var(--oo, 0.7);
+  transform: translate3d(var(--ox, 0), var(--oy, 0), 0) rotate(var(--or, 0deg));
+  transform-origin: 40% 20%;
+  mix-blend-mode: screen; /* light ink stacks like overtype */
   text-shadow: none;
+  filter: none;
+  will-change: transform, opacity;
+  animation: dj-type-settle 14s cubic-bezier(0.22, 0.08, 0.28, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 28ms);
 }
 
 .dj-overlap-layer .dj-stamp-moment,
@@ -2061,18 +2054,66 @@ body::before {
 .dj-overlap-layer p {
   margin: 0 0 1.45em;
   font-size: clamp(0.62rem, 0.95vw, 0.78rem);
-  line-height: 1.62;
-  letter-spacing: 0.03em;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
   color: inherit;
 }
 
+/* buried under overprint at first; clarifies as layers settle */
 .dj-prose.is-overlapping .dj-prose-inner > p {
   position: relative;
   z-index: 3;
   color: #f5f5f5;
-  text-shadow:
-    0 0 0.6px rgb(26 26 26 / 0.95),
-    0 1px 2px rgb(26 26 26 / 0.45);
+  opacity: 0.06;
+  animation: dj-body-clarify 14s cubic-bezier(0.22, 0.08, 0.28, 1) forwards;
+}
+
+.dj-prose.is-type-settled .dj-prose-inner > p {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes dj-type-settle {
+  0% {
+    transform: translate3d(var(--ox, 0), var(--oy, 0), 0) rotate(var(--or, 0deg));
+    opacity: var(--oo, 0.7);
+  }
+  55% {
+    transform: translate3d(
+      calc(var(--ox, 0px) * 0.45),
+      calc(var(--oy, 0px) * 0.45),
+      0
+    ) rotate(calc(var(--or, 0deg) * 0.45));
+    opacity: calc(var(--oo, 0.7) * 0.72);
+  }
+  82% {
+    transform: translate3d(
+      calc(var(--ox, 0px) * 0.12),
+      calc(var(--oy, 0px) * 0.12),
+      0
+    ) rotate(calc(var(--or, 0deg) * 0.12));
+    opacity: calc(var(--oo, 0.7) * 0.28);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dj-body-clarify {
+  0%,
+  28% {
+    opacity: 0.05;
+  }
+  55% {
+    opacity: 0.35;
+  }
+  78% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .dj-prose-inner > p:last-child {
@@ -2080,8 +2121,17 @@ body::before {
 }
 
 /*
-  Soft blur — denser multi-sentence chunks + light tilt (keep readable).
+  Soft blur off during typewriter; mild again after settle if needed.
 */
+.dj-prose.is-overlapping .dj-soft,
+.dj-prose.is-overlapping .dj-soft[data-tilt="0"],
+.dj-prose.is-overlapping .dj-soft[data-tilt="1"],
+.dj-prose.is-overlapping .dj-soft[data-tilt="2"] {
+  filter: none;
+  transform: none;
+  color: inherit;
+}
+
 .dj-soft {
   display: inline;
   filter: blur(0.42px);
@@ -2342,6 +2392,20 @@ body::before {
 
   .dj-prose {
     transition: none;
+  }
+
+  .dj-overlap-layer,
+  .dj-prose.is-overlapping .dj-prose-inner > p {
+    animation: none !important;
+  }
+
+  .dj-overlap-stack {
+    display: none;
+  }
+
+  .dj-prose.is-overlapping .dj-prose-inner > p,
+  .dj-prose.is-type-settled .dj-prose-inner > p {
+    opacity: 1;
   }
 
   .lit-shout-hey.is-popping,

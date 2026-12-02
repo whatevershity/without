@@ -606,91 +606,69 @@
   };
 
   /*
-    Sec3 text-on-text only (locked sec2 untouched):
-    sparse 2 layers; click-dismiss armed after delay; short click sound.
+    Sec3 typewriter overprint (locked sec2 untouched):
+    dense stacked body copies → slow settle to one clean column.
+    No click-dismiss / no overlap click sound.
   */
-  const DJ_OVERLAP_CLICKS = 2;
-  const DJ_OVERLAP_FADE_MS = 1400;
-  const DJ_OVERLAP_ARM_MS = 1600;
-  let djOverlapClicks = 0;
-  let djOverlapClickBound = false;
-  let djOverlapArmed = false;
-  /* short click — flaps, not lamp-switch */
-  const djClickFx = new Audio("../sound/flaps.mp3");
-  djClickFx.preload = "auto";
-  djClickFx.volume = 0.34;
-  try {
-    djClickFx.playbackRate = 1.15;
-    djClickFx.preservesPitch = true;
-  } catch (_) {}
-
-  const playDjOverlapClick = () => {
-    try {
-      djClickFx.pause();
-      djClickFx.currentTime = 0;
-    } catch (_) {}
-    const p = djClickFx.play();
-    if (p && typeof p.catch === "function") p.catch(() => {});
-  };
+  const DJ_TYPE_SETTLE_MS = 14000;
+  /* small offsets = illegible overtyped bands (ref typewriter-overlap) */
+  const DJ_TYPE_LAYERS = [
+    { x: "0px", y: "0px", r: "0deg", o: "0.55" },
+    { x: "1px", y: "-1px", r: "0deg", o: "0.72" },
+    { x: "-1px", y: "1px", r: "0.12deg", o: "0.68" },
+    { x: "2px", y: "0px", r: "-0.18deg", o: "0.78" },
+    { x: "-2px", y: "1px", r: "0.2deg", o: "0.74" },
+    { x: "1px", y: "2px", r: "0deg", o: "0.82" },
+    { x: "-1px", y: "-2px", r: "0.1deg", o: "0.7" },
+    { x: "3px", y: "-1px", r: "-0.22deg", o: "0.76" },
+    { x: "-3px", y: "0px", r: "0.16deg", o: "0.8" },
+    { x: "2px", y: "2px", r: "0deg", o: "0.66" },
+    { x: "-2px", y: "-1px", r: "0.18deg", o: "0.73" },
+    { x: "0px", y: "3px", r: "-0.12deg", o: "0.7" },
+    { x: "4px", y: "1px", r: "0.08deg", o: "0.62" },
+    { x: "-4px", y: "-2px", r: "-0.14deg", o: "0.64" },
+    { x: "3px", y: "-3px", r: "0.2deg", o: "0.58" },
+    { x: "-3px", y: "2px", r: "-0.1deg", o: "0.6" },
+  ];
 
   const clearDjOverlap = (stack) => {
     if (!djRoot) return;
-    const node =
-      stack || djRoot.querySelector(".dj-overlap-stack");
+    const node = stack || djRoot.querySelector(".dj-overlap-stack");
     if (node) node.remove();
     djRoot.classList.remove(
       "is-overlapping",
+      "is-type-settling",
+      "is-type-settled",
       "is-overlap-fading",
       "is-overlap-armed"
     );
-    djOverlapClicks = 0;
-    djOverlapArmed = false;
   };
 
-  const fadeDjOverlap = () => {
-    if (!djRoot || !djRoot.classList.contains("is-overlapping")) return;
-    if (djRoot.classList.contains("is-overlap-fading")) return;
-    const stack = djRoot.querySelector(".dj-overlap-stack");
-    playDjOverlapClick();
-    djRoot.classList.add("is-overlap-fading");
-    wordTimers.push(
-      window.setTimeout(() => clearDjOverlap(stack), DJ_OVERLAP_FADE_MS)
-    );
-  };
-
-  const bindDjOverlapClicks = () => {
-    if (!djRoot || djOverlapClickBound) return;
-    djOverlapClickBound = true;
-    const onClick = () => {
-      if (!djRoot.classList.contains("is-overlapping")) return;
-      if (djRoot.classList.contains("is-overlap-fading")) return;
-      if (!djOverlapArmed) return; /* short delay before dismiss works */
-      playDjOverlapClick();
-      djOverlapClicks += 1;
-      if (djOverlapClicks >= DJ_OVERLAP_CLICKS) fadeDjOverlap();
-    };
-    djRoot.addEventListener("click", onClick);
-  };
-
-  const startDjOverlap = () => {
+  const startDjOverlap = (instant = false) => {
     if (!djRoot) return;
     const inner = djRoot.querySelector(".dj-prose-inner");
     if (!inner || inner.querySelector(".dj-overlap-stack")) return;
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (reduce || instant) {
+      djRoot.classList.add("is-type-settled");
+      return;
+    }
 
     const stack = document.createElement("div");
     stack.className = "dj-overlap-stack";
     stack.setAttribute("aria-hidden", "true");
     const src = inner.cloneNode(true);
     src.querySelectorAll(".dj-overlap-stack").forEach((n) => n.remove());
-    /* soft: one light rotated ghost (not a thick pile) */
-    [1].forEach((i) => {
+    DJ_TYPE_LAYERS.forEach((spec, i) => {
       const layer = document.createElement("div");
       layer.className = "dj-overlap-layer";
-      layer.style.setProperty("--g", String(i));
+      layer.style.setProperty("--i", String(i));
+      layer.style.setProperty("--ox", spec.x);
+      layer.style.setProperty("--oy", spec.y);
+      layer.style.setProperty("--or", spec.r);
+      layer.style.setProperty("--oo", spec.o);
       layer.innerHTML = src.innerHTML;
       layer.querySelectorAll(".w").forEach((w) => {
         w.classList.add("is-on");
@@ -699,17 +677,14 @@
       stack.appendChild(layer);
     });
     inner.appendChild(stack);
-    djRoot.classList.add("is-overlapping");
-    djRoot.classList.remove("is-overlap-armed");
-    djOverlapClicks = 0;
-    djOverlapArmed = false;
-    bindDjOverlapClicks();
+    djRoot.classList.add("is-overlapping", "is-type-settling");
+    /* after settle animation: drop stack, leave clean readable body */
     wordTimers.push(
       window.setTimeout(() => {
-        if (!djRoot.classList.contains("is-overlapping")) return;
-        djOverlapArmed = true;
-        djRoot.classList.add("is-overlap-armed");
-      }, DJ_OVERLAP_ARM_MS)
+        if (!djRoot) return;
+        clearDjOverlap(stack);
+        djRoot.classList.add("is-type-settled");
+      }, DJ_TYPE_SETTLE_MS + 200)
     );
   };
 
@@ -721,7 +696,7 @@
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    startDjOverlap();
+    startDjOverlap(instant || reduce);
     if (instant || reduce) {
       words.forEach((w) => {
         w.classList.add("is-on");
