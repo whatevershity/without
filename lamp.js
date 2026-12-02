@@ -142,11 +142,16 @@
     if (p && typeof p.catch === "function") p.catch(() => {});
   };
 
+  /* hard stop with visual end — no audio after smear (~8s burst unchanged) */
   const stopWalkFade = () => {
-    if (!walkActive && dullWalkFx.paused) return;
-    walkActive = true;
-    /* short fade so cut aligns with smear end (~8s), not a long hang */
-    fadeWalkTo(0, 280);
+    clearWalkFade();
+    try {
+      dullWalkFx.pause();
+      dullWalkFx.currentTime = 0;
+    } catch (_) {}
+    dullWalkFx.volume = WALK_VOL;
+    walkActive = false;
+    syncFilmDuck();
   };
 
   const FINAL_REST = ["TURN OFF", "THE LIGHT!", "IT'S TOO LOUD!"];
