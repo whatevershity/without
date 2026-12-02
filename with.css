@@ -32,6 +32,11 @@
   transition: opacity 0.35s ease;
 }
 
+.page-with .with-arrow-down svg {
+  width: 78px;
+  height: 156px;
+}
+
 /* right-side ↑ — same size, stays in place; hidden until tytuł hover/focus */
 .page-with .with-arrow-up {
   align-self: start;
