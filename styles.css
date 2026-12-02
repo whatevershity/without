@@ -3329,6 +3329,14 @@ body::after {
   margin: 0;
 }
 
+.kei-skill-mark {
+  margin-left: 0.55em;
+  font-size: 0.92em;
+  letter-spacing: 0.08em;
+  color: rgb(245 245 245 / 0.28);
+  text-transform: none;
+}
+
 /* 7) matt-pupa tick/stroke marks */
 .pupa-ticks {
   display: inline-flex;
