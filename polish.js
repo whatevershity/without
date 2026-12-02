@@ -180,23 +180,22 @@
       requestAnimationFrame(tick);
     };
 
-    /* start late — foot must be well into view, not a mid-scroll peek */
+    /* start late — foot well into view (not a mid-scroll peek ~0.5s early) */
     const fio = new IntersectionObserver(
       (ents) => {
-        const hit = ents.find(
-          (e) =>
-            e.isIntersecting &&
-            e.intersectionRatio >= 0.62 &&
-            e.boundingClientRect.top < window.innerHeight * 0.72 &&
-            e.boundingClientRect.bottom > window.innerHeight * 0.35
-        );
+        const hit = ents.find((e) => {
+          if (!e.isIntersecting || e.intersectionRatio < 0.45) return false;
+          const top = e.boundingClientRect.top;
+          /* foot top should sit in upper-mid viewport — past a mere edge peek */
+          return top < window.innerHeight * 0.55;
+        });
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.35, 0.5, 0.62, 0.75, 0.9],
-        rootMargin: "0px 0px -22% 0px",
+        threshold: [0, 0.25, 0.4, 0.45, 0.6, 0.75],
+        rootMargin: "0px 0px -18% 0px",
       }
     );
     fio.observe(footRoot);
