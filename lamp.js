@@ -492,8 +492,14 @@
   let storySmearStarted = false;
   let storyGlitchDone = false;
   let storyReadArmed = false;
-  /* 5s na czytanie od pierwszego scrolla w sekcję story (nie od loada) */
+  let storySenseArmTimer = 0;
+  /* 5s na czytanie od wejścia w sekcję story (05 chromatic) */
   const STORY_READ_MS = 5000;
+
+  const clearStorySenseArm = () => {
+    if (storySenseArmTimer) window.clearTimeout(storySenseArmTimer);
+    storySenseArmTimer = 0;
+  };
 
   const scheduleNextSensoryBurst = () => {
     if (sensoryGapTimer) window.clearTimeout(sensoryGapTimer);
@@ -503,6 +509,18 @@
       sensoryGapTimer = 0;
       if (inStorySection) playSensoryBurst();
     }, SENSORY_GAP_MS);
+  };
+
+  const armSensoryOnEnter = () => {
+    if (storyReadArmed || storySmearStarted) return;
+    storyReadArmed = true;
+    clearStorySenseArm();
+    storySenseArmTimer = window.setTimeout(() => {
+      storySenseArmTimer = 0;
+      if (inStorySection && !storySmearStarted) playSensoryBurst();
+      /* if left before fire, allow re-arm on next enter */
+      if (!storySmearStarted) storyReadArmed = false;
+    }, STORY_READ_MS);
   };
 
   /*
@@ -546,13 +564,16 @@
 
   const leaveStorySection = () => {
     clearSensoryCycleTimers();
+    clearStorySenseArm();
+    /* if chromatic never fired, allow re-arm next enter */
+    if (!storySmearStarted) storyReadArmed = false;
     if (storyRoot) {
       storyRoot.classList.remove("is-smearing", "is-smear-out", "is-smear-gone");
     }
     stopWalkHard();
   };
 
-  /* sensory: 5s od wejścia w sekcję (osobno od wejścia liter) */
+  /* sensory/chromatic 05: arm on section ENTER (not scroll-only / not wordTimers) */
   const bindStorySectionSense = () => {
     if (!storyRoot || storyScrollBound) return;
     storyScrollBound = true;
@@ -560,7 +581,7 @@
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const syncFromScroll = (fromUserScroll) => {
+    const syncFromScroll = () => {
       const sectionRect = storyRoot.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const nowIn =
@@ -568,39 +589,26 @@
         sectionRect.top < vh * 0.92 &&
         sectionRect.bottom > vh * 0.12;
 
-      if (
-        fromUserScroll &&
-        !reduce &&
-        !storyReadArmed &&
-        !storySmearStarted &&
-        nowIn
-      ) {
-        storyReadArmed = true;
-        wordTimers.push(
-          window.setTimeout(() => {
-            if (inStorySection) playSensoryBurst();
-          }, STORY_READ_MS)
-        );
-      }
-
       if (nowIn !== inStorySection) {
         inStorySection = nowIn;
         if (!inStorySection) {
           leaveStorySection();
-        } else if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
-          /* wrócił w ciszę między burstami — zaplanuj następny */
-          scheduleNextSensoryBurst();
+        } else {
+          /* ENTER 05 — gate chromatic here; effect look untouched */
+          if (!reduce) armSensoryOnEnter();
+          if (storySmearStarted && !sensoryGapTimer && !smearEndTimer) {
+            scheduleNextSensoryBurst();
+          }
         }
+      } else if (nowIn && !reduce && !storySmearStarted && !storyReadArmed) {
+        /* already in view (e.g. after reveal) — still arm */
+        armSensoryOnEnter();
       }
     };
 
-    window.addEventListener(
-      "scroll",
-      () => syncFromScroll(true),
-      { passive: true }
-    );
-    window.addEventListener("resize", () => syncFromScroll(false));
-    syncFromScroll(false);
+    window.addEventListener("scroll", syncFromScroll, { passive: true });
+    window.addEventListener("resize", syncFromScroll);
+    syncFromScroll();
   };
 
   /* sekcja 3 — DJ; wejście przy scrollu w ~1s (nie walczy z sensory) */

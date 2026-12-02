@@ -231,16 +231,19 @@
   });
 
   /*
-    Mail-only digit scramble → adelajda@zohomail.eu (~15s).
-    Rest of footer keeps delicate fonts — no whole-footer scramble.
+    Mail-only digit scramble → MUST settle to adelajda@zohomail.eu (~15s).
+    Clock-based (not rAF-only) so background throttle cannot stick digits.
   */
   const footRoot = document.querySelector(".site-foot");
   const mailLink = document.querySelector(".foot-mail");
   const scrambleEl = document.querySelector(".foot-mail-scramble");
   if (footRoot && mailLink && scrambleEl) {
     const chars = "0123456789";
+    const SCRAMBLE_MS = 15000;
     let done = false;
     let started = false;
+    let settleTimer = 0;
+    let tickTimer = 0;
 
     const idleDigits = () => {
       let s = "";
@@ -255,6 +258,14 @@
     const settle = () => {
       if (done) return;
       done = true;
+      if (settleTimer) {
+        window.clearTimeout(settleTimer);
+        settleTimer = 0;
+      }
+      if (tickTimer) {
+        window.clearInterval(tickTimer);
+        tickTimer = 0;
+      }
       scrambleEl.textContent = MAIL;
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
@@ -266,48 +277,56 @@
       if (done || started) return;
       started = true;
       mailLink.classList.add("is-scrambling");
+      /* hard guarantee — always settle even if ticks stall */
+      settleTimer = window.setTimeout(settle, SCRAMBLE_MS + 80);
       if (reduce) {
         settle();
         return;
       }
       const target = MAIL;
       const len = target.length;
-      let step = 0;
-      /* ~15s Attanasio scramble at ~60fps */
-      const total = 900;
-      const tick = () => {
+      const t0 = performance.now();
+      const paint = () => {
         if (done) return;
-        step += 1;
+        const elapsed = performance.now() - t0;
+        const progress = Math.min(1, elapsed / SCRAMBLE_MS);
+        /* progressive reveal over 15s */
+        const revealed = Math.floor(progress * (len + 2));
         let out = "";
         for (let i = 0; i < len; i++) {
-          const revealAt = 200 + i * 28;
-          if (step >= revealAt) out += target[i];
-          else if (target[i] === "@" || target[i] === ".") out += target[i];
-          else out += chars[(Math.random() * 10) | 0];
+          if (i < revealed || target[i] === "@" || target[i] === ".") {
+            out += target[i];
+          } else {
+            out += chars[(Math.random() * 10) | 0];
+          }
         }
         scrambleEl.textContent = out;
-        if (step >= total) settle();
-        else requestAnimationFrame(tick);
+        if (elapsed >= SCRAMBLE_MS) settle();
       };
-      requestAnimationFrame(tick);
+      paint();
+      tickTimer = window.setInterval(paint, 50);
     };
 
     const fio = new IntersectionObserver(
       (ents) => {
-        const hit = ents.find((e) => {
-          if (!e.isIntersecting || e.intersectionRatio < 0.35) return false;
-          return e.boundingClientRect.top < window.innerHeight * 0.6;
-        });
+        const hit = ents.find(
+          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
+        );
         if (!hit) return;
         run();
         fio.disconnect();
       },
       {
-        threshold: [0, 0.25, 0.35, 0.5, 0.65],
-        rootMargin: "0px 0px -12% 0px",
+        threshold: [0, 0.12, 0.25, 0.4],
+        rootMargin: "0px 0px -6% 0px",
       }
     );
     fio.observe(footRoot);
+    /* failsafe: if IO never fires, still settle to real mail */
+    window.setTimeout(() => {
+      if (!started) run();
+      if (!done) settle();
+    }, SCRAMBLE_MS + 12000);
   }
 
   /* Matt-pupa ticks — decorate meta marks if empty-ish */

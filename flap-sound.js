@@ -27,8 +27,8 @@
   let playTimer = 0;
   const FALLBACK_VOL = 0.82;
   const RATE = 1.0;
-  /* hard cap even if asset grows — single quick klap-klap */
-  const MAX_PLAY_S = 0.28;
+  /* slightly longer short klap-klap (still not the long loop) */
+  const MAX_PLAY_S = 0.38;
   const START_DELAY_MS = 12;
 
   const ensureCtx = () => {

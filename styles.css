@@ -1865,6 +1865,21 @@ body::after {
   flex: 0 0 auto;
 }
 
+/* under 04 — horizontal hairline like story meta above */
+.dj-meta-ticks {
+  display: inline-block;
+  width: 2.6rem;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(245 245 245 / 0.55) 0 3px,
+    transparent 3px 6px
+  );
+  opacity: 0.7;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
 /* under 03 — only .default (same size as small talk meta) */
 .dj-meta-label {
   flex: 0 1 auto;
