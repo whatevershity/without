@@ -121,12 +121,26 @@
     });
   });
 
-  /* Attanasio number scramble → mail */
+  /* Attanasio number scramble → mail — ONLY when footer enters viewport */
   const scrambleEl = document.querySelector(".foot-mail-scramble");
   const mailLink = document.querySelector(".foot-mail");
-  if (scrambleEl && mailLink) {
+  const footRoot = document.querySelector(".site-foot");
+  if (scrambleEl && mailLink && footRoot) {
     const chars = "0123456789";
     let done = false;
+    let started = false;
+
+    /* resting digits until IO fires — not the real mail */
+    const idleDigits = () => {
+      let s = "";
+      for (let i = 0; i < MAIL.length; i++) {
+        const c = MAIL[i];
+        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
+      }
+      scrambleEl.textContent = s;
+    };
+    idleDigits();
+
     const settle = () => {
       if (done) return;
       done = true;
@@ -137,27 +151,29 @@
     };
 
     const run = () => {
-      if (done) return;
+      if (done || started) return;
+      started = true;
+      mailLink.classList.add("is-scrambling");
       if (reduce) {
         settle();
         return;
       }
       const target = MAIL;
       const len = target.length;
-      let frame = 0;
-      const total = 64;
+      let step = 0;
+      const total = 90; /* ~1.5s at 60fps — visible while foot is on screen */
       const tick = () => {
         if (done) return;
-        frame += 1;
+        step += 1;
         let out = "";
         for (let i = 0; i < len; i++) {
-          const revealAt = 14 + i * 1.7;
-          if (frame >= revealAt) out += target[i];
+          const revealAt = 22 + i * 2.2;
+          if (step >= revealAt) out += target[i];
           else if (target[i] === "@" || target[i] === ".") out += target[i];
           else out += chars[(Math.random() * 10) | 0];
         }
         scrambleEl.textContent = out;
-        if (frame >= total) settle();
+        if (step >= total) settle();
         else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -165,13 +181,23 @@
 
     const fio = new IntersectionObserver(
       (ents) => {
-        if (!ents.some((e) => e.isIntersecting)) return;
+        const hit = ents.find(
+          (e) =>
+            e.isIntersecting &&
+            e.intersectionRatio >= 0.28 &&
+            e.boundingClientRect.top < window.innerHeight * 0.92
+        );
+        if (!hit) return;
         run();
         fio.disconnect();
       },
-      { threshold: 0.4 }
+      {
+        threshold: [0, 0.15, 0.28, 0.4, 0.55],
+        /* require foot to come into view — not a peek at page load */
+        rootMargin: "0px 0px -8% 0px",
+      }
     );
-    fio.observe(mailLink);
+    fio.observe(footRoot);
   }
 
   /* Matt-pupa ticks — decorate meta marks if empty-ish */
