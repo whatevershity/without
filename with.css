@@ -52,7 +52,7 @@
 .page-with .with-arrow-up svg {
   width: 78px;
   height: 156px;
-  transform: rotate(90deg);
+  transform: rotate(90deg) scaleX(-1);
   transform-origin: center center;
 }
 
