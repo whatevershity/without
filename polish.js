@@ -240,8 +240,10 @@
   });
 
   /*
-    Mail digit scramble RUNS while footer is in view / until page bottom.
-    Never finish early off-screen. Then ALWAYS settle → adelajda@zohomail.eu.
+    Mail digit scramble — startuje dopiero gdy sam mail jest na ekranie
+    (po zjechaniu do stopki), kręci się ~1.4s, potem litery wskakują
+    od lewej → adelajda@zohomail.eu. Poza ekranem pauzuje (nie kończy się
+    „po cichu”, zanim ktoś go zobaczy).
   */
   const footRoot = document.querySelector(".site-foot");
   const mailLink = document.querySelector(".foot-mail");
@@ -250,28 +252,19 @@
     const FINAL =
       mailLink.getAttribute("data-mail") || MAIL || "adelajda@zohomail.eu";
     const chars = "0123456789";
+    const SPIN_MS = 1400; /* same liczby */
+    const REVEAL_MS = 900; /* litery od lewej */
+    const TICK_MS = 50;
     let done = false;
-    let started = false;
-    let footInView = false;
+    let inView = false;
+    let elapsed = 0; /* liczony tylko gdy mail widać */
     let tickTimer = 0;
-
-    const nearPageBottom = () => {
-      const doc = document.documentElement;
-      const bottom = window.scrollY + window.innerHeight;
-      return bottom >= doc.scrollHeight - 72;
-    };
-
-    const stopTicks = () => {
-      if (tickTimer) {
-        window.clearInterval(tickTimer);
-        tickTimer = 0;
-      }
-    };
 
     const settle = () => {
       if (done) return;
       done = true;
-      stopTicks();
+      if (tickTimer) window.clearInterval(tickTimer);
+      tickTimer = 0;
       scrambleEl.textContent = FINAL;
       scrambleEl.classList.add("is-settled");
       mailLink.classList.add("is-mail-ready");
@@ -279,81 +272,49 @@
       mailLink.classList.remove("is-scrambling");
     };
 
-    const paintDigits = () => {
-      if (done) return;
+    const paint = () => {
+      const revealed =
+        elapsed <= SPIN_MS
+          ? 0
+          : Math.floor(((elapsed - SPIN_MS) / REVEAL_MS) * FINAL.length);
       let s = "";
       for (let i = 0; i < FINAL.length; i++) {
         const c = FINAL[i];
-        s += c === "@" || c === "." ? c : chars[(Math.random() * 10) | 0];
+        s +=
+          i < revealed || c === "@" || c === "."
+            ? c
+            : chars[(Math.random() * 10) | 0];
       }
       scrambleEl.textContent = s;
     };
-    paintDigits();
+    paint();
+    mailLink.classList.add("is-scrambling");
 
-    const startTicks = () => {
-      if (done || tickTimer) return;
-      paintDigits();
-      tickTimer = window.setInterval(() => {
-        if (done) return;
-        if (!footInView) return;
-        paintDigits();
-        if (nearPageBottom()) settle();
-      }, 50);
-    };
-
-    const run = () => {
-      if (done || started) return;
-      started = true;
-      mailLink.classList.add("is-scrambling");
-      if (reduce) {
+    const tick = () => {
+      if (done || !inView) return;
+      elapsed += TICK_MS;
+      if (elapsed >= SPIN_MS + REVEAL_MS) {
         settle();
         return;
       }
-      startTicks();
-      if (nearPageBottom()) settle();
+      paint();
     };
 
-    const fio = new IntersectionObserver(
-      (ents) => {
-        const hit = ents.some(
-          (e) => e.isIntersecting && e.intersectionRatio >= 0.12
-        );
-        footInView = hit;
-        if (hit) {
-          run();
-          startTicks();
-          if (nearPageBottom()) settle();
-        } else {
-          /* pause while off-screen — don't settle early */
-          stopTicks();
-        }
-      },
-      {
-        threshold: [0, 0.12, 0.25, 0.4, 0.6],
-        rootMargin: "0px 0px 0px 0px",
-      }
-    );
-    fio.observe(footRoot);
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!started || done) return;
-        if (nearPageBottom()) settle();
-      },
-      { passive: true }
-    );
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && started) settle();
-    });
-    window.addEventListener(
-      "pagehide",
-      () => {
-        if (started) settle();
-      },
-      { once: true }
-    );
+    if (reduce) {
+      settle();
+    } else {
+      const fio = new IntersectionObserver(
+        (ents) => {
+          inView = ents.some((e) => e.isIntersecting);
+          if (inView && !tickTimer && !done) {
+            tickTimer = window.setInterval(tick, TICK_MS);
+          }
+        },
+        /* mail musi być realnie widoczny, nie tylko „liźnięty” krawędzią */
+        { threshold: [0, 1], rootMargin: "0px 0px -8% 0px" }
+      );
+      fio.observe(mailLink);
+    }
   }
 
   /* Matt-pupa ticks — decorate meta marks if empty-ish */

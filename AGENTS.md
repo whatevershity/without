@@ -15,6 +15,8 @@ When the user gives durable prototype-specific design feedback, preferences, or 
 
 Touch those **only** if Adelka **explicitly** asks.
 
+**2026-12-03 — footer mail scramble (without):** digits spin **only after the mail itself is on screen** (scroll to stopka) → ~1.4s spin → letters lock in left→right (~0.9s) → `adelajda@zohomail.eu`. Pauses off-screen; never settles before being seen (`polish.js`). **with** stays static (no scramble).
+
 **2026-12-02 — green-lit ref polish 1–7** (Crox reveal, photo flash+arrow, kprkr breath, stronger grain, Attanasio footer scramble, kei hairline, matt-pupa ticks) on `/without/` via additive `polish.js` + CSS — still must not rewrite the locked list above.
 
 ## Site variants — with / without
