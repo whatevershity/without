@@ -109,3 +109,149 @@
     display: none;
   }
 }
+
+/*
+  ============================================================
+  WITH — telefon (≤640px). Porządny mobile, nie pomniejszony desktop:
+  jedna kolumna, równe marginesy 20px (+ safe area), czytelne rozmiary
+  (min. 12px na drobnej meta, ~15–16px tekst), cele dotyku ≥44px,
+  hero bez nachodzenia elementów. Tylko .page-with — without bez zmian.
+  ============================================================
+*/
+@media (max-width: 640px) {
+  .page-with {
+    --m-side: max(20px, env(safe-area-inset-left));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* —— hero: kolumna, kolejność czytania: tytuł → opcje → ↓ → zdjęcie → Ok, so. —— */
+  .page-with .hero {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .page-with .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    margin: 0 var(--m-side);
+    padding: max(14vh, 72px) 0 2.5rem;
+  }
+
+  .page-with .hero-grid > .hero-stack.place {
+    order: 1;
+    padding-inline: 0;
+  }
+
+  .page-with .hero-grid > .apology-photo.place {
+    order: 2;
+    width: 100%;
+    max-width: 420px;
+    margin: 0.5rem auto 0;
+  }
+
+  .page-with .hero-grid > .ok-so.place {
+    order: 3;
+    position: static;
+    width: auto;
+    margin: 1.75rem 0 0;
+    text-align: left;
+  }
+
+  .page-with .ok-so-line {
+    font-size: 16px;
+  }
+
+  .page-with .with-arrow-down {
+    margin: 1.5rem auto 0;
+  }
+
+  /* przełącznik: większe pole dotyku (≥44px), wygląd bez zmian */
+  .page-with .word-with {
+    padding-block: 8px;
+    margin-block: -8px;
+  }
+
+  .page-with .without-link {
+    touch-action: manipulation;
+  }
+
+  /* —— sekcje: wspólne marginesy, zdjęcia równo z tekstem —— */
+  .page-with .story-prose,
+  .page-with .dj-prose,
+  .page-with .joke-strip,
+  .page-with .site-foot {
+    padding-left: var(--m-side);
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+
+  .page-with .story-shots,
+  .page-with .story-shot,
+  .page-with .dj-photo,
+  .page-with .joke-shot {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* —— tekst ciągły: wygodne czytanie —— */
+  .page-with .story-prose-inner p,
+  .page-with .dj-prose-inner p,
+  .page-with .joke-strip-copy p {
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+  }
+
+  /* —— drobna meta: nic poniżej 12px —— */
+  .page-with .apology-photo-cap,
+  .page-with .story-meta,
+  .page-with .story-meta-mark,
+  .page-with .story-shot-note,
+  .page-with .story-shot-plus,
+  .page-with .story-shot-cap,
+  .page-with .dj-sec-title,
+  .page-with .dj-langs-label,
+  .page-with .dj-langs-legend,
+  .page-with .dj-langs-legend li,
+  .page-with .dj-langs-pct,
+  .page-with .dj-photo-cap,
+  .page-with .joke-shot-note,
+  .page-with .joke-shot-plus,
+  .page-with .joke-shot-cap,
+  .page-with .kei-label,
+  .page-with .kei-hair-mark {
+    font-size: 12px;
+  }
+
+  /* —— przerwy między sekcjami: bez pustych ekranów —— */
+  .page-with .story-prose,
+  .page-with .dj-prose {
+    padding-bottom: 3rem;
+  }
+
+  .page-with .joke-strip {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .page-with .site-foot {
+    padding-top: 2.5rem;
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+  }
+
+  /* mail: wygodny cel dotyku */
+  .page-with .foot-mail {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+    font-size: 16px;
+  }
+}

@@ -19,6 +19,15 @@ Touch those **only** if Adelka **explicitly** asks.
 
 **2026-12-02 — green-lit ref polish 1–7** (Crox reveal, photo flash+arrow, kprkr breath, stronger grain, Attanasio footer scramble, kei hairline, matt-pupa ticks) on `/without/` via additive `polish.js` + CSS — still must not rewrite the locked list above.
 
+## Mobile (≤640px)
+
+**2026-12-03 — Adelka: chce porządny mobile, nie pomniejszony desktop** (dobrze się czyta, spełnia wymogi dobrego mobile).
+
+- **with** phone layout: `with.css` block `WITH — telefon` (scoped `.page-with`): one column, 20px side margins + safe-area, hero as flex column (tytuł → opcje → ↓ → adelka → Ok, so.), photos full content width, body ~15px / 1.65, **no meta text under 12px**, tap targets ≥44px (link, mail), tighter section gaps
+- **Switcher on touch** (both pages): `tap-flip.js` + `tap-flip.css` — tap plays the same flap flip as hover (`.is-tapped`), then navigates after ~1.1s; second tap = go now; mouse unchanged. `tap-flip.css` is a **generated 1:1 copy** of the link `:hover` rules (`:hover` → `.is-tapped`) — if hover link rules ever change, regenerate it
+- `viewport-fit=cover` + `theme-color #1a1a1a` on both pages
+- **without** on phone: still the Cursor version (silent, no lamp) — new mobile concept proposed in chat, awaiting decision
+
 ## Site variants — with / without
 
 Two versions of the site, like a language switch (`pl` / `en`):

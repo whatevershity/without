@@ -1,0 +1,93 @@
+/*
+  Przełącznik with/without na dotyk (telefon/tablet).
+  Na dotyku nie ma :hover — tap dodaje .is-tapped (tap-flip.js), odgrywa
+  tę samą animację klapek co hover, potem przechodzi na drugą stronę.
+  Reguły poniżej to 1:1 kopie hoverowych reguł linku (:hover → .is-tapped),
+  wygenerowane ze styles.css + with.css. Mechanizm linku bez zmian.
+*/
+
+/* from styles.css */
+.hero-grid:has(.without-link.is-tapped) .status-answer .rest {
+  opacity: 0;
+  transform: translateY(-5px);
+  filter: blur(1.5px);
+}
+
+.hero-grid:has(.without-link.is-tapped) .status-answer .hover {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.page-without .without-link.is-tapped .tile-out {
+  transform-style: preserve-3d;
+}
+
+.page-without .without-link.is-tapped .tile-out .half,
+.page-without .without-link.is-tapped .tile-out .flip,
+.page-without .without-link.is-tapped .tile-out .hinge {
+  visibility: visible;
+}
+
+.page-without .without-link.is-tapped .tile-out::after {
+  content: none;
+  display: none;
+}
+
+.without-link.is-tapped .tile-keep .spin {
+  transform: rotateX(-360deg);
+}
+
+.without-link.is-tapped .tile-out .flip {
+  transform: rotateX(-180deg);
+  opacity: 0;
+  transition:
+  transform var(--flap-ms) cubic-bezier(0.7, 0.05, 0.25, 1),
+  opacity 0ms linear calc(var(--i, 0) * var(--flap-stagger) + var(--flap-ms));
+  transition-delay: calc(var(--i, 0) * var(--flap-stagger)),
+  calc(var(--i, 0) * var(--flap-stagger) + var(--flap-ms));
+}
+
+.without-link.is-tapped .tile-out .half.top.current {
+  visibility: hidden;
+}
+
+.without-link.is-tapped .tile-out .half.bottom.current {
+  transition: opacity 1ms linear calc(var(--i, 0) * var(--flap-stagger) + var(--flap-ms) * 0.5);
+  opacity: 0;
+}
+
+.without-link.is-tapped .tile-out .hinge {
+  opacity: 0;
+  transition: opacity 0ms linear calc(var(--i, 0) * var(--flap-stagger) + var(--flap-ms));
+}
+
+.without-link.is-tapped .tile-out .half.next {
+  z-index: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .without-link.is-tapped .tile-keep .spin {
+    transform: none;
+  }
+  .without-link.is-tapped .tile-out .half.current {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .without-link.is-tapped .tile-out .flip {
+    transform: rotateX(-180deg);
+  }
+}
+
+/* from with.css */
+.page-with .hero:has(.without-link.is-tapped) .with-arrow-up {
+  opacity: 0.9;
+  visibility: visible;
+  transition:
+  opacity 0.35s ease,
+  visibility 0s linear 0s;
+}
+
+.page-with .hero:has(.without-link.is-tapped) .with-arrow-down {
+  opacity: 0.2;
+}
