@@ -1250,8 +1250,9 @@ body::before {
   position: relative;
   z-index: 3;
   display: block;
-  margin: -7.5rem 0 0;
-  min-height: 46rem;
+  /* nie zasłaniaj puenty („I’m never actually going to call.”) */
+  margin: -1.5rem 0 0;
+  min-height: 36rem;
   min-width: 0;
   justify-self: stretch;
   pointer-events: none;
@@ -1304,7 +1305,7 @@ body::before {
 .story-elephant {
   --gx: -2.4rem;
   --gy: 1.6rem;
-  top: 22rem;
+  top: 17rem;
   left: -18%;
   width: min(48%, 18.5rem);
   z-index: 5;
@@ -2186,5 +2187,20 @@ body::before {
   .col-guides span::after,
   .row-guides span::after {
     display: none;
+  }
+}
+
+/*
+  Telefon: kol. 5–8 są za wąskie (tytuł łamał się na 3 linie,
+  opcje nachodziły na wybór) — hero stack na pełną szerokość siatki.
+  Środek stacku = środek hero, więc wartości nadal kończą się na luce 6|7.
+*/
+@media (max-width: 768px) {
+  .hero-stack.place {
+    grid-column: 1 / -1 !important;
+  }
+
+  .hero-stack .line {
+    white-space: nowrap;
   }
 }
