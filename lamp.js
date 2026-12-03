@@ -77,9 +77,7 @@
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
   const SMEAR_MS_LITE = 6200; /* phone — punchy chromatic+blur, silent, faster */
   const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
-  const SMEAR_HOLD_MS = 3500; /* soft residual after smear */
   const SMEAR_HOLD_MS_LITE = 900;
-  const SMEAR_VISUAL_TAIL_MS = 4500; /* soft fade out — never cut */
   const SMEAR_VISUAL_TAIL_MS_LITE = 1400;
 
   const isCompactViewport = () =>
@@ -591,9 +589,93 @@
   };
 
   /*
-    Burst: pre-loop 8s chromatic + walk → soft walk fade → soft residual
-    → soft visual fade (never cut) → ~30s gap.
+    05 sensory — desktop: obraz = dźwięk, 1:1.
+    Rozmazanie trwa dokładnie tyle co tupanie (start gdy audio naprawdę gra,
+    wygaszanie razem z głośnością, koniec gdy dźwięk staje) — bez „dochodzenia
+    do siebie” po tupaniu. Drżenie na każde tupnięcie: momenty uderzeń
+    z pliku dull-walking.mp3 (czas pliku, działa z loopem i playbackRate).
+    Phone (lite): bez dźwięku — stary cichy efekt bez zmian.
   */
+  const WALK_STOMPS = [0.16, 1.57, 1.81, 3.06, 3.35, 4.43, 4.56, 4.74, 5.84, 5.99];
+  const WALK_FILE_S = 7.296;
+  const STOMP_DECAY_MS = 190;
+  let senseRaf = 0;
+  let senseT0 = 0;
+  let senseLastT = -1;
+  let senseKick = 0;
+  let senseKickAt = 0;
+  let senseKx = 0;
+  let senseKy = 0;
+
+  const clearSenseVars = () => {
+    if (!storyRoot) return;
+    ["--sense", "--sense-sx", "--sense-sy", "--sense-shx", "--sense-shy", "--sense-blur"].forEach(
+      (k) => storyRoot.style.removeProperty(k)
+    );
+  };
+
+  const endSenseVisual = () => {
+    if (senseRaf) window.cancelAnimationFrame(senseRaf);
+    senseRaf = 0;
+    if (storyRoot) {
+      storyRoot.classList.remove("is-smearing", "is-smear-sync", "is-smear-out", "is-smear-gone", "is-smear-lite");
+    }
+    clearSenseVars();
+  };
+
+  /* czas w pliku audio — z odtwarzacza, a gdy autoplay zablokowany: zegar wirtualny */
+  let senseAudioSeen = false;
+  const walkFileTime = (now) => {
+    if (senseAudioSeen && !dullWalkFx.paused) return dullWalkFx.currentTime;
+    return (((now - senseT0) / 1000) * dullWalkFx.playbackRate) % WALK_FILE_S;
+  };
+
+  const senseFrame = (now) => {
+    senseRaf = 0;
+    if (!storyRoot) return;
+    /* koniec obrazu = koniec dźwięku */
+    if (!walkActive) {
+      endSenseVisual();
+      scheduleNextSensoryBurst();
+      return;
+    }
+    if (!dullWalkFx.paused && dullWalkFx.currentTime > 0) senseAudioSeen = true;
+    /* start obrazu dopiero gdy dźwięk naprawdę ruszył (fallback 400ms) */
+    const started = senseAudioSeen || now - senseT0 > 400;
+    const level = started ? Math.max(0, Math.min(1, dullWalkFx.volume / WALK_VOL)) : 0;
+
+    if (started) {
+      const t = walkFileTime(now);
+      if (senseLastT >= 0) {
+        const wrapped = t < senseLastT;
+        const hit = WALK_STOMPS.some((s) =>
+          wrapped ? s > senseLastT || s <= t : s > senseLastT && s <= t
+        );
+        if (hit) {
+          senseKick = 1;
+          senseKickAt = now;
+          senseKx = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 2.2);
+          senseKy = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.4);
+        }
+      }
+      senseLastT = t;
+    }
+
+    const k = senseKick * Math.exp(-(now - senseKickAt) / (STOMP_DECAY_MS / 3));
+    /* drżenie: szybkie wygaszone oscylacje po tupnięciu */
+    const osc = Math.cos(((now - senseKickAt) / 1000) * 2 * Math.PI * 22);
+    const wob = Math.sin(now / 260) * 0.6 + Math.sin(now / 97) * 0.4;
+    const sx = (4.5 + wob * 2.5 + k * 6) * level;
+    storyRoot.style.setProperty("--sense", level.toFixed(3));
+    storyRoot.style.setProperty("--sense-sx", `${sx.toFixed(2)}px`);
+    storyRoot.style.setProperty("--sense-sy", `${((wob * 1.2 + k * 2) * level).toFixed(2)}px`);
+    storyRoot.style.setProperty("--sense-shx", `${(senseKx * k * osc * level).toFixed(2)}px`);
+    storyRoot.style.setProperty("--sense-shy", `${(senseKy * k * osc * level).toFixed(2)}px`);
+    storyRoot.style.setProperty("--sense-blur", `${((0.35 + k * 0.9) * level).toFixed(2)}px`);
+
+    senseRaf = window.requestAnimationFrame(senseFrame);
+  };
+
   const playSensoryBurst = () => {
     if (!storyRoot) return;
     storySmearStarted = true;
@@ -605,25 +687,30 @@
     smearTailTimer = 0;
     walkCutTimer = 0;
     const lite = isCompactViewport();
-    const smearMs = lite ? SMEAR_MS_LITE : SMEAR_MS;
-    const holdMs = lite ? SMEAR_HOLD_MS_LITE : SMEAR_HOLD_MS;
-    const tailMs = lite ? SMEAR_VISUAL_TAIL_MS_LITE : SMEAR_VISUAL_TAIL_MS;
-    storyRoot.classList.remove(
-      "is-smearing",
-      "is-smear-out",
-      "is-smear-gone",
-      "is-smear-lite"
-    );
+    endSenseVisual();
     void storyRoot.offsetWidth;
-    if (lite) storyRoot.classList.add("is-smear-lite");
-    storyRoot.classList.add("is-smearing");
-    /* phone: chromatic/blur only — no walk audio */
-    if (!lite) startWalkLoop();
 
+    if (!lite) {
+      /* desktop: obraz sterowany dźwiękiem */
+      storyRoot.classList.add("is-smearing", "is-smear-sync");
+      startWalkLoop();
+      senseT0 = performance.now();
+      senseLastT = -1;
+      senseKick = 0;
+      senseAudioSeen = false;
+      senseRaf = window.requestAnimationFrame(senseFrame);
+      /* po SMEAR_MS dźwięk się wycisza — obraz razem z nim (senseFrame) */
+      smearEndTimer = window.setTimeout(() => {
+        smearEndTimer = 0;
+        stopWalkFade(WALK_FADE_MS);
+      }, SMEAR_MS);
+      return;
+    }
+
+    /* phone: cichy efekt — bez zmian */
+    storyRoot.classList.add("is-smear-lite", "is-smearing");
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      if (!lite) stopWalkFade(WALK_FADE_MS);
-      /* soft residual after smear (not a mid-burst freeze) */
       if (storyRoot) storyRoot.classList.add("is-smear-out");
       smearTailTimer = window.setTimeout(() => {
         if (storyRoot) {
@@ -641,9 +728,9 @@
             );
           }
           scheduleNextSensoryBurst();
-        }, tailMs);
-      }, (lite ? 0 : WALK_FADE_MS) + holdMs);
-    }, smearMs);
+        }, SMEAR_VISUAL_TAIL_MS_LITE);
+      }, SMEAR_HOLD_MS_LITE);
+    }, SMEAR_MS_LITE);
   };
 
   const leaveStorySection = () => {
@@ -652,8 +739,9 @@
     clearStoryLeave();
     /* if chromatic never fired, allow re-arm next enter */
     if (!storySmearStarted) storyReadArmed = false;
-    /* ALWAYS soft-fade walk + visual — never cut */
+    /* desktop: dźwięk gaśnie krótko — obraz gaśnie dokładnie z nim (senseFrame) */
     stopWalkFade(Math.min(900, WALK_FADE_MS));
+    if (senseRaf) return;
     if (storyRoot && storyRoot.classList.contains("is-smearing")) {
       storyRoot.classList.add("is-smear-out", "is-smear-gone");
       smearTailTimer = window.setTimeout(() => {

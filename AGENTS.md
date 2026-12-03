@@ -110,7 +110,12 @@ Frozen surface (without):
 - Markup/CSS: `.story-prose`, `.story-prose-inner`, `.story-shot*` / `some`·`sun`·`elephant`, word-hit (`.story-prose .w` / `story-word-hit`)
 - JS in `lamp.js`: story wrap/entrance, `STORY_ENTER_MS`, `openStoryShots`, sensory (`WALK_VOL` / `SMEAR_MS` / `SENSORY_GAP_MS` / `playSensoryBurst` / walk loop-during-burst / CSS `story-sensory-smear`)
 - Assets: `some.png` / `sun.png` / `elephant.png` / `sound/dull-walking.mp3` (sensory walk)
-- Cadence lock: **~5s read delay (locked — do not shorten near photos) → ~8s pre-loop chromatic + walk → soft walk fade → soft residual → soft visual fade (~4.5s) → ~30s quiet → burst** — never hard-cut walk or chromatic
+- Cadence lock: **~5s read delay (locked — do not shorten near photos) → walk loop + smear (`SMEAR_MS`) → walk fade (`WALK_FADE_MS`) → ~30s quiet → burst** — loop + cadence are intentional
+- **2026-12-03 — Adelka (sekcja 05 = this section): visual = sound, 1:1 (desktop).** Context: autism — dull stomping makes focus impossible, so the reader can't read while it lasts.
+  - Smear lasts **exactly** as long as the stomping: starts when the audio actually plays, fades **with the audio volume**, ends the frame the sound stops. **No residual / „dochodzenie do siebie”** after the walk.
+  - **Shake (drżenie) on every stomp** — stomp times measured from `dull-walking.mp3` (`WALK_STOMPS` in file time, follows loop + `playbackRate`). If the mp3 is replaced, re-measure `WALK_STOMPS` / `WALK_FILE_S`.
+  - Driven per frame by `senseFrame` in `lamp.js` → CSS vars on `.story-prose` → `.is-smear-sync` rule on `.story-prose-inner`
+  - Phone (silent, `is-smear-lite`) unchanged
 
 ## Story prose (only **without**, below hero) — reference
 
