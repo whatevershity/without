@@ -115,7 +115,8 @@ Frozen surface (without):
   - Smear lasts **exactly** as long as the stomping: starts when the audio actually plays, fades **with the audio volume**, ends the frame the sound stops. **No residual / „dochodzenie do siebie”** after the walk.
   - **Shake (drżenie) on every stomp** — stomp times measured from `dull-walking.mp3` (`WALK_STOMPS` in file time, follows loop + `playbackRate`). If the mp3 is replaced, re-measure `WALK_STOMPS` / `WALK_FILE_S`.
   - Driven per frame by `senseFrame` in `lamp.js` → CSS vars on `.story-prose` → `.is-smear-sync` rule on `.story-prose-inner`
-  - Phone (silent, `is-smear-lite`) unchanged
+  - **End = slow fade-out (not a cut):** `WALK_FADE_MS` ~4.5s, smoothstep curve; sound and smear fade together (Adelka 2026-12-03: „wolę żeby powoli się wyciszało”)
+  - Phone (silent, `is-smear-lite`) unchanged — phone `without` is silent by design (`muteAllMobileAudio`)
 
 ## Story prose (only **without**, below hero) — reference
 

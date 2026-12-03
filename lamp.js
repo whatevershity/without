@@ -76,7 +76,7 @@
   */
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
   const SMEAR_MS_LITE = 6200; /* phone — punchy chromatic+blur, silent, faster */
-  const WALK_FADE_MS = 1400; /* soft fade — never hard-cut */
+  const WALK_FADE_MS = 4500; /* powolne wyciszanie — dźwięk i obraz razem */
   const SMEAR_HOLD_MS_LITE = 900;
   const SMEAR_VISUAL_TAIL_MS_LITE = 1400;
 
@@ -146,7 +146,9 @@
     let i = 0;
     walkFadeTimer = window.setInterval(() => {
       i += 1;
-      const t = i / steps;
+      /* smoothstep — miękki początek i miękki koniec (bez urwania) */
+      const lin = i / steps;
+      const t = lin * lin * (3 - 2 * lin);
       dullWalkFx.volume = from + (target - from) * t;
       if (i >= steps) {
         clearWalkFade();
