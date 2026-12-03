@@ -77,8 +77,6 @@
   const SMEAR_MS = 16400; /* ~2× — CSS 8s × 2 iterations */
   const SMEAR_MS_LITE = 6200; /* phone — punchy chromatic+blur, silent, faster */
   const WALK_FADE_MS = 4500; /* powolne wyciszanie — dźwięk i obraz razem */
-  const SMEAR_HOLD_MS_LITE = 900;
-  const SMEAR_VISUAL_TAIL_MS_LITE = 1400;
 
   const isCompactViewport = () =>
     typeof window.matchMedia === "function" &&
@@ -608,6 +606,68 @@
   let senseKickAt = 0;
   let senseKx = 0;
   let senseKy = 0;
+  /*
+    Telefon (bez dźwięku): ten sam silnik, zegar zamiast audio.
+    Tupnięcia → wibracja (Android), podskok sekcji, rozmazany akapit
+    na środku ekranu (ten, który czytasz), ciężkie przewijanie.
+  */
+  let senseVirtual = false;
+  let senseFadeAt = 0;
+  let senseFadeMs = WALK_FADE_MS;
+  let senseLevel = 0;
+  const smooth01 = (x) => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
+
+  /* ciężkie przewijanie podczas tupania (telefon) */
+  let heavyOn = false;
+  let heavyY = null;
+  const onHeavyStart = (e) => {
+    heavyY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  };
+  const onHeavyMove = (e) => {
+    if (heavyY == null || !e.cancelable || !e.touches || !e.touches[0]) return;
+    const y = e.touches[0].clientY;
+    const dy = heavyY - y;
+    heavyY = y;
+    e.preventDefault();
+    /* przy pełnym tupaniu tekst rusza się ~25% normalnej drogi */
+    window.scrollBy(0, dy * (1 - 0.75 * senseLevel));
+  };
+  const onHeavyEnd = () => {
+    heavyY = null;
+  };
+  const setHeavyScroll = (on) => {
+    if (on === heavyOn) return;
+    heavyOn = on;
+    const fn = on ? "addEventListener" : "removeEventListener";
+    document[fn]("touchstart", onHeavyStart, { passive: true });
+    document[fn]("touchmove", onHeavyMove, { passive: false });
+    document[fn]("touchend", onHeavyEnd, { passive: true });
+    document[fn]("touchcancel", onHeavyEnd, { passive: true });
+    if (!on) heavyY = null;
+  };
+
+  const storyParas = () =>
+    storyRoot ? [...storyRoot.querySelectorAll(".story-prose-inner > p")] : [];
+
+  /* akapit(y) na środku ekranu — tam, gdzie czytelnik patrzy */
+  const markFocusParas = () => {
+    const vh = window.innerHeight || 1;
+    const top = vh * 0.28;
+    const bottom = vh * 0.72;
+    storyParas().forEach((p) => {
+      const r = p.getBoundingClientRect();
+      p.classList.toggle("is-sense-focus", r.bottom > top && r.top < bottom);
+    });
+  };
+
+  const buzz = () => {
+    try {
+      if (navigator.vibrate) navigator.vibrate(45);
+    } catch (_) {}
+  };
 
   const clearSenseVars = () => {
     if (!storyRoot) return;
@@ -620,9 +680,13 @@
     if (senseRaf) window.cancelAnimationFrame(senseRaf);
     senseRaf = 0;
     if (storyRoot) {
-      storyRoot.classList.remove("is-smearing", "is-smear-sync", "is-smear-out", "is-smear-gone", "is-smear-lite");
+      storyRoot.classList.remove("is-smearing", "is-smear-sync", "is-smear-out", "is-smear-gone", "is-smear-lite", "is-smear-phone");
     }
     clearSenseVars();
+    storyParas().forEach((p) => p.classList.remove("is-sense-focus"));
+    setHeavyScroll(false);
+    senseVirtual = false;
+    senseLevel = 0;
   };
 
   /* czas w pliku audio — z odtwarzacza, a gdy autoplay zablokowany: zegar wirtualny */
@@ -635,16 +699,36 @@
   const senseFrame = (now) => {
     senseRaf = 0;
     if (!storyRoot) return;
-    /* koniec obrazu = koniec dźwięku */
-    if (!walkActive) {
-      endSenseVisual();
-      scheduleNextSensoryBurst();
-      return;
+    let started;
+    let level;
+    if (senseVirtual) {
+      /* telefon: tupanie trwa SMEAR_MS_LITE, potem to samo miękkie wyciszanie */
+      if (senseFadeAt && now >= senseFadeAt + senseFadeMs) {
+        endSenseVisual();
+        scheduleNextSensoryBurst();
+        return;
+      }
+      started = true;
+      level = senseFadeAt && now > senseFadeAt
+        ? 1 - smooth01((now - senseFadeAt) / senseFadeMs)
+        : 1;
+    } else {
+      /* koniec obrazu = koniec dźwięku */
+      if (!walkActive) {
+        endSenseVisual();
+        scheduleNextSensoryBurst();
+        return;
+      }
+      if (!dullWalkFx.paused && dullWalkFx.currentTime > 0) senseAudioSeen = true;
+      /* start obrazu dopiero gdy dźwięk naprawdę ruszył (fallback 400ms) */
+      started = senseAudioSeen || now - senseT0 > 400;
+      level = started ? Math.max(0, Math.min(1, dullWalkFx.volume / WALK_VOL)) : 0;
     }
-    if (!dullWalkFx.paused && dullWalkFx.currentTime > 0) senseAudioSeen = true;
-    /* start obrazu dopiero gdy dźwięk naprawdę ruszył (fallback 400ms) */
-    const started = senseAudioSeen || now - senseT0 > 400;
-    const level = started ? Math.max(0, Math.min(1, dullWalkFx.volume / WALK_VOL)) : 0;
+    senseLevel = level;
+    if (senseVirtual) {
+      markFocusParas();
+      setHeavyScroll(inStorySection && level > 0.05);
+    }
 
     if (started) {
       const t = walkFileTime(now);
@@ -658,6 +742,7 @@
           senseKickAt = now;
           senseKx = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 2.2);
           senseKy = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.4);
+          if (senseVirtual && level > 0.2) buzz();
         }
       }
       senseLastT = t;
@@ -709,29 +794,20 @@
       return;
     }
 
-    /* phone: cichy efekt — bez zmian */
-    storyRoot.classList.add("is-smear-lite", "is-smearing");
+    /* phone: bez dźwięku — ten sam silnik na zegarze (wibracja, podskok,
+       rozmazany akapit na środku, ciężkie przewijanie) */
+    storyRoot.classList.add("is-smearing", "is-smear-sync", "is-smear-phone");
+    senseVirtual = true;
+    senseFadeAt = 0;
+    senseFadeMs = WALK_FADE_MS;
+    senseT0 = performance.now();
+    senseLastT = -1;
+    senseKick = 0;
+    senseAudioSeen = false;
+    senseRaf = window.requestAnimationFrame(senseFrame);
     smearEndTimer = window.setTimeout(() => {
       smearEndTimer = 0;
-      if (storyRoot) storyRoot.classList.add("is-smear-out");
-      smearTailTimer = window.setTimeout(() => {
-        if (storyRoot) {
-          void storyRoot.offsetWidth;
-          storyRoot.classList.add("is-smear-gone");
-        }
-        smearTailTimer = window.setTimeout(() => {
-          smearTailTimer = 0;
-          if (storyRoot) {
-            storyRoot.classList.remove(
-              "is-smearing",
-              "is-smear-out",
-              "is-smear-gone",
-              "is-smear-lite"
-            );
-          }
-          scheduleNextSensoryBurst();
-        }, SMEAR_VISUAL_TAIL_MS_LITE);
-      }, SMEAR_HOLD_MS_LITE);
+      senseFadeAt = performance.now();
     }, SMEAR_MS_LITE);
   };
 
@@ -743,6 +819,13 @@
     if (!storySmearStarted) storyReadArmed = false;
     /* desktop: dźwięk gaśnie krótko — obraz gaśnie dokładnie z nim (senseFrame) */
     stopWalkFade(Math.min(900, WALK_FADE_MS));
+    if (senseVirtual && senseRaf) {
+      /* telefon: krótkie wyciszenie po wyjściu z sekcji */
+      senseFadeAt = performance.now();
+      senseFadeMs = 900;
+      setHeavyScroll(false);
+      return;
+    }
     if (senseRaf) return;
     if (storyRoot && storyRoot.classList.contains("is-smearing")) {
       storyRoot.classList.add("is-smear-out", "is-smear-gone");

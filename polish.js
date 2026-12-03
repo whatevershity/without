@@ -317,6 +317,37 @@
     }
   }
 
+  /*
+    Telefon (without): błysk RGB raz, gdy zdjęcie wjeżdża na ekran
+    (zamiast hovera). Po wyjechaniu i powrocie — znowu.
+  */
+  if (
+    document.body.classList.contains("page-without") &&
+    !reduce &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(max-width: 640px)").matches
+  ) {
+    const flashIO = new IntersectionObserver(
+      (ents) => {
+        ents.forEach((e) => {
+          const fr = e.target;
+          if (e.isIntersecting && e.intersectionRatio >= 0.45) {
+            if (fr.dataset.mFlashIn === "1") return;
+            fr.dataset.mFlashIn = "1";
+            fr.classList.remove("is-m-flash");
+            void fr.offsetWidth;
+            fr.classList.add("is-m-flash");
+          } else if (!e.isIntersecting) {
+            fr.dataset.mFlashIn = "0";
+            fr.classList.remove("is-m-flash");
+          }
+        });
+      },
+      { threshold: [0, 0.45] }
+    );
+    document.querySelectorAll(".has-photo-rgb").forEach((fr) => flashIO.observe(fr));
+  }
+
   /* Matt-pupa ticks — decorate meta marks if empty-ish */
   document.querySelectorAll(".story-meta-mark, .dj-meta-mark, .film-meta-mark").forEach((el) => {
     if (el.dataset.pupa === "1") return;
