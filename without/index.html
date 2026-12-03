@@ -17,8 +17,8 @@
     <link rel="preload" as="image" href="../elephant.png" />
     <link rel="stylesheet" href="../styles.css?v=m-fix1" />
     <link rel="stylesheet" href="../tap-flip.css?v=tap1" />
-    <link rel="stylesheet" href="../literal.css?v=lit1" />
-    <link rel="stylesheet" href="../glow.css?v=glow1" />
+    <link rel="stylesheet" href="../literal.css?v=lit2" />
+    <link rel="stylesheet" href="../glow.css?v=glow2" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -520,6 +520,7 @@
       -->
       <section class="glow-band" aria-label="Light">
         <div class="glow-light" aria-hidden="true"></div>
+        <div class="glow-giant" aria-hidden="true"><span>too</span><span>bright</span></div>
         <div class="glow-copy">
           <p class="glow-meta" aria-hidden="true">( light )</p>
           <p class="glow-text">too bright to read. you read it anyway.</p>
@@ -557,6 +558,17 @@
 
           <p class="literal-after" hidden></p>
         </div>
+
+        <!-- bike (zdjęcie Adelki) — echa jak u Muybridge'a, rozjeżdżają się przy przewijaniu -->
+        <figure class="literal-shot" aria-hidden="true">
+          <div class="literal-shot-frame">
+            <img class="literal-shot-echo" style="--n: 3" src="../bike.webp" alt="" draggable="false" />
+            <img class="literal-shot-echo" style="--n: 2" src="../bike.webp" alt="" draggable="false" />
+            <img class="literal-shot-echo" style="--n: 1" src="../bike.webp" alt="" draggable="false" />
+            <img class="literal-shot-src" src="../bike.webp" width="1511" height="1041" alt="" draggable="false" loading="lazy" />
+          </div>
+          <figcaption class="literal-shot-cap"><span class="cap-echo">see yo</span>see you┐<span class="cap-echo">ou┐</span></figcaption>
+        </figure>
       </section>
       <!--
         Światło z rogu — niżej, przed stopką (ref: ziarnisty gradient z rogu, drobne meta, duży +).
@@ -619,7 +631,7 @@
     <script src="../lamp.js?v=m-dj1"></script>
     <script src="../polish.js?v=m-flash1"></script>
     <script src="../tap-flip.js?v=tap1"></script>
-    <script src="../literal.js?v=lit1"></script>
+    <script src="../literal.js?v=lit2"></script>
     <script src="../glow.js?v=glow1"></script>
   </body>
 </html>

@@ -186,6 +186,13 @@ Adelka's idea 1 (+ refs: dark → white glow → dark; grainy light from a corne
 - **Pas światła** `.glow-band` (between „one” and „seven”, ~190vh): scrolling down it gets light again — soft white band with a dark „zatoka” hanging into it from the top; brightness = scroll position (`--glow`, full when the band is mid-screen), then dark again. Dark text appears only in full light. Copy `( light )` / `too bright to read. you read it anyway.` = placeholder for Adelka
 - **Światło z rogu** `.glow-corner` (after „seven”, before footer, ~130vh): grainy light from the bottom-right corner grows with scroll; tiny random number row, small caps lines (quotes from 05 / 04 / one), `EGO.` codes, embossed `WITHOUT` + live counter = time spent on the page, big white `+`. Soft mask top/bottom (no hard edge into the footer)
 - Phone: same, one column; `+` above the title so they don't overlap
+- **Powiększony tekst** (Adelka ref, 2026-12-03): giant blurred `too` / `bright` (`.glow-giant`, PT Mono bold ~30vw) cropped by the edges behind the small crisp copy; magnifies + sharpens a bit with `--glow`
+
+## Photos — 2026-12-03
+
+- Adelka's own photos: café through window, cat + birds, cat + lamp, **bike**. Refs (not hers, inspiration only for photo blur): overexposed runner, Muybridge horse echoes + echoed text, blurred silhouette, giant blurred letters
+- **bike** (`bike.webp`) → section „seven”, cols 8–12, caption `see you┐` with faded text echo. Echo effect (Muybridge ref): 3 ghost copies (screen blend, masked to the rider only) slide out left with **scroll speed**, then settle back (`--echo`, `literal.js`)
+- Other 3 photos: not placed yet — ask Adelka
 
 ## Link mechanism — FINAL LOCK (do not touch)
 

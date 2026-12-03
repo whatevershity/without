@@ -308,3 +308,59 @@
     transform: none;
   }
 }
+
+/* ---------- powiększony tekst (ref: olbrzymie rozmyte litery, ucięte krawędzią) ---------- */
+.glow-giant {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-weight: 700;
+  font-size: clamp(9rem, 30vw, 34rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: #1a1a1a;
+  white-space: nowrap;
+  opacity: calc(var(--glow) * 0.9);
+  filter: blur(calc(26px - var(--glow) * 12px));
+  transform: scale(calc(0.8 + var(--glow) * 0.5));
+  transform-origin: 46% 50%;
+  will-change: transform, filter, opacity;
+}
+
+.glow-giant span:first-child {
+  margin-left: -6vw;
+}
+
+.glow-giant span:last-child {
+  margin-left: 22vw;
+  color: rgb(26 26 26 / 0.55);
+}
+
+.glow-copy {
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .glow-giant {
+    font-size: 48vw;
+    filter: blur(calc(16px - var(--glow) * 7px));
+  }
+
+  .glow-giant span:first-child {
+    margin-left: -10vw;
+  }
+
+  .glow-giant span:last-child {
+    margin-left: 6vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-giant {
+    transform: none;
+  }
+}

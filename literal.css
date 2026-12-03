@@ -314,3 +314,87 @@
     transition: none !important;
   }
 }
+
+/* ---------- bike — echa (ref: Muybridge, duchy wychodzą poza kadr) ---------- */
+.literal-shot {
+  grid-column: 8 / span 5;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: relative;
+  margin: 4.5rem 0 0;
+  --echo: 0;
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.8s ease 0.5s, filter 0.8s ease 0.5s;
+}
+
+.literal-prose.is-in .literal-shot {
+  opacity: 1;
+  filter: none;
+}
+
+.literal-shot-frame {
+  position: relative;
+  aspect-ratio: 1511 / 1041;
+}
+
+.literal-shot-src,
+.literal-shot-echo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.literal-shot-src {
+  filter: grayscale(0.35) contrast(1.05);
+}
+
+/* duchy: jaśniejsze, rozmyte, przesunięte w lewo (skąd jedzie) */
+.literal-shot-echo {
+  opacity: calc(0.34 / var(--n) * (0.35 + var(--echo)));
+  filter: grayscale(1) brightness(1.35) blur(calc(var(--n) * 1px));
+  mix-blend-mode: screen;
+  /* tylko postać + rower, bez twardych krawędzi kadru */
+  -webkit-mask-image: radial-gradient(ellipse 26% 46% at 58% 62%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 26% 46% at 58% 62%, #000 35%, transparent 100%);
+  transform: translate3d(calc(var(--n) * -1 * (10px + var(--echo) * 46px)), 0, 0);
+  will-change: transform, opacity;
+}
+
+.literal-shot-cap {
+  margin-top: 0.55rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgb(245 245 245 / 0.55);
+  white-space: nowrap;
+}
+
+.cap-echo {
+  color: rgb(245 245 245 / 0.18);
+  filter: blur(0.4px);
+}
+
+@media (max-width: 640px) {
+  .literal-shot {
+    margin: 3rem 0 0;
+  }
+
+  .literal-shot-echo {
+    transform: translate3d(calc(var(--n) * -1 * (8px + var(--echo) * 26px)), 0, 0);
+  }
+
+  .literal-shot-cap {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .literal-shot,
+  .literal-shot-echo {
+    transition: none;
+  }
+}

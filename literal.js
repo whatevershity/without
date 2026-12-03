@@ -223,6 +223,23 @@
     }
   });
 
+  /* bike: echa rozjeżdżają się z prędkością przewijania, potem wracają */
+  const shot = root.querySelector(".literal-shot");
+  if (shot && !reduced) {
+    let lastY = scrollY, lastT = performance.now(), echo = 0, raf = 0;
+    const step = () => {
+      const now = performance.now();
+      const dt = Math.max(16, now - lastT);
+      const v = Math.abs(scrollY - lastY) / dt; // px/ms
+      lastY = scrollY; lastT = now;
+      echo = Math.max(echo * 0.9, Math.min(1, v / 2.2));
+      shot.style.setProperty("--echo", echo.toFixed(3));
+      raf = echo > 0.01 ? requestAnimationFrame(step) : 0;
+      if (!raf) shot.style.setProperty("--echo", "0");
+    };
+    addEventListener("scroll", () => { if (!raf) { lastT = performance.now() - 16; raf = requestAnimationFrame(step); } }, { passive: true });
+  }
+
   /* powrót na stronę po obietnicy → strona pamięta i pyta */
   if (st.promised && (!st.slotAt || Date.now() >= st.slotAt)) scheduleAsk(FIRST_ASK_MS);
 })();
