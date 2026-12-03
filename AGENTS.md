@@ -179,6 +179,14 @@ Adelka: the film section (`.film-prose`, `subenglish.mp4`) was a mistake → mar
 - Copy not from 05 (`your turn.`, `Okay. When?`, slots, `Okay. Later then.`, `Great. See you …`, `see you`, `2:41 pm`) = placeholders for Adelka to rewrite
 - Test reset: `/without/?meetup=reset`
 
+## Światło niżej na stronie (only **without**) — 2026-12-03
+
+Adelka's idea 1 (+ refs: dark → white glow → dark; grainy light from a corner). Files `glow.js` + `glow.css`, additive, revealed together with „one”.
+
+- **Pas światła** `.glow-band` (between „one” and „seven”, ~190vh): scrolling down it gets light again — soft white band with a dark „zatoka” hanging into it from the top; brightness = scroll position (`--glow`, full when the band is mid-screen), then dark again. Dark text appears only in full light. Copy `( light )` / `too bright to read. you read it anyway.` = placeholder for Adelka
+- **Światło z rogu** `.glow-corner` (after „seven”, before footer, ~130vh): grainy light from the bottom-right corner grows with scroll; tiny random number row, small caps lines (quotes from 05 / 04 / one), `EGO.` codes, embossed `WITHOUT` + live counter = time spent on the page, big white `+`. Soft mask top/bottom (no hard edge into the footer)
+- Phone: same, one column; `+` above the title so they don't overlap
+
 ## Link mechanism — FINAL LOCK (do not touch)
 
 **2026-11-16 — user: „zapisz to !! i nie ruszaj już tego pod żadnym pozorem”.**

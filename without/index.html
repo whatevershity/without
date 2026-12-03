@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="../styles.css?v=m-fix1" />
     <link rel="stylesheet" href="../tap-flip.css?v=tap1" />
     <link rel="stylesheet" href="../literal.css?v=lit1" />
+    <link rel="stylesheet" href="../glow.css?v=glow1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -514,6 +515,18 @@
         </div>
       </section>
       <!--
+        Pas światła — po zjechaniu niżej znowu robi się jasno (ref: ciemno → światło → ciemno).
+        glow.js / glow.css, additive. Tekst = placeholder dla Adelki.
+      -->
+      <section class="glow-band" aria-label="Light">
+        <div class="glow-light" aria-hidden="true"></div>
+        <div class="glow-copy">
+          <p class="glow-meta" aria-hidden="true">( light )</p>
+          <p class="glow-text">too bright to read. you read it anyway.</p>
+        </div>
+      </section>
+
+      <!--
         Sekcja „seven” — strona bierze czytelnika dosłownie (literal.js / literal.css).
         Repliki z 05 odwrócone: teraz to czytelnik obiecuje spotkanie, a strona wierzy.
       -->
@@ -544,6 +557,21 @@
 
           <p class="literal-after" hidden></p>
         </div>
+      </section>
+      <!--
+        Światło z rogu — niżej, przed stopką (ref: ziarnisty gradient z rogu, drobne meta, duży +).
+        glow.js / glow.css, additive. Licznik = czas spędzony na stronie.
+      -->
+      <section class="glow-corner" aria-hidden="true">
+        <div class="glow-corner-light"></div>
+        <p class="gc-nums"></p>
+        <div class="gc-lines">
+          <p>we should totally meet up!<br />hey, so what about that meetup?<br />i’d love to, but i don’t have time right now.<br />that’d be great, but not now.<br />people just say these things.</p>
+          <p>i know it, but i can’t remember right now.<br />track two, one minute thirty-six.<br />don’t think about a pink elephant.</p>
+        </div>
+        <div class="gc-codes"><span><small>EGO.04052026</small>WTH05</span><span><small>EGO.0136</small>WOT04</span></div>
+        <div class="gc-title"><span>WITHOUT</span><span class="gc-time">00:00:00:000</span></div>
+        <span class="gc-plus"></span>
       </section>
     </main>
 
@@ -592,5 +620,6 @@
     <script src="../polish.js?v=m-flash1"></script>
     <script src="../tap-flip.js?v=tap1"></script>
     <script src="../literal.js?v=lit1"></script>
+    <script src="../glow.js?v=glow1"></script>
   </body>
 </html>
