@@ -1,6 +1,6 @@
 /*
-  with page only — delicate curved arrows.
-  Rest: ↓ under tytuł. Hover/focus tytuł link: ↑ on the right.
+  with page only — delicate arrows.
+  Rest: ↓ under tytuł. Hover/focus tytuł link: NE geometric arrow on the right.
 */
 
 .page-with .with-arrow {
@@ -37,7 +37,7 @@
   height: 156px;
 }
 
-/* right-side hover — vertical body, curve bent left, tip → ; higher */
+/* right-side hover — NE shaft + ┐ head (same spot); higher */
 .page-with .with-arrow-up {
   align-self: start;
   justify-self: end;
@@ -50,8 +50,8 @@
 }
 
 .page-with .with-arrow-up svg {
-  width: 90px;
-  height: 156px;
+  width: 96px;
+  height: 88px;
 }
 
 .page-with .hero:has(.without-link:hover) .with-arrow-up,
@@ -88,8 +88,8 @@
   }
 
   .page-with .with-arrow-up svg {
-    width: 68px;
-    height: 116px;
+    width: 72px;
+    height: 66px;
   }
 }
 
