@@ -17,6 +17,7 @@
     <link rel="preload" as="image" href="../elephant.png" />
     <link rel="stylesheet" href="../styles.css?v=m-fix1" />
     <link rel="stylesheet" href="../tap-flip.css?v=tap1" />
+    <link rel="stylesheet" href="../literal.css?v=lit1" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -512,55 +513,37 @@
           </div>
         </div>
       </section>
-
       <!--
-        Sekcja 4 — PARKED (Adelka hates fours). Markup kept; .is-parked hides.
+        Sekcja „seven” — strona bierze czytelnika dosłownie (literal.js / literal.css).
+        Repliki z 05 odwrócone: teraz to czytelnik obiecuje spotkanie, a strona wierzy.
       -->
-      <section
-        class="film-prose is-parked"
-        aria-label="Subenglish"
-        aria-hidden="true"
-        hidden
-      >
-        <header class="film-meta" aria-hidden="true">
-          <span class="film-meta-num">04</span>
-          <span class="film-meta-label">subenglish</span>
-          <span class="film-meta-mark">┐</span>
+      <section class="literal-prose" aria-label="Meetup" aria-hidden="true">
+        <header class="literal-meta" aria-hidden="true">
+          <span class="literal-meta-num">seven</span>
+          <span class="literal-meta-time">2:41 pm</span>
+          <span class="literal-meta-ticks"></span>
+          <span class="literal-meta-label">see you</span>
+          <span class="literal-meta-count" hidden></span>
+          <span class="literal-meta-mark">┐</span>
         </header>
 
-        <div class="film-stage">
-          <span class="film-corner" aria-hidden="true"></span>
-          <video
-            class="film-clip"
-            src="../subenglish.mp4"
-            playsinline
-            preload="metadata"
-            loop
-          ></video>
-          <button
-            type="button"
-            class="film-toggle"
-            aria-label="Play film"
-            aria-pressed="false"
-          >
-            <span class="film-toggle-icon" aria-hidden="true"></span>
+        <div class="literal-body">
+          <p class="literal-cue">your turn.</p>
+          <button type="button" class="literal-say literal-promise">
+            “We should totally meet up!”
           </button>
-        </div>
 
-        <aside class="film-caption" aria-label="Pink elephant">
-          <span class="film-caption-glitch" aria-hidden="true"></span>
-          <div class="film-caption-body">
-            <p>
-              don't think about a pink elephant! - they say, and then they add:
-              and now you've got a pink elephant in front of your eyes, haha.
-            </p>
-            <p>
-              no. what i have in front of my eyes is a caption: pink elephant.
-              the letters are tall and thin, the pink really is combined with
-              black, and the background is black too. ha ha.
-            </p>
+          <div class="literal-reply" hidden>
+            <p class="literal-line">Okay. When?</p>
+            <div class="literal-options">
+              <button type="button" class="literal-say" data-slot="tomorrow">tomorrow, 5 pm</button>
+              <button type="button" class="literal-say" data-slot="saturday">saturday, noon</button>
+              <button type="button" class="literal-say" data-excuse="1">“I’d love to, but I don’t have time right now.”</button>
+            </div>
           </div>
-        </aside>
+
+          <p class="literal-after" hidden></p>
+        </div>
       </section>
     </main>
 
@@ -608,5 +591,6 @@
     <script src="../lamp.js?v=m-dj1"></script>
     <script src="../polish.js?v=m-flash1"></script>
     <script src="../tap-flip.js?v=tap1"></script>
+    <script src="../literal.js?v=lit1"></script>
   </body>
 </html>

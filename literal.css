@@ -1,0 +1,316 @@
+/*
+  Sekcja „seven” — strona bierze czytelnika dosłownie (literal.js).
+  Ciemne tło + PT Mono, ten sam język co 05 / 04 / one. Additive only.
+*/
+.literal-prose {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+  column-gap: var(--gutter, 16px);
+  row-gap: 2.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 6rem var(--side) 9rem;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.literal-prose.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* meta — jak story / dj */
+.literal-meta {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 0.9rem;
+  margin: 0;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgb(245 245 245 / 0.12);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgb(245 245 245 / 0.42);
+}
+
+.literal-meta-num {
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: rgb(245 245 245 / 0.55);
+  line-height: 1;
+}
+
+.literal-meta-ticks {
+  display: inline-block;
+  width: 2.6rem;
+  height: 2px;
+  align-self: center;
+  background: repeating-linear-gradient(90deg, rgb(245 245 245 / 0.55) 0 3px, transparent 3px 6px);
+  opacity: 0.7;
+}
+
+.literal-meta-label {
+  flex: 1 1 auto;
+}
+
+.literal-meta-count {
+  color: rgb(245 245 245 / 0.6);
+}
+
+.literal-meta-mark {
+  color: rgb(245 245 245 / 0.55);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.literal-body {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.35rem;
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  color: #f5f5f5;
+}
+
+.literal-body p {
+  margin: 0;
+}
+
+.literal-cue {
+  color: rgb(245 245 245 / 0.42);
+  text-transform: lowercase;
+}
+
+/* ghost entrance — po kolei, jak reszta */
+.literal-meta,
+.literal-cue,
+.literal-promise {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translate3d(0, 0.6rem, 0) scale(0.97);
+  transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.literal-prose.is-in .literal-meta,
+.literal-prose.is-in .literal-cue,
+.literal-prose.is-in .literal-promise {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.literal-prose.is-in .literal-cue { transition-delay: 0.32s; }
+.literal-prose.is-in .literal-promise { transition-delay: 0.64s; }
+
+/* „wypowiedź” do kliknięcia — bez pigułek i kart; kropkowana linia jak w opcjach */
+.literal-say {
+  appearance: none;
+  margin: 0;
+  padding: 0.55rem 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px dotted rgb(245 245 245 / 0.45);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease, opacity 0.5s ease, filter 0.5s ease;
+}
+
+.literal-say:hover,
+.literal-say:focus-visible {
+  border-bottom-style: solid;
+  border-bottom-color: #f5f5f5;
+  outline: none;
+}
+
+.literal-say::before {
+  content: "→ ";
+  color: rgb(245 245 245 / 0.42);
+}
+
+.literal-say:disabled {
+  cursor: default;
+}
+
+.literal-say.is-said,
+.literal-say.is-chosen {
+  border-bottom-color: transparent;
+}
+
+.literal-say.is-said::before,
+.literal-say.is-chosen::before {
+  content: "";
+}
+
+.literal-say.is-dropped {
+  opacity: 0.18;
+  filter: blur(1.5px);
+  border-bottom-color: transparent;
+}
+
+.literal-say.is-dropped::before {
+  content: "";
+}
+
+/* odpowiedź strony */
+.literal-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  opacity: 0;
+  transform: translate3d(0, 0.5rem, 0);
+  transition: opacity 0.55s ease 0.35s, transform 0.55s ease 0.35s;
+}
+
+.literal-reply.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+.literal-reply.is-settled {
+  transition: none;
+}
+
+.literal-line,
+.literal-after {
+  color: rgb(245 245 245 / 0.72);
+}
+
+.literal-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding-left: 1.4rem;
+  border-left: 1px solid rgb(245 245 245 / 0.12);
+}
+
+/* słowo po słowie */
+.literal-after .lw {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  transform: scale(1.18);
+  filter: blur(3px);
+}
+
+.literal-after.is-typed .lw {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.2, 1), filter 0.2s ease;
+  transition-delay: calc(var(--wi, 0) * 140ms);
+}
+
+/* przypomnienie — przychodzi samo, przyklejone do ekranu */
+.literal-note {
+  position: fixed;
+  left: max(24px, env(safe-area-inset-left));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 60;
+  box-sizing: border-box;
+  max-width: min(30rem, calc(100vw - 48px));
+  padding: 1rem 1.2rem 0.9rem;
+  border-left: 1px solid rgb(245 245 245 / 0.55);
+  background: rgb(26 26 26 / 0.94);
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: clamp(0.7rem, 0.95vw, 0.8rem);
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  color: #f5f5f5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-0.8rem, 0, 0);
+  filter: blur(6px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s ease, visibility 0s linear 0.45s;
+}
+
+.literal-note.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  filter: none;
+  transition-delay: 0s;
+}
+
+.literal-note p {
+  margin: 0;
+}
+
+.literal-note-meta {
+  margin-top: 0.2rem !important;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgb(245 245 245 / 0.42);
+}
+
+.literal-note-meta:empty {
+  display: none;
+}
+
+.literal-note-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .literal-prose {
+    display: block;
+    padding: 4.5rem max(20px, env(safe-area-inset-right)) 6rem max(20px, env(safe-area-inset-left));
+  }
+
+  .literal-meta {
+    margin-bottom: 2rem;
+    font-size: 12px;
+  }
+
+  .literal-body {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .literal-options {
+    padding-left: 1rem;
+  }
+
+  .literal-note {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: none;
+    font-size: 15px;
+  }
+
+  .literal-note-meta {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .literal-prose,
+  .literal-meta,
+  .literal-cue,
+  .literal-promise,
+  .literal-reply,
+  .literal-note,
+  .literal-after .lw {
+    transition: none !important;
+  }
+}

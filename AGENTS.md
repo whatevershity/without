@@ -164,11 +164,20 @@ Frozen surface:
 - JS in `lamp.js`: typewriter stack build, `DJ_TYPE_SETTLE_MS` (14000), `is-overlapping` / `is-type-settling` / `is-type-settled` (and related class choreography)
 - Behavior: dense stacked light-ink copies → slow auto-settle to clean column; **no click to dismiss**
 
-## Film — sekcja 4 (only **without**, below DJ)
+## Film — removed (2026-12-03)
 
-- Section `.film-prose` — plain **`subenglish.mp4`** (no TV frame / no bezel)
-- Plays when the section enters the viewport; pauses when leaving — not always-on
-- Sensory walk/tupanie stays primary: **mute/duck film** while `walkActive` — **do not change locked sec2 walk/smear** when editing film
+Adelka: the film section (`.film-prose`, `subenglish.mp4`) was a mistake → markup + video deleted on both pages. Leftover film code in `lamp.js` is null-guarded and inert.
+
+## Sekcja „seven” — strona bierze czytelnika dosłownie (only **without**, after „one”)
+
+**2026-12-03 — Adelka picked idea 2** (the page takes the reader literally; answers critique: effects always resolve, nothing stays unsettled).
+
+- Files: `literal.js` + `literal.css` (additive; does not touch lamp.js / locked sec2 / sec3 / link). Markup `.literal-prose` before `</main>`
+- Numbering: `seven` = next word alphabetically after `one` (sections go five / four / one …)
+- Flow: reader clicks **“We should totally meet up!”** (her own line from 05, roles inverted) → page believes it: **Okay. When?** → `tomorrow, 5 pm` / `saturday, noon` / **“I’d love to, but I don’t have time right now.”**
+- Page **remembers** (`localStorage` `wwf-meetup`) and later returns uninvited: fixed note **“Hey, so what about that meetup?”** — only answers are the two excuses from 05; never resolves. ~45s after an excuse (max 3 per visit, not while lit / not while the section is on screen), ~22s after returning on a later visit, or after the chosen slot has passed (`we said …`). Meta shows `asked ×N`
+- Copy not from 05 (`your turn.`, `Okay. When?`, slots, `Okay. Later then.`, `Great. See you …`, `see you`, `2:41 pm`) = placeholders for Adelka to rewrite
+- Test reset: `/without/?meetup=reset`
 
 ## Link mechanism — FINAL LOCK (do not touch)
 
