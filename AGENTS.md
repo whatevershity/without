@@ -32,6 +32,7 @@ Touch those **only** if Adelka **explicitly** asks.
   - **4** heavy scroll while stomping: non-passive touchmove → `scrollBy(dy × (1 − 0.75·level))` (~25% speed at full stomp), off when quiet / leaving section
   - **5** photos: RGB split **flashes once on entering the screen** (`is-m-flash`, `polish.js`), instead of the old always-on static RGB
   - Phone stays silent (`muteAllMobileAudio`); lamp still hidden on phone
+- **04 DJ „tekst na tekście” on phone (2026-12-03):** compact init calls `revealDj(false)` before `revealStory(true)` so the locked typewriter overprint runs on phone too (starts on section entry, settles ~14s) — not pre-settled
 
 ## Site variants — with / without
 

@@ -1666,6 +1666,9 @@
     openApologyPhoto(true);
     revealOkSo(0, true);
     apologySettled = true;
+    /* 04 (najdłuższy tekst): typewriter overprint także na telefonie —
+       startuje przy wejściu w sekcję, jak na desktopie (nie „od razu gotowy”) */
+    revealDj(false);
     /* open fully like with — story + later sections ready to scroll */
     revealStory(true);
   } else {
