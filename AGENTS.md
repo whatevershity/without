@@ -192,7 +192,9 @@ Adelka's idea 1 (+ refs: dark → white glow → dark; grainy light from a corne
 
 - Adelka's own photos: café through window, cat + birds, cat + lamp, **bike**. Refs (not hers, inspiration only for photo blur): overexposed runner, Muybridge horse echoes + echoed text, blurred silhouette, giant blurred letters
 - **bike** (`bike.webp`) → section „seven”, cols 8–12, caption `see you┐` with faded text echo. Echo effect (Muybridge ref): 3 ghost copies (screen blend, masked to the rider only) slide out left with **scroll speed**, then settle back (`--echo`, `literal.js`)
-- Other 3 photos: not placed yet — ask Adelka
+- **Pieczątki z datami** (Adelka ref 2026-12-04: overlapping rubber date stamps over a giant blurred word) → `.glow-stamps` in the light band above `too bright`: a few old dates + **one stamp per excuse the reader gave** in „seven” (`st.excuses` in `wwf-meetup`, event `meetup-excuse`); double-struck, noisy ink mask, slight rotation
+- **Para zdjęć + rozsypane litery** (Adelka loose ref: photo + a few words, not literal, our colours) → `.drift-pair` between „seven” and the corner light: `cafe.webp` (chairs up, cropped 3:4) + `cat-birds.webp` (cat outside the flock), same height; caption = reader's today + `closed`, `@ not now`. Letters of `not now` / `later` / `maybe` are scattered with horizontal trails and **assemble into words when the pair is mid-screen** (`--glow`, glow.js)
+- Cat + lamp photo: still not placed
 
 ## Link mechanism — FINAL LOCK (do not touch)
 

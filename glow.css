@@ -364,3 +364,191 @@
     transform: none;
   }
 }
+
+/* ---------- pieczątki z datami (ref: rozjechane stemple nad rozmytym słowem) ---------- */
+.glow-stamps {
+  position: absolute;
+  top: 30%;
+  left: calc(var(--side) + (100% - 2 * var(--side)) * 2 / 12);
+  width: 22rem;
+  height: 11rem;
+  pointer-events: none;
+  opacity: calc(var(--glow) * 1.1 - 0.1);
+  /* tusz nierówny — maska z szumu */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.g-stamp {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  font-size: var(--fs, 1.25rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  word-spacing: -0.15em;
+  white-space: nowrap;
+  color: #1a1a1a;
+  opacity: var(--o, 0.8);
+  transform: rotate(var(--r, 0deg)) scaleY(0.92);
+  text-shadow: 0.6px 0 0 currentColor, 0 0.4px 0 currentColor;
+  filter: blur(var(--b, 0.3px));
+}
+
+/* drugie odbicie tej samej pieczątki — przesunięte, bledsze */
+.g-stamp::after {
+  content: attr(data-t);
+  position: absolute;
+  left: var(--gx, 3px);
+  top: var(--gy, -2px);
+  opacity: 0.35;
+  filter: blur(0.8px);
+}
+
+/* świeże = wymówki czytelnika */
+.g-stamp.is-yours {
+  --fs: 1.05rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .glow-stamps {
+    top: 24%;
+    left: max(20px, env(safe-area-inset-left));
+    width: 80vw;
+  }
+
+  .g-stamp {
+    font-size: calc(var(--fs, 1.25rem) * 0.85);
+  }
+}
+
+/* ---------- para zdjęć + rozsypane litery (ref: zdjęcie i kilka słów) ---------- */
+.drift-pair {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 120vh;
+  height: 120svh;
+  margin: 0;
+  overflow: hidden;
+  font-family: "PT Mono", "Courier New", Courier, monospace;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease;
+  --glow: 0;
+}
+
+.drift-pair.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drift-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.drift-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  --h: clamp(6.5rem, 10vw, 10rem);
+}
+
+.drift-shot {
+  margin: 0;
+}
+
+.drift-shot img {
+  display: block;
+  height: var(--h);
+  width: auto;
+  filter: grayscale(0.85) contrast(0.92) brightness(0.9);
+  opacity: calc(0.35 + var(--glow) * 0.65);
+}
+
+.drift-cafe img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 60% 50%;
+}
+
+.drift-cap,
+.drift-sign {
+  position: absolute;
+  margin: 0;
+  font-size: 0.62rem;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: rgb(245 245 245 / 0.55);
+}
+
+.drift-cap {
+  top: calc(100% + 0.55rem);
+  left: 0;
+}
+
+.drift-sign {
+  bottom: calc(100% + 0.5rem);
+  right: 0;
+  color: rgb(245 245 245 / 0.8);
+}
+
+.drift-letters {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* litera: rozsypana daleko → składa się w słowo, gdy sekcja jest na środku */
+.dl {
+  position: absolute;
+  left: var(--x);
+  top: calc(50% + var(--y));
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  color: rgb(245 245 245 / 0.78);
+  --s: calc(1 - var(--glow));
+  transform: translate3d(calc(var(--dx) * var(--s)), calc(var(--dy) * var(--s)), 0);
+  opacity: calc(0.25 + var(--glow) * 0.75);
+  text-shadow:
+    calc(var(--s) * var(--trail) * 10px) 0 3px rgb(245 245 245 / 0.35),
+    calc(var(--s) * var(--trail) * 22px) 0 6px rgb(245 245 245 / 0.18);
+  filter: blur(calc(var(--s) * 1.2px));
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .drift-row {
+    gap: 0.6rem;
+    --h: 28vw;
+  }
+
+  .drift-cap,
+  .drift-sign {
+    font-size: 12px;
+  }
+
+  .dl {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl {
+    transform: none;
+    text-shadow: none;
+    filter: none;
+  }
+}

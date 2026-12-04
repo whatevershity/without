@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="../styles.css?v=m-fix1" />
     <link rel="stylesheet" href="../tap-flip.css?v=tap1" />
     <link rel="stylesheet" href="../literal.css?v=lit2" />
-    <link rel="stylesheet" href="../glow.css?v=glow2" />
+    <link rel="stylesheet" href="../glow.css?v=glow4" />
   </head>
   <body class="page-without">
     <main class="page">
@@ -521,6 +521,7 @@
       <section class="glow-band" aria-label="Light">
         <div class="glow-light" aria-hidden="true"></div>
         <div class="glow-giant" aria-hidden="true"><span>too</span><span>bright</span></div>
+        <div class="glow-stamps" aria-hidden="true"></div>
         <div class="glow-copy">
           <p class="glow-meta" aria-hidden="true">( light )</p>
           <p class="glow-text">too bright to read. you read it anyway.</p>
@@ -570,6 +571,26 @@
           <figcaption class="literal-shot-cap"><span class="cap-echo">see yo</span>see you┐<span class="cap-echo">ou┐</span></figcaption>
         </figure>
       </section>
+      <!--
+        Para zdjęć + rozsypane litery (ref Adelki: zdjęcie i kilka słów, niedosłownie).
+        cafe = kawiarnia z krzesłami do góry; cat-birds = kot obok stada. glow.js składa litery przy scrollu.
+      -->
+      <section class="drift-pair" aria-label="Not now">
+        <div class="drift-stage">
+          <p class="drift-letters" aria-hidden="true" data-words="not now|later|not now|later|maybe"></p>
+          <div class="drift-row">
+            <p class="drift-sign">@ not now</p>
+            <figure class="drift-shot drift-cafe">
+              <img src="../cafe.webp" width="732" height="415" alt="" loading="lazy" draggable="false" />
+            </figure>
+            <figure class="drift-shot drift-cat">
+              <img src="../cat-birds.webp" width="741" height="415" alt="" loading="lazy" draggable="false" />
+            </figure>
+            <p class="drift-cap"><span class="drift-date"></span><br />closed</p>
+          </div>
+        </div>
+      </section>
+
       <!--
         Światło z rogu — niżej, przed stopką (ref: ziarnisty gradient z rogu, drobne meta, duży +).
         glow.js / glow.css, additive. Licznik = czas spędzony na stronie.
@@ -631,7 +652,7 @@
     <script src="../lamp.js?v=m-dj1"></script>
     <script src="../polish.js?v=m-flash1"></script>
     <script src="../tap-flip.js?v=tap1"></script>
-    <script src="../literal.js?v=lit2"></script>
-    <script src="../glow.js?v=glow1"></script>
+    <script src="../literal.js?v=lit3"></script>
+    <script src="../glow.js?v=glow4"></script>
   </body>
 </html>

@@ -32,6 +32,13 @@
   };
   let st = load();
 
+  /* każda wymówka zostawia datę — pieczątki w pasie światła (glow.js) */
+  const stampExcuse = () => {
+    st.excuses = (st.excuses || []).concat(Date.now()).slice(-12);
+    save(st);
+    dispatchEvent(new CustomEvent("meetup-excuse"));
+  };
+
   const promise = root.querySelector(".literal-promise");
   const reply = root.querySelector(".literal-reply");
   const after = root.querySelector(".literal-after");
@@ -185,6 +192,7 @@
       b.textContent = t;
       b.addEventListener("click", () => {
         st.slot = null; st.slotAt = null; st.excused = true;
+        stampExcuse();
         save(st);
         hideNote();
         scheduleAsk(ASK_AGAIN_MS);
@@ -217,6 +225,7 @@
     } else {
       st.excused = true;
       st.slot = null; st.slotAt = null;
+      stampExcuse();
       save(st);
       typeLine(after, "Okay. Later then.");
       scheduleAsk(ASK_AGAIN_MS);
