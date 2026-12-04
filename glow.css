@@ -552,3 +552,20 @@
     filter: none;
   }
 }
+
+/*
+  Światło z rogu = ukryta niespodzianka w stanie ZAPALONYM (HEY!), komputer.
+  Kto zamiast zgasić lampę przewija w dół, po długiej pustce trafia na nią tuż nad stopką.
+  Po zgaszeniu znika z normalnego czytania. Telefon nie ma lampy → tam zostaje na dole jak było.
+*/
+@media (min-width: 641px) {
+  .page-without .glow-corner {
+    display: none;
+  }
+
+  .page-without.is-lit .glow-corner {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
+}

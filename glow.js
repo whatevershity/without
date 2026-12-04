@@ -8,7 +8,9 @@
   const band = bands[0];
 
   const joke = document.querySelector(".joke-strip");
+  /* róg na komputerze żyje tylko w stanie zapalonym (CSS body.is-lit) — tu tylko na telefonie */
   const reveal = () => bands.forEach((b) => b.classList.add("is-on"));
+  new MutationObserver(() => onScroll()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   if (!joke || joke.classList.contains("is-on")) reveal();
   else {
     const mo = new MutationObserver(() => {
